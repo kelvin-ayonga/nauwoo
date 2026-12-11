@@ -125,7 +125,17 @@ class _NauwooAppState extends State<NauwooApp> {
                       child: ToastHost(
                         controller: _toast,
                         position: context.watch<AiSettings>().toastPosition,
-                        child: child!,
+                        child: Theme(
+                          data: Theme.of(context).copyWith(
+                            snackBarTheme: Theme.of(context).snackBarTheme
+                                .copyWith(
+                                  width: mq.size.width < 640
+                                      ? null
+                                      : ToastHost.widthFor(mq.size.width),
+                                ),
+                          ),
+                          child: child!,
+                        ),
                       ),
                     ),
                   ),

@@ -5,6 +5,13 @@ import '../core/tokens.dart';
 import 'nav_menu.dart';
 import 'shortcuts_reference.dart' show modifierLabel;
 
+bool _hasKeyboard(BuildContext context) => switch (Theme.of(context).platform) {
+  TargetPlatform.macOS ||
+  TargetPlatform.windows ||
+  TargetPlatform.linux => true,
+  _ => false,
+};
+
 /// Top bar of the desktop layout: wordmark, where you are, search, streak and
 /// profile. A hairline sits under it; nothing else frames the page.
 class TopBar extends StatelessWidget {
@@ -70,8 +77,11 @@ class TopBar extends StatelessWidget {
                         'Search everywhere',
                         style: TextStyle(color: NauwooColors.muted),
                       ),
-                      const SizedBox(width: Space.sm),
-                      Text('${modifierLabel(context)} K', style: label),
+                      // The shortcut only means something with a keyboard.
+                      if (_hasKeyboard(context)) ...[
+                        const SizedBox(width: Space.sm),
+                        Text('${modifierLabel(context)} K', style: label),
+                      ],
                     ],
                   ],
                 ),

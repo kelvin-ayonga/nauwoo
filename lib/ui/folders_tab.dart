@@ -318,7 +318,7 @@ class FolderView extends StatelessWidget {
     return ListView(
       padding: padding,
       children: [
-        const Eyebrow('02 / Selected folder'),
+        const Eyebrow('Selected folder'),
         const SizedBox(height: Space.sm + 4),
         Headline(
           title: folder.name,

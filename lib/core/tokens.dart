@@ -10,6 +10,12 @@ class Space {
   static const xxl = 48.0;
 }
 
+/// Horizontal page margins: inside a list pane, and on a full detail page.
+class Gutter {
+  static const pane = 28.0;
+  static const page = 48.0;
+}
+
 /// Corner radii.
 class Radii {
   static const sm = 6.0;

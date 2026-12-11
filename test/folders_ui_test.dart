@@ -75,7 +75,7 @@ void main() {
       tester,
     ) async {
       await openFolder(tester);
-      expect(find.text('02 / SELECTED FOLDER'), findsOneWidget);
+      expect(find.text('SELECTED FOLDER'), findsOneWidget);
       expect(find.text('FLASHCARDS'), findsOneWidget);
       expect(find.text('QUESTIONS'), findsOneWidget);
       expect(find.text('CARDS DUE'), findsOneWidget);

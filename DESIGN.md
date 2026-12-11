@@ -105,7 +105,7 @@ A quiet study desk, not a dashboard. Warm paper surfaces, one deep-forest accent
 
 ## Layout
 
-- 8pt grid via `Space.*`. Page gutters: 48 on wide panes, 28 in the list pane.
+- 8pt grid via `Space.*`. Page gutters: `Gutter.page` (48) on detail panes, `Gutter.pane` (28) in the list pane.
 - Master–detail at ≥ 920px (`kLibrarySplitWidth`): list pane 36% of width, clamped 360–520. Below that, the plain list.
 - Wide list pages (Cards, Quizzes, Podcasts) share `DeckListScaffold` and `contentPadding(maxWidth: 1400)`. Reading and form pages use `kWideContentMaxWidth` (1120).
 - Sidebar becomes a drawer below `Breakpoints.sidebar` (800). Tablet and phone: respect `MediaQuery.viewPadding` (the desktop `TopBar` adds the status-bar inset).
@@ -153,10 +153,6 @@ Don't
 - Don't add shadows, gradients or nested bordered cards.
 - Don't delete anything without `confirmAction`.
 
-## Known drift (to converge, not yet fixed)
+## Known drift
 
-- `_OutlineTile`, `_ActionCard` and the recall panel in `library_page.dart` hand-build the Panel look with `Radii.sm` (6) instead of `Radii.card` (10).
-- Page gutters 28 / 48 are literals in `library_page.dart`; promote to tokens.
-- Mono eyebrows with "01 /" "02 /" section numbers are an app-wide convention here; keep them consistent across pages or retire them together.
-- Toast is a full-width bar on the iPad layout; the desktop small bottom-right card is not applied below the wide breakpoint.
-- The shortcut hint reads "Ctrl K" on iPad; it should only show on desktop.
+None open. Resolved: panel-like surfaces in the Library use `Radii.card`; gutters are `Gutter.pane` (28) and `Gutter.page` (48); the "01 /" / "02 /" numbering is retired (eyebrows are plain words, counters like "CARD 01 / 03" stay because they are real counts); snackbars use the toast width on wide screens; the "Ctrl K" hint shows only on desktop platforms.

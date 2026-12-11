@@ -281,10 +281,10 @@ class _ListPane extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 24, 20, 0),
+            padding: const EdgeInsets.fromLTRB(Gutter.pane, 24, 20, 0),
             child: Row(
               children: [
-                Expanded(child: Text('01 / LIBRARY', style: label)),
+                Expanded(child: Text('LIBRARY', style: label)),
                 IconButton(
                   tooltip: 'Hide the list',
                   onPressed: onHide,
@@ -295,7 +295,7 @@ class _ListPane extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 4, 28, 0),
+            padding: const EdgeInsets.fromLTRB(Gutter.pane, 4, Gutter.pane, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -400,7 +400,7 @@ class _ListPane extends StatelessWidget {
           ),
           const Divider(height: 1, color: NauwooColors.line),
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 14, 28, 0),
+            padding: const EdgeInsets.fromLTRB(Gutter.pane, 14, Gutter.pane, 0),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               spacing: Space.md,
@@ -418,7 +418,7 @@ class _ListPane extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 14, 28, 0),
+            padding: const EdgeInsets.fromLTRB(Gutter.pane, 14, Gutter.pane, 0),
             child: tab == 1
                 ? SizedBox(
                     width: double.infinity,
@@ -439,7 +439,12 @@ class _ListPane extends StatelessWidget {
           ),
           if (!short)
             Padding(
-              padding: const EdgeInsets.fromLTRB(28, 10, 28, 0),
+              padding: const EdgeInsets.fromLTRB(
+                Gutter.pane,
+                10,
+                Gutter.pane,
+                0,
+              ),
               child: _OutlineTile(
                 icon: Icons.mic_none,
                 title: 'Capture a recording',
@@ -451,7 +456,12 @@ class _ListPane extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: EdgeInsets.fromLTRB(28, 14, 28, short ? 14 : 18),
+            padding: EdgeInsets.fromLTRB(
+              Gutter.pane,
+              14,
+              Gutter.pane,
+              short ? 14 : 18,
+            ),
             child: Text('LOCAL WORKSPACE · ALL CHANGES SAVED', style: label),
           ),
         ],
@@ -512,7 +522,12 @@ class _ListPane extends StatelessWidget {
                   ),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(25, 18, 28, 18),
+              padding: const EdgeInsets.fromLTRB(
+                Gutter.pane - 3,
+                18,
+                Gutter.pane,
+                18,
+              ),
               child: Row(
                 children: [
                   _Monogram(child: FolderBadge(f, size: 20)),
@@ -572,7 +587,7 @@ class _FolderPane extends StatelessWidget {
     return FolderView(
       key: ValueKey(f.id),
       folderId: f.id,
-      padding: const EdgeInsets.fromLTRB(48, 28, 48, 40),
+      padding: const EdgeInsets.fromLTRB(Gutter.page, 28, Gutter.page, 40),
     );
   }
 }
@@ -582,7 +597,7 @@ class _ListEmpty extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(28),
+    padding: const EdgeInsets.all(Gutter.pane),
     child: Text(text, style: const TextStyle(color: NauwooColors.muted)),
   );
 }
@@ -692,7 +707,7 @@ class _DeckRow extends StatelessWidget {
                   ),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(25, 16, 20, 16),
+              padding: const EdgeInsets.fromLTRB(Gutter.pane - 3, 16, 20, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -902,13 +917,13 @@ class _OutlineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(Radii.sm),
+    borderRadius: BorderRadius.circular(Radii.card),
     child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: NauwooColors.card,
         border: Border.all(color: NauwooColors.line),
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.card),
       ),
       child: Row(
         children: [
@@ -1007,7 +1022,7 @@ class _DetailPaneState extends State<_DetailPane> {
     if (!s.loaded) return const SizedBox();
     if (deck == null) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(48, 24, 48, 40),
+        padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 40),
         children: [
           Row(
             children: [
@@ -1021,10 +1036,7 @@ class _DetailPaneState extends State<_DetailPane> {
                     color: NauwooColors.muted,
                   ),
                 ),
-              Text(
-                '02 / SELECTED DECK',
-                style: mono(color: NauwooColors.muted),
-              ),
+              Text('SELECTED DECK', style: mono(color: NauwooColors.muted)),
             ],
           ),
           const SizedBox(height: Space.lg),
@@ -1079,7 +1091,7 @@ class _DetailPaneState extends State<_DetailPane> {
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(48, 24, 48, 24),
+      padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 24),
       children: [
         Row(
           children: [
@@ -1093,7 +1105,7 @@ class _DetailPaneState extends State<_DetailPane> {
                   color: NauwooColors.muted,
                 ),
               ),
-            Expanded(child: Text('02 / SELECTED DECK', style: label)),
+            Expanded(child: Text('SELECTED DECK', style: label)),
             Text(status, style: label),
             const SizedBox(width: Space.sm),
             DeckMenu(deck: deck),
@@ -1507,7 +1519,7 @@ class _RecallPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: NauwooColors.card,
         border: Border.all(color: NauwooColors.line),
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1517,7 +1529,7 @@ class _RecallPanel extends StatelessWidget {
               color: NauwooColors.panel,
               border: Border(bottom: BorderSide(color: NauwooColors.line)),
               borderRadius: BorderRadius.vertical(
-                top: Radius.circular(Radii.sm),
+                top: Radius.circular(Radii.card),
               ),
             ),
             child: Wrap(
@@ -1609,13 +1621,13 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(Radii.sm),
+    borderRadius: BorderRadius.circular(Radii.card),
     child: Container(
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(
         color: NauwooColors.card,
         border: Border.all(color: NauwooColors.line),
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.card),
       ),
       child: Row(
         children: [

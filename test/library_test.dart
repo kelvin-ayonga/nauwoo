@@ -56,9 +56,9 @@ void main() {
       'a wide window shows the list and the selected deck side by side',
       (tester) async {
         await _pumpApp(tester);
-        expect(find.text('01 / LIBRARY'), findsOneWidget);
+        expect(find.text('LIBRARY'), findsOneWidget);
         expect(find.text('A place for your thinking.'), findsOneWidget);
-        expect(find.text('02 / SELECTED DECK'), findsOneWidget);
+        expect(find.text('SELECTED DECK'), findsOneWidget);
         expect(find.text('Open deck'), findsOneWidget);
         expect(find.byType(DeckCover), findsOneWidget);
       },
@@ -69,7 +69,7 @@ void main() {
     ) async {
       await _pumpApp(tester, size: const Size(800, 900));
       expect(find.text('A place for your thinking.'), findsNothing);
-      expect(find.text('02 / SELECTED DECK'), findsNothing);
+      expect(find.text('SELECTED DECK'), findsNothing);
       expect(find.text('Library'), findsWidgets);
     });
 
