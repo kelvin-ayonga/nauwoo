@@ -33,7 +33,7 @@ Future<void> openStudy(
 );
 
 const _levelColors = {
-  CardLevel.unfamiliar: Status.danger,
+  CardLevel.unfamiliar: NauwooColors.unseen,
   CardLevel.learning: Status.warning,
   CardLevel.familiar: Status.info,
   CardLevel.mastered: Status.success,
@@ -42,7 +42,8 @@ const _levelColors = {
 Color levelColor(CardLevel l) => _levelColors[l]!;
 
 Color ratingColor(Rating r) => switch (r) {
-  Rating.unfamiliar => levelColor(CardLevel.unfamiliar),
+  // What you chose, so it keeps the warning colour.
+  Rating.unfamiliar => Status.danger,
   Rating.learning => levelColor(CardLevel.learning),
   Rating.familiar => levelColor(CardLevel.familiar),
   Rating.mastered => levelColor(CardLevel.mastered),

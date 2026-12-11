@@ -98,12 +98,14 @@ void main() {
         await _pump(tester, s, id);
         await tester.tap(find.text('Set exam date'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('OK'));
+        await tester.tap(find.text('2 weeks'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Set date'));
         await tester.pumpAndSettle();
         expect(
           s.materialById(id)!.examDate,
           DateTime(2026, 5, 24),
-          reason: 'proposes two weeks ahead',
+          reason: 'the 2 weeks option',
         );
         expect(find.text('Exam May 24, 2026'), findsOneWidget);
 
@@ -121,6 +123,54 @@ void main() {
           isNull,
           reason: 'reset clears the exam',
         );
+      },
+    );
+
+    testWidgets(
+      'nothing is chosen until a day is picked, and Clear asks first',
+      (tester) async {
+        final (s, id) = await _state(tester);
+        await _pump(tester, s, id);
+        await tester.tap(find.text('Set exam date'));
+        await tester.pumpAndSettle();
+        expect(find.text('Choose a day'), findsOneWidget);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Set date'),
+              )
+              .onPressed,
+          isNull,
+        );
+        expect(
+          find.text('Clear date'),
+          findsNothing,
+          reason: 'no date to clear',
+        );
+        await tester.tap(find.text('1 week'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('in 7 days'), findsOneWidget);
+        await tester.tap(find.text('Set date'));
+        await tester.pumpAndSettle();
+        expect(s.materialById(id)!.examDate, DateTime(2026, 5, 17));
+
+        await tester.tap(find.text('Exam May 17, 2026'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Clear date'));
+        await tester.pumpAndSettle();
+        expect(find.text('Clear the exam date?'), findsOneWidget);
+        await tester.tap(find.text('Cancel').last);
+        await tester.pumpAndSettle();
+        expect(
+          s.materialById(id)!.examDate,
+          DateTime(2026, 5, 17),
+          reason: 'kept',
+        );
+        await tester.tap(find.text('Clear date'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Clear'));
+        await tester.pumpAndSettle();
+        expect(s.materialById(id)!.examDate, isNull);
       },
     );
 

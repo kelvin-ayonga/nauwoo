@@ -7,6 +7,7 @@ import '../domain/export.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import 'common.dart';
+import 'exam_date_dialog.dart';
 import 'woo_flows.dart';
 
 void _toast(BuildContext context, String message) =>
@@ -507,14 +508,12 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
   }
 
   Future<void> _pickExam() async {
-    final now = context.read<AppState>().now;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _exam ?? now.add(const Duration(days: 14)),
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
+    final pick = await showExamDateDialog(
+      context,
+      now: context.read<AppState>().now,
+      current: _exam,
     );
-    if (picked != null) setState(() => _exam = picked);
+    if (pick != null) setState(() => _exam = pick.date);
   }
 
   Widget _heading(String t, {String? trailing}) => Padding(

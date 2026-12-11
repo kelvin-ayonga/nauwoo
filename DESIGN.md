@@ -13,6 +13,7 @@ colors:
   card: "#FBFCF8"
   mint: "#D4E4DA"
   mint-deep: "#3E7566"
+  unseen: "#7B8D83"
   success: "#0C7F58"
   warning: "#B45309"
   danger: "#D92D20"
@@ -93,6 +94,7 @@ A quiet study desk, not a dashboard. Warm paper surfaces, one deep-forest accent
 - **Ink** is all body text and headlines. **Muted** is secondary text and mono captions (5.0:1 on panel, 5.6:1 on card).
 - **Accent** fills primary buttons and marks selection (3px left edge on selected rows, 2px underline on active tabs). **Accent-deep** is accent as text or outline.
 - Surfaces step up in depth: **paper** (page) → **panel** (list panes, rail, tab strips) → **card** (raised: panels, fields). **Tint** is the selected-row wash. **Line** is every border.
+- **Unseen** is a card not yet learned (neutral). New is not failed: never show new cards in danger red. Red is only for what the person rated or got wrong.
 - **Status colours** carry meaning only (success, warning, danger, info), never decoration. Danger is the only colour for destructive actions.
 - Never write a hex in a widget. Use `NauwooColors.*` / `Status.*`.
 
@@ -134,7 +136,8 @@ Flat. Depth comes from surface colour (paper → panel → card) and a 1px `line
 | Deck list pages | `DeckListScaffold`, `DeckListPanel`, `DeckRow`, `RailCard`, `DeckSearch`, `ToolbarChip` (`deck_list_parts.dart`) |
 | Loading | `Skeleton` / `SkeletonLines`; buttons that run work show a spinner and disable (`DeskButton.busy`) |
 | Delete / remove / reset | **always** `confirmAction(...)` first; danger-styled confirm button |
-| AI-made content | `AiOriginBanner` whenever content came from the offline fallback |
+| AI-made content | `AiOriginBanner` whenever content came from the offline fallback; one calm line by default ("Why?" opens the detail), open by default only when an error can be fixed |
+| Pick an exam date | `showExamDateDialog` (nothing preselected, no past days, quick chips, Clear date asks first); never the stock `showDatePicker` |
 
 Tabs: label + 2px accent underline when active, `Semantics(button, selected)`, at least 40px tall hit area.
 Rows: 3px accent left edge + tint when selected; hover/focus use the theme focus tint; keyboard selection scrolls into view.

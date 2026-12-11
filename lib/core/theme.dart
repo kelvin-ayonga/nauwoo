@@ -34,6 +34,9 @@ class NauwooColors {
   static const mint = Color(0xFFD4E4DA);
   static const mintDeep = Color(0xFF3E7566);
   static const green = Color(0xFF4CAF50);
+
+  /// A card not yet learned: neutral, because new is not the same as failed.
+  static const unseen = Color(0xFF7B8D83);
 }
 
 /// The type scale, keeping the system font and the ink colour.

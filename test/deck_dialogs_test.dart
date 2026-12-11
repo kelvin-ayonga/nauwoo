@@ -263,7 +263,9 @@ void main() {
       );
       await tester.tap(find.text('Choose a date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('2 weeks'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Set date'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('All cards'));
       await tester.pumpAndSettle();

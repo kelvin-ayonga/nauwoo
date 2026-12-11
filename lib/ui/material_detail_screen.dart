@@ -10,6 +10,7 @@ import '../domain/stats.dart';
 import '../state/app_state.dart';
 import 'card_editor_screen.dart';
 import 'common.dart';
+import 'exam_date_dialog.dart';
 import 'context_menu.dart';
 import 'deck_actions.dart';
 import 'deck_analytics.dart';
@@ -68,15 +69,12 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   }
 
   Future<void> _pickExamDate(AppState s, StudyMaterial m) async {
-    final now = s.now;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: m.examDate ?? now.add(const Duration(days: 14)),
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
-      helpText: 'Exam date',
+    final pick = await showExamDateDialog(
+      context,
+      now: s.now,
+      current: m.examDate,
     );
-    if (picked != null) await s.setExamDate(m.id, picked);
+    if (pick != null) await s.setExamDate(m.id, pick.date);
   }
 
   Widget _optionsMenu(AppState s, StudyMaterial m) => PopupMenuButton<String>(
