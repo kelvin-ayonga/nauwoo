@@ -40,6 +40,9 @@ class Radii {
   /// Dialogs.
   static const xl = 16.0;
 
+  /// Fully rounded ends: pills and indicators.
+  static const pill = 999.0;
+
   /// Top corners of bottom sheets.
   static const sheet = 24.0;
 }

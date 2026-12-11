@@ -142,12 +142,12 @@ class NavRail extends StatelessWidget {
   final int dueBadge;
 
   static const _items = [
-    (NavItem.dashboard, 'Library', Icons.menu_book_outlined),
-    (NavItem.flashcards, 'Cards', Icons.layers_outlined),
-    (NavItem.quizzes, 'Quizzes', Icons.checklist),
-    (NavItem.podcasts, 'Audio', Icons.headphones),
-    (NavItem.folders, 'Folders', Icons.folder_outlined),
-    (NavItem.analytics, 'Insights', Icons.bar_chart),
+    (NavItem.dashboard, 'Library', Icons.menu_book_outlined, Icons.menu_book),
+    (NavItem.flashcards, 'Cards', Icons.layers_outlined, Icons.layers),
+    (NavItem.quizzes, 'Quizzes', Icons.checklist, Icons.checklist),
+    (NavItem.podcasts, 'Audio', Icons.headphones_outlined, Icons.headphones),
+    (NavItem.folders, 'Folders', Icons.folder_outlined, Icons.folder),
+    (NavItem.analytics, 'Insights', Icons.bar_chart, Icons.bar_chart),
   ];
 
   @override
@@ -160,10 +160,11 @@ class NavRail extends StatelessWidget {
     child: Column(
       children: [
         const SizedBox(height: Space.compact),
-        for (final (item, label, icon) in _items)
+        for (final (item, label, icon, filled) in _items)
           _RailItem(
             label: label,
             icon: icon,
+            selectedIcon: filled,
             selected: selected == item,
             badge: item == NavItem.flashcards && dueBadge > 0,
             onTap: () => onSelect(item),
@@ -181,76 +182,123 @@ class NavRail extends StatelessWidget {
   );
 }
 
-class _RailItem extends StatelessWidget {
+/// The pill that holds a rail icon: filled when this is the current page,
+/// faintly tinted under the pointer.
+class _RailPill extends StatelessWidget {
+  const _RailPill({
+    required this.icon,
+    required this.selected,
+    required this.hovered,
+    this.badge = false,
+  });
+  final IconData icon;
+  final bool selected;
+  final bool hovered;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      AnimatedContainer(
+        duration: Motion.fast,
+        curve: Motion.curve,
+        width: 52,
+        height: 30,
+        decoration: BoxDecoration(
+          color: selected
+              ? NauwooColors.mint
+              : hovered
+              ? NauwooColors.tint
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(Radii.pill),
+        ),
+        child: Icon(
+          icon,
+          size: 22,
+          color: selected ? NauwooColors.accentDeep : NauwooColors.muted,
+        ),
+      ),
+      if (badge)
+        const Positioned(
+          top: 2,
+          right: 8,
+          child: CircleAvatar(radius: 4, backgroundColor: NauwooColors.accent),
+        ),
+    ],
+  );
+}
+
+class _RailItem extends StatefulWidget {
   const _RailItem({
     required this.label,
     required this.icon,
+    required this.selectedIcon,
     required this.selected,
     required this.onTap,
     this.badge = false,
   });
   final String label;
   final IconData icon;
+  final IconData selectedIcon;
   final bool selected;
   final bool badge;
   final VoidCallback onTap;
 
   @override
+  State<_RailItem> createState() => _RailItemState();
+}
+
+class _RailItemState extends State<_RailItem> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    selected: selected,
-    label: label,
+    selected: widget.selected,
+    label: widget.label,
     child: Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: Space.compact,
+        horizontal: Space.xs,
         vertical: Space.xs,
       ),
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
+        onHover: (h) => setState(() => _hover = h),
         borderRadius: BorderRadius.circular(Radii.lg),
-        child: AnimatedContainer(
-          duration: Motion.fast,
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(vertical: Space.sm),
-          decoration: BoxDecoration(
-            color: selected ? NauwooColors.tint : Colors.transparent,
-            borderRadius: BorderRadius.circular(Radii.lg),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
+        splashFactory: NoSplash.splashFactory,
+        hoverColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 22,
-                    color: selected ? NauwooColors.ink : NauwooColors.muted,
-                  ),
-                  const SizedBox(height: Space.xs),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: mono(
+              _RailPill(
+                icon: widget.selected ? widget.selectedIcon : widget.icon,
+                selected: widget.selected,
+                hovered: _hover,
+                badge: widget.badge,
+              ),
+              const SizedBox(height: Space.xs),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.label,
+                  style:
+                      mono(
                         size: 10,
                         spacing: 0,
-                        color: selected ? NauwooColors.ink : NauwooColors.muted,
+                        color: widget.selected
+                            ? NauwooColors.ink
+                            : NauwooColors.muted,
+                      ).copyWith(
+                        fontWeight: widget.selected
+                            ? FontWeight.w700
+                            : FontWeight.w400,
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              if (badge)
-                const Positioned(
-                  top: 8,
-                  right: 16,
-                  child: CircleAvatar(
-                    radius: 4,
-                    backgroundColor: NauwooColors.accent,
-                  ),
                 ),
+              ),
             ],
           ),
         ),
@@ -259,7 +307,7 @@ class _RailItem extends StatelessWidget {
   );
 }
 
-class _RailIcon extends StatelessWidget {
+class _RailIcon extends StatefulWidget {
   const _RailIcon({
     required this.tooltip,
     required this.icon,
@@ -272,16 +320,35 @@ class _RailIcon extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: IconButton(
-      tooltip: tooltip,
-      onPressed: onTap,
-      style: IconButton.styleFrom(
-        backgroundColor: selected ? NauwooColors.tint : Colors.transparent,
-        foregroundColor: selected ? NauwooColors.ink : NauwooColors.muted,
+  State<_RailIcon> createState() => _RailIconState();
+}
+
+class _RailIconState extends State<_RailIcon> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: widget.selected,
+    label: widget.tooltip,
+    child: Tooltip(
+      message: widget.tooltip,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.xs),
+        child: InkWell(
+          onTap: widget.onTap,
+          onHover: (h) => setState(() => _hover = h),
+          borderRadius: BorderRadius.circular(Radii.pill),
+          splashFactory: NoSplash.splashFactory,
+          hoverColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          child: _RailPill(
+            icon: widget.icon,
+            selected: widget.selected,
+            hovered: _hover,
+          ),
+        ),
       ),
-      icon: Icon(icon, size: 22),
     ),
   );
 }
