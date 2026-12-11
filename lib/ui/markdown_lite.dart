@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/tokens.dart';
+
 import '../core/theme.dart';
 
 enum MdKind { heading, subheading, bullet, numbered, paragraph, gap }
@@ -84,9 +86,9 @@ class MarkdownLite extends StatelessWidget {
         children: [
           for (final b in parseMarkdownLite(text))
             switch (b.kind) {
-              MdKind.gap => const SizedBox(height: 8),
+              MdKind.gap => const SizedBox(height: Space.sm),
               MdKind.heading => Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 6),
+                padding: const EdgeInsets.only(top: Space.sm, bottom: Space.sm),
                 child: Text(
                   b.text,
                   style: const TextStyle(
@@ -97,7 +99,7 @@ class MarkdownLite extends StatelessWidget {
                 ),
               ),
               MdKind.subheading => Padding(
-                padding: const EdgeInsets.only(top: 4, bottom: 4),
+                padding: const EdgeInsets.only(top: Space.xs, bottom: Space.xs),
                 child: Text(
                   b.text,
                   style: const TextStyle(
@@ -107,12 +109,18 @@ class MarkdownLite extends StatelessWidget {
                 ),
               ),
               MdKind.bullet => Padding(
-                padding: const EdgeInsets.only(left: 6, bottom: 4),
+                padding: const EdgeInsets.only(
+                  left: Space.sm,
+                  bottom: Space.xs,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(top: 9, right: 10),
+                      padding: EdgeInsets.only(
+                        top: Space.sm,
+                        right: Space.compact,
+                      ),
                       child: CircleAvatar(
                         radius: 2.5,
                         backgroundColor: NauwooColors.ink,
@@ -128,12 +136,15 @@ class MarkdownLite extends StatelessWidget {
                 ),
               ),
               MdKind.numbered => Padding(
-                padding: const EdgeInsets.only(left: 6, bottom: 4),
+                padding: const EdgeInsets.only(
+                  left: Space.sm,
+                  bottom: Space.xs,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 24,
+                      width: Space.lg,
                       child: Text(
                         '${b.number}.',
                         style: body.copyWith(fontWeight: FontWeight.w700),
@@ -149,7 +160,7 @@ class MarkdownLite extends StatelessWidget {
                 ),
               ),
               MdKind.paragraph => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: Space.xs),
                 child: Text.rich(
                   TextSpan(children: boldSpans(b.text, body)),
                   style: body,

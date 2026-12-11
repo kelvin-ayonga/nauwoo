@@ -222,7 +222,12 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              Space.compact,
+              Space.compact,
+              Space.compact,
+            ),
             child: Row(
               children: [
                 const Icon(
@@ -230,7 +235,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                   size: 16,
                   color: NauwooColors.accent,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: Space.sm),
                 const Text(
                   'AI Study Podcast',
                   style: TextStyle(fontWeight: FontWeight.w700),
@@ -358,7 +363,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               ),
               const SizedBox(height: Space.sm),
               ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(Radii.xs),
                 child: LinearProgressIndicator(
                   key: const ValueKey('podcast-progress'),
                   value: total == 0 ? 0 : (elapsed / total).clamp(0.0, 1.0),
@@ -461,7 +466,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               onTap: () => _seek(i),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(Space.md - 2),
+                padding: const EdgeInsets.all(Space.compact),
                 decoration: BoxDecoration(
                   color: i == _index ? NauwooColors.tint : Colors.transparent,
                   borderRadius: BorderRadius.circular(Radii.sm),

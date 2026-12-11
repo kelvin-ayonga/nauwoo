@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -143,8 +146,10 @@ class _CommandPaletteState extends State<CommandPalette> {
     return Dialog(
       alignment: const Alignment(0, -0.5),
       backgroundColor: NauwooColors.paper,
-      insetPadding: const EdgeInsets.all(24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.all(Space.lg),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.xl),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 460),
         child: Column(
@@ -165,7 +170,7 @@ class _CommandPaletteState extends State<CommandPalette> {
                   hintText: 'Search decks, folders and pages…',
                   prefixIcon: Icon(Icons.search),
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 18),
+                  contentPadding: EdgeInsets.symmetric(vertical: Space.md),
                 ),
               ),
             ),
@@ -173,7 +178,7 @@ class _CommandPaletteState extends State<CommandPalette> {
             Flexible(
               child: entries.isEmpty
                   ? const Padding(
-                      padding: EdgeInsets.all(28),
+                      padding: EdgeInsets.all(Space.lg),
                       child: Text(
                         'Nothing matches that.',
                         style: TextStyle(color: NauwooColors.muted),

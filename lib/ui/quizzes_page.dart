@@ -72,7 +72,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
     Widget list;
     if (s.materials.isEmpty) {
       list = const Padding(
-        padding: EdgeInsets.symmetric(vertical: 64),
+        padding: EdgeInsets.symmetric(vertical: Space.xxl),
         child: Center(
           child: Text(
             'Create a deck to take a quiz.',
@@ -172,7 +172,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
           ],
         ),
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
+          padding: EdgeInsets.symmetric(horizontal: Space.xs),
           child: Text(
             'These results cover your whole workspace. Each deck keeps its '
             'own quiz history.',

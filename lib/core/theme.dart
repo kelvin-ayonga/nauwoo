@@ -106,23 +106,23 @@ ThemeData buildTheme({bool compact = false}) {
     inputDecorationTheme: InputDecorationTheme(
       isDense: true,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.sm + 2),
+        borderRadius: BorderRadius.circular(Radii.md),
         borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.18)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.sm + 2),
+        borderRadius: BorderRadius.circular(Radii.md),
         borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.18)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.sm + 2),
+        borderRadius: BorderRadius.circular(Radii.md),
         borderSide: const BorderSide(color: NauwooColors.accent, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.sm + 2),
+        borderRadius: BorderRadius.circular(Radii.md),
         borderSide: const BorderSide(color: Status.danger),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.sm + 2),
+        borderRadius: BorderRadius.circular(Radii.md),
         borderSide: const BorderSide(color: Status.danger, width: 2),
       ),
     ),
@@ -134,31 +134,56 @@ ThemeData buildTheme({bool compact = false}) {
         fontSize: 18,
         fontWeight: FontWeight.w600,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.xl),
+      ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.lg),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: NauwooColors.ink,
       contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14),
       actionTextColor: const Color(0xFFBFE0D2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: NauwooColors.accent,
-        minimumSize: const Size(64, 48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.sm),
-        ),
+        foregroundColor: Colors.white,
+        minimumSize: const Size(64, Control.height),
+        shape: _buttonShape,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: NauwooColors.ink,
+        backgroundColor: NauwooColors.card,
+        side: const BorderSide(color: NauwooColors.line),
+        minimumSize: const Size(64, Control.height),
+        shape: _buttonShape,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: NauwooColors.accentDeep,
+        minimumSize: const Size(48, Control.height),
+        shape: _buttonShape,
       ),
     ),
   );
 }
+
+final _buttonShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(Radii.md),
+);
 
 /// Flat paper colour behind every screen.
 class PaperBackground extends StatelessWidget {

@@ -118,8 +118,9 @@ class DeckListScaffold extends StatelessWidget {
         if (footerLeft != null) ...[
           const SizedBox(height: Space.lg),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
+              Flexible(
                 child: Text(
                   footerLeft!.toUpperCase(),
                   style: mono(color: NauwooColors.muted),
@@ -150,7 +151,10 @@ class _StatBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Panel(
     tint: true,
-    padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 18),
+    padding: const EdgeInsets.symmetric(
+      horizontal: Space.md,
+      vertical: Space.md,
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -210,7 +214,8 @@ class ToolbarChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.md),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        constraints: const BoxConstraints(minHeight: Control.height),
+        padding: const EdgeInsets.symmetric(horizontal: Space.compact),
         decoration: BoxDecoration(
           color: selected ? NauwooColors.tint : NauwooColors.card,
           borderRadius: BorderRadius.circular(Radii.md),
@@ -218,22 +223,25 @@ class ToolbarChip extends StatelessWidget {
             color: selected ? NauwooColors.accent : NauwooColors.line,
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected) ...[
-              const Icon(Icons.check, size: 14, color: NauwooColors.accent),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: Type.caption + 1,
-                color: NauwooColors.ink,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        child: Center(
+          widthFactor: 1,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                const Icon(Icons.check, size: 14, color: NauwooColors.accent),
+                const SizedBox(width: Space.sm),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: Type.caption + 1,
+                  color: NauwooColors.ink,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -266,7 +274,7 @@ class DeckListPanel extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: Space.lg - 4,
-            vertical: 14,
+            vertical: Space.compact,
           ),
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: NauwooColors.line)),
@@ -327,7 +335,7 @@ class DeckRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Space.lg - 4,
-        vertical: 18,
+        vertical: Space.md,
       ),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -362,7 +370,7 @@ class DeckRow extends StatelessWidget {
                       height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Space.xs),
                   if (onOpen == null)
                     Text(detail, style: small)
                   else
@@ -468,7 +476,7 @@ class DeckSearch extends StatelessWidget {
       prefixIcon: const Icon(Icons.search, size: 20),
       suffixIcon: controller.text.isEmpty
           ? Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(Space.compact),
               child: Text('/', style: mono(color: NauwooColors.muted)),
             )
           : IconButton(
@@ -481,7 +489,17 @@ class DeckSearch extends StatelessWidget {
             ),
       filled: true,
       fillColor: NauwooColors.card,
-      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+      isDense: true,
+      constraints: const BoxConstraints(minHeight: Control.height),
+      prefixIconConstraints: const BoxConstraints(
+        minWidth: 44,
+        minHeight: Control.height,
+      ),
+      suffixIconConstraints: const BoxConstraints(
+        minWidth: 44,
+        minHeight: Control.height,
+      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),
     ),
   );
 }

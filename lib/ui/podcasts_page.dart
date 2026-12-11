@@ -69,7 +69,7 @@ class _NewPodcastDialogState extends State<_NewPodcastDialog> {
               'Choose a study deck to generate a two-host study podcast.',
               style: TextStyle(color: NauwooColors.muted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.md),
             DropdownButtonFormField<String>(
               key: const ValueKey('podcast-deck'),
               initialValue: _deck,
@@ -204,7 +204,7 @@ class _PodcastsPageState extends State<PodcastsPage> {
       body = _generating
           ? const SizedBox.shrink()
           : const Padding(
-              padding: EdgeInsets.symmetric(vertical: 56),
+              padding: EdgeInsets.symmetric(vertical: Space.xxl),
               child: Column(
                 children: [
                   Icon(
@@ -212,12 +212,12 @@ class _PodcastsPageState extends State<PodcastsPage> {
                     size: 48,
                     color: NauwooColors.mintDeep,
                   ),
-                  SizedBox(height: 12),
+                  SizedBox(height: Space.compact),
                   Text(
                     'No podcasts yet',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   ),
-                  SizedBox(height: 4),
+                  SizedBox(height: Space.xs),
                   Text(
                     'Tap "New podcast" to turn a deck into a conversation.',
                     style: TextStyle(color: NauwooColors.muted),
@@ -260,7 +260,7 @@ class _PodcastsPageState extends State<PodcastsPage> {
           prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: _search.text.isEmpty
               ? Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(Space.compact),
                   child: Text('/', style: label),
                 )
               : IconButton(
@@ -270,7 +270,7 @@ class _PodcastsPageState extends State<PodcastsPage> {
                 ),
           filled: true,
           fillColor: NauwooColors.card,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),
         ),
       );
       final list = Focus(
@@ -363,7 +363,7 @@ class _PodcastsPageState extends State<PodcastsPage> {
                 width: 320,
                 // Lines up with the top of the list, below the controls.
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 56),
+                  padding: const EdgeInsets.only(top: Space.xxl),
                   child: rail,
                 ),
               ),
@@ -390,16 +390,16 @@ class _PodcastsPageState extends State<PodcastsPage> {
               const SizedBox(height: Space.lg),
               if (_generating)
                 const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
+                  padding: EdgeInsets.only(bottom: Space.compact),
                   child: SoftCard(
                     child: Row(
                       children: [
                         SizedBox(
-                          width: 18,
+                          width: Space.md,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                        SizedBox(width: 12),
+                        SizedBox(width: Space.compact),
                         Text('Writing your podcast…'),
                       ],
                     ),
@@ -446,7 +446,10 @@ class _DeckFilter extends StatelessWidget {
         for (final d in decks) PopupMenuItem(value: d.$1, child: Text(d.$2)),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.compact,
+          vertical: Space.sm,
+        ),
         constraints: const BoxConstraints(maxWidth: 240),
         decoration: BoxDecoration(
           color: current == null ? NauwooColors.card : NauwooColors.tint,
@@ -508,7 +511,12 @@ class _EpisodeRow extends StatelessWidget {
       child: InkWell(
         onTap: onSelect,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Space.md, 14, Space.sm, 14),
+          padding: const EdgeInsets.fromLTRB(
+            Space.md,
+            Space.compact,
+            Space.sm,
+            Space.compact,
+          ),
           child: Row(
             children: [
               IconButton.outlined(
@@ -763,7 +771,12 @@ class PodcastRow extends StatelessWidget {
     return InkWell(
       onTap: play,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(
+          Space.md,
+          Space.compact,
+          Space.sm,
+          Space.compact,
+        ),
         child: Row(
           children: [
             IconButton.outlined(
@@ -772,7 +785,7 @@ class PodcastRow extends StatelessWidget {
               color: NauwooColors.accent,
               icon: const Icon(Icons.play_arrow),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

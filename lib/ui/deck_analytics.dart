@@ -177,7 +177,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                       children: [
                         for (final r in trend)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.only(bottom: Space.sm),
                             child: Row(
                               children: [
                                 SizedBox(
@@ -191,7 +191,9 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                                 ),
                                 Expanded(
                                   child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(4),
+                                    borderRadius: BorderRadius.circular(
+                                      Radii.xs,
+                                    ),
                                     child: LinearProgressIndicator(
                                       value: r.score,
                                       minHeight: 8,
@@ -202,7 +204,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: Space.compact),
                                 Text(
                                   clock(r.seconds),
                                   style: const TextStyle(
@@ -361,7 +363,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
           else
             for (final c in weak.take(6))
               Padding(
-                padding: const EdgeInsets.only(bottom: Space.md - 2),
+                padding: const EdgeInsets.only(bottom: Space.compact),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -383,9 +385,9 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: Space.sm),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(Radii.xs),
                       child: LinearProgressIndicator(
                         value: 1 - c.level.weight,
                         minHeight: 4,
@@ -412,7 +414,7 @@ class _Empty extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 28),
+    padding: const EdgeInsets.symmetric(vertical: Space.lg),
     child: Center(
       child: Text(
         text,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:provider/provider.dart';
 
 import '../core/dark_mode.dart';
@@ -102,12 +105,22 @@ class NavMenu extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 8, 6),
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              Space.sm,
+              Space.sm,
+              Space.sm,
+            ),
             child: Row(children: [NauwooWordmark(), const Spacer()]),
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              Space.md,
+              Space.md,
+              Space.md,
+              Space.sm,
+            ),
             child: _CreateDeckButton(onTap: onCreateDeck),
           ),
           Expanded(
@@ -118,7 +131,12 @@ class NavMenu extends StatelessWidget {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.md,
+                      Space.xs,
+                      Space.md,
+                      Space.sm,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -154,7 +172,7 @@ class NavMenu extends StatelessWidget {
                         const _SectionLabel('Insights'),
                         _item(context, NavItem.analytics),
                         const Spacer(),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: Space.compact),
                         ValueListenableBuilder<bool>(
                           valueListenable: darkMode,
                           builder: (context, dark, _) => _NavTile(
@@ -179,7 +197,7 @@ class NavMenu extends StatelessWidget {
           ),
           const Divider(height: 16),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 8, 16),
+            padding: const EdgeInsets.fromLTRB(20, 0, Space.sm, Space.md),
             child: Row(
               children: [
                 const CircleAvatar(
@@ -193,7 +211,7 @@ class NavMenu extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Space.compact),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,7 +262,7 @@ class _CreateDeckButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(Radii.lg),
     clipBehavior: Clip.antiAlias,
     color: Colors.transparent,
     child: Ink(
@@ -252,12 +270,12 @@ class _CreateDeckButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: const SizedBox(
-          height: 48,
+          height: Space.xxl,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.add, color: Colors.white),
-              SizedBox(width: 8),
+              SizedBox(width: Space.sm),
               Flexible(
                 child: Text(
                   'Create deck',
@@ -283,7 +301,12 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
+    padding: const EdgeInsets.fromLTRB(
+      Space.compact,
+      Space.compact,
+      Space.compact,
+      Space.xs,
+    ),
     child: Text(
       text,
       style: const TextStyle(
@@ -316,16 +339,19 @@ class _NavTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
         color: selected ? _selectedBackground : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Radii.lg),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(Radii.lg),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.compact,
+              vertical: Space.compact,
+            ),
             child: Row(
               children: [
                 Icon(icon, size: 22, color: color),
-                const SizedBox(width: 14),
+                const SizedBox(width: Space.compact),
                 Expanded(
                   child: Text(
                     label,
@@ -352,10 +378,10 @@ class _CountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
     decoration: BoxDecoration(
       color: NauwooColors.accent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(Radii.card),
     ),
     child: Text(
       '$count',

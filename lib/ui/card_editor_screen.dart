@@ -1,5 +1,8 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:provider/provider.dart';
 
 import '../core/layout.dart';
@@ -120,7 +123,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
       isScrollControlled: true,
       backgroundColor: NauwooColors.paper,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
       ),
       builder: (_) => _MaskSheet(index: i, mask: _masks[i]),
     );
@@ -272,7 +275,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
           ],
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: Space.compact),
               child: Text(
                 _error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
@@ -294,7 +297,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
   );
 
   Widget _hint(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.only(bottom: Space.compact),
     child: Text(text, style: const TextStyle(color: NauwooColors.muted)),
   );
 
@@ -315,7 +318,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         ),
         onChanged: (_) => setState(() {}),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: Space.compact),
       TextField(
         controller: _back,
         minLines: 2,
@@ -352,7 +355,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
           ),
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.compact),
         Row(
           children: [
             Expanded(
@@ -363,7 +366,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
               ),
             ),
             if (nums.isNotEmpty) ...[
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => _hideSelection(sameAsLast: true),
@@ -373,7 +376,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
             ],
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.md),
         if (nums.isEmpty)
           const Text(
             'No hidden words yet.',
@@ -384,10 +387,10 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
             '${nums.length} ${nums.length == 1 ? 'card' : 'cards'} will be created',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           for (final n in nums)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: Space.sm),
               child: SoftCard(
                 child: Text.rich(
                   TextSpan(
@@ -420,14 +423,14 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
       onDragDone: (d) => _onDropped([for (final f in d.files) f.path]),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(Space.xs),
         decoration: BoxDecoration(
           color: _dropping ? NauwooColors.mint.withValues(alpha: 0.3) : null,
           border: Border.all(
             color: _dropping ? NauwooColors.mintDeep : Colors.transparent,
             width: 2,
           ),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(Radii.xl),
         ),
         child: body,
       ),
@@ -444,7 +447,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
       if (_imagePath == null)
         SoftCard(
           onTap: _choose,
-          padding: const EdgeInsets.symmetric(vertical: 48),
+          padding: const EdgeInsets.symmetric(vertical: Space.xxl),
           child: Column(
             children: [
               const Icon(
@@ -452,7 +455,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
                 size: 40,
                 color: NauwooColors.mintDeep,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               Text(
                 isDesktop && !_isEdit
                     ? 'Choose an image, or drop one here'
@@ -488,7 +491,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
               TextButton(onPressed: _choose, child: const Text('Change')),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.sm),
         OcclusionCanvas(
           imagePath: _imagePath!,
           aspect: _aspect,
@@ -497,20 +500,20 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
           onTapMask: _editMask,
         ),
         if (_masks.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: Space.md),
           const Text(
             'Questions for hidden areas',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           for (var i = 0; i < _masks.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: Space.sm),
               child: SoftCard(
                 onTap: () => _editMask(i),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
+                  horizontal: Space.compact,
+                  vertical: Space.compact,
                 ),
                 child: Row(
                   children: [
@@ -525,7 +528,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Space.compact),
                     Expanded(
                       child: Text(
                         _masks[i].question.trim().isEmpty
@@ -601,13 +604,13 @@ class _MaskSheetState extends State<_MaskSheet> {
               'Hidden area ${widget.index + 1}',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.xs),
             const Text(
               'The question is shown on the card instead of a number. '
               'The answer is optional; the image itself is revealed either way.',
               style: TextStyle(color: NauwooColors.muted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.md),
             TextField(
               controller: _question,
               autofocus: true,
@@ -621,7 +624,7 @@ class _MaskSheetState extends State<_MaskSheet> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             TextField(
               controller: _answer,
               maxLength: 120,
@@ -632,7 +635,7 @@ class _MaskSheetState extends State<_MaskSheet> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.compact),
             FilledButton(
               onPressed: () => Navigator.pop(
                 context,

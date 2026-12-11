@@ -8,6 +8,18 @@ class Space {
   static const lg = 24.0;
   static const xl = 32.0;
   static const xxl = 48.0;
+
+  /// The one step between sm and md: tight rows, chip padding.
+  static const compact = 12.0;
+}
+
+/// Heights of tappable controls.
+class Control {
+  /// Buttons, fields and chips.
+  static const height = 40.0;
+
+  /// The single main action on a page or card.
+  static const tall = 48.0;
 }
 
 /// Horizontal page margins: inside a list pane, and on a full detail page.
@@ -18,10 +30,18 @@ class Gutter {
 
 /// Corner radii.
 class Radii {
+  /// Hairline bars and tiny tags.
+  static const xs = 4.0;
   static const sm = 6.0;
   static const md = 8.0;
   static const lg = 12.0;
   static const card = 10.0;
+
+  /// Dialogs.
+  static const xl = 16.0;
+
+  /// Top corners of bottom sheets.
+  static const sheet = 24.0;
 }
 
 /// How long things take to move. Short for feedback, longer for surfaces.

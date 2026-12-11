@@ -182,7 +182,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
                 SizedBox(
-                  width: 48,
+                  width: Space.xxl,
                   child: Text(
                     '${(scale * 100).round()}%',
                     textAlign: TextAlign.end,

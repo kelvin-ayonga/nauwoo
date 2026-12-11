@@ -113,7 +113,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
           child: Row(
             children: [
               Icon(icon, size: 18, color: c),
-              const SizedBox(width: 12),
+              const SizedBox(width: Space.compact),
               Text(label, style: TextStyle(color: c)),
             ],
           ),
@@ -237,7 +237,7 @@ class _Head extends StatelessWidget {
             onTap: () => Navigator.of(context).maybePop(),
             borderRadius: BorderRadius.circular(Radii.sm),
             child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+              padding: EdgeInsets.symmetric(vertical: Space.xs),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -426,7 +426,7 @@ class _TabStrip extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: Motion.fast,
                   margin: const EdgeInsets.only(right: Space.lg),
-                  padding: const EdgeInsets.symmetric(vertical: Space.sm + 4),
+                  padding: const EdgeInsets.symmetric(vertical: Space.compact),
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
@@ -527,7 +527,7 @@ class _Empty extends StatelessWidget {
     child: Column(
       children: [
         Icon(icon, size: 40, color: NauwooColors.mintDeep),
-        const SizedBox(height: Space.sm + 2),
+        const SizedBox(height: Space.compact),
         Text(
           title,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
@@ -734,7 +734,9 @@ class _NotesTabState extends State<_NotesTab> {
                     else
                       for (var i = 0; i < headings.length; i++)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Space.sm,
+                          ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -742,12 +744,12 @@ class _NotesTabState extends State<_NotesTab> {
                                 (i + 1).toString().padLeft(2, '0'),
                                 style: mono(color: NauwooColors.muted),
                               ),
-                              const SizedBox(width: Space.sm + 2),
+                              const SizedBox(width: Space.compact),
                               Expanded(child: Text(headings[i])),
                             ],
                           ),
                         ),
-                    const Divider(height: Space.lg + 4),
+                    const Divider(height: Space.xl),
                     Text(
                       'Use these ideas in $cards '
                       '${cards == 1 ? 'flashcard' : 'flashcards'} and '
@@ -1044,7 +1046,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                   color: NauwooColors.panel,
                   padding: const EdgeInsets.symmetric(
                     horizontal: Space.md + 4,
-                    vertical: Space.sm + 4,
+                    vertical: Space.compact,
                   ),
                   child: Row(
                     children: [
@@ -1167,7 +1169,12 @@ class _CardTile extends StatelessWidget {
       child: InkWell(
         onTap: onEdit,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Space.md + 4, 14, 4, 14),
+          padding: const EdgeInsets.fromLTRB(
+            Space.md + 4,
+            Space.compact,
+            4,
+            Space.compact,
+          ),
           child: Row(
             children: [
               SizedBox(
@@ -1188,7 +1195,7 @@ class _CardTile extends StatelessWidget {
                     revealed: false,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Space.compact),
               ],
               Expanded(
                 child: Column(
@@ -1232,7 +1239,7 @@ class _CardTile extends StatelessWidget {
                           radius: 3,
                           backgroundColor: levelColor(card.level),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: Space.sm),
                         Flexible(
                           child: Text(
                             card.level.label,
@@ -1380,7 +1387,7 @@ class _QuizTabState extends State<_QuizTab> {
                   InkWell(
                     onTap: () => setState(() => _showKey = !_showKey),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.symmetric(vertical: Space.xs),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1391,7 +1398,7 @@ class _QuizTabState extends State<_QuizTab> {
                             size: 16,
                             color: NauwooColors.muted,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: Space.sm),
                           Text(
                             'SHOW ANSWER KEY',
                             style: mono(color: NauwooColors.muted),
@@ -1405,7 +1412,7 @@ class _QuizTabState extends State<_QuizTab> {
               const SizedBox(height: Space.md),
               for (var i = 0; i < quiz.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: Space.md - 2),
+                  padding: const EdgeInsets.only(bottom: Space.compact),
                   child: _QuestionCard(
                     index: i,
                     question: quiz[i],
@@ -1454,7 +1461,7 @@ class _QuizTabState extends State<_QuizTab> {
                       'Work through all ${quiz.length} questions at your own pace.',
                       style: const TextStyle(color: NauwooColors.muted),
                     ),
-                    const Divider(height: Space.lg + 4),
+                    const Divider(height: Space.xl),
                     _SettingRow(
                       label: 'Questions',
                       child: Text(
@@ -1528,7 +1535,7 @@ class _SettingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    padding: const EdgeInsets.symmetric(vertical: Space.sm),
     child: Row(
       children: [
         Expanded(child: Text(label)),
@@ -1552,7 +1559,10 @@ class _Toggle extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.sm),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.compact,
+          vertical: Space.sm,
+        ),
         decoration: BoxDecoration(
           color: on ? NauwooColors.tint : NauwooColors.card,
           borderRadius: BorderRadius.circular(Radii.sm),
@@ -1631,7 +1641,7 @@ class _QuestionCard extends StatelessWidget {
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
             ),
           ),
-          const SizedBox(height: Space.sm + 4),
+          const SizedBox(height: Space.compact),
           for (var o = 0; o < q.options.length; o++)
             if (open || (showKey && o == q.correctIndex))
               Padding(

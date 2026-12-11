@@ -66,7 +66,7 @@ class TodayBanner extends StatelessWidget {
         icon: const Icon(Icons.play_arrow, size: 20),
         label: const Text('Start review'),
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, Control.tall),
           padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         ),
       ),
@@ -103,7 +103,7 @@ class _Panel extends StatelessWidget {
           ),
         ),
         if (detail.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.sm),
           Text(
             detail,
             style: TextStyle(color: sub, fontSize: Type.body),
@@ -117,9 +117,7 @@ class _Panel extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark ? NauwooColors.ink : Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(Radii.card),
-        border: dark
-            ? null
-            : Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        border: dark ? null : Border.all(color: NauwooColors.line),
       ),
       child: LayoutBuilder(
         builder: (context, box) => box.maxWidth >= 560

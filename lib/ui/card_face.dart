@@ -48,7 +48,7 @@ class CardFace extends StatelessWidget {
         children: [
           if (question.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: Space.compact),
               child: Text(question, textAlign: TextAlign.start, style: big),
             ),
           Flexible(
@@ -62,7 +62,7 @@ class CardFace extends StatelessWidget {
           ),
           if (revealed && answer.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: Space.compact),
               child: Text(
                 answer,
                 textAlign: TextAlign.center,

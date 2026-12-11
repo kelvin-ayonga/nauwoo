@@ -79,7 +79,7 @@ class PageHeader extends StatelessWidget {
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: Space.xs),
               Text(
                 subtitle!,
                 style: const TextStyle(color: NauwooColors.muted),
@@ -121,7 +121,7 @@ class PillTabs extends StatelessWidget {
               child: AnimatedContainer(
                 duration: Motion.fast,
                 margin: const EdgeInsets.only(right: 20),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: Space.sm),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
@@ -187,15 +187,16 @@ class SearchBox extends StatelessWidget {
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.85),
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+      constraints: const BoxConstraints(minHeight: Control.height),
+      prefixIconConstraints: const BoxConstraints(
+        minWidth: 44,
+        minHeight: Control.height,
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+      suffixIconConstraints: const BoxConstraints(
+        minWidth: 44,
+        minHeight: Control.height,
       ),
+      contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),
     ),
   );
 }
@@ -230,11 +231,12 @@ class FilterDropdown<T> extends StatelessWidget {
         ),
     ],
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      constraints: const BoxConstraints(minHeight: Control.height),
+      padding: const EdgeInsets.symmetric(horizontal: Space.compact),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        color: NauwooColors.card,
+        borderRadius: BorderRadius.circular(Radii.md),
+        border: Border.all(color: NauwooColors.line),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -243,7 +245,7 @@ class FilterDropdown<T> extends StatelessWidget {
             value == null ? allLabel : labelOf(value as T),
             style: const TextStyle(fontSize: 14),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Space.sm),
           const Icon(Icons.keyboard_arrow_down, size: 18),
         ],
       ),
@@ -268,10 +270,13 @@ class ExamBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    padding: const EdgeInsets.symmetric(
+      horizontal: Space.sm,
+      vertical: Space.xs,
+    ),
     decoration: BoxDecoration(
       color: const Color(0xFFFBEFD9),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(Radii.md),
     ),
     child: Text(
       'Exam ${shortDate(date)}',
@@ -302,7 +307,7 @@ class DeckMeta extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 13, color: NauwooColors.muted),
-        const SizedBox(width: 4),
+        const SizedBox(width: Space.xs),
         Text(
           text,
           style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
@@ -377,7 +382,7 @@ class ProgressRing extends StatelessWidget {
           ],
         ),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: Space.sm),
       Text(
         caption,
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
@@ -454,7 +459,7 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 32, bottom: 12),
+    padding: const EdgeInsets.only(top: Space.xl, bottom: Space.compact),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
@@ -467,7 +472,7 @@ class SectionTitle extends StatelessWidget {
           ),
         ),
         if (count != null) ...[
-          const SizedBox(width: 10),
+          const SizedBox(width: Space.compact),
           Text(
             count!,
             style: const TextStyle(color: NauwooColors.muted, fontSize: 14),
@@ -497,18 +502,20 @@ class OutlineActionButton extends StatelessWidget {
     onPressed: busy ? null : onPressed,
     icon: busy
         ? const SizedBox(
-            width: 16,
+            width: Space.md,
             height: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
         : Icon(icon ?? Icons.add, size: 18),
     label: Text(label),
     style: OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(40),
+      minimumSize: const Size.fromHeight(Control.height),
       foregroundColor: NauwooColors.ink,
       backgroundColor: Colors.white.withValues(alpha: 0.7),
-      side: BorderSide(color: Colors.black.withValues(alpha: 0.1)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      side: BorderSide(color: NauwooColors.line),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+      ),
     ),
   );
 }
@@ -524,10 +531,10 @@ Future<T?> showModalPanel<T>(BuildContext context, WidgetBuilder builder) {
     builder: (c) => wide
         ? Dialog(
             backgroundColor: NauwooColors.paper,
-            insetPadding: const EdgeInsets.all(28),
+            insetPadding: const EdgeInsets.all(Space.lg),
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Radii.xl),
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -637,7 +644,7 @@ class SkeletonLines extends StatelessWidget {
       children: [
         for (var i = 0; i < lines; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: Space.compact),
             child: FractionallySizedBox(
               widthFactor: i == lines - 1 ? 0.6 : 1,
               child: const Skeleton(height: 12),
@@ -666,7 +673,7 @@ class StatStrip extends StatelessWidget {
   final List<Stat> stats;
 
   Widget _cell(Stat s) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: Space.xs),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -677,7 +684,7 @@ class StatStrip extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: NauwooColors.muted, fontSize: 14),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.sm),
         Text(
           s.value,
           style: TextStyle(
@@ -688,7 +695,7 @@ class StatStrip extends StatelessWidget {
           ),
         ),
         if (s.note.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: Space.xs),
           Text(
             s.note,
             style: const TextStyle(color: NauwooColors.muted, fontSize: 14),
@@ -716,16 +723,14 @@ class StatStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SoftCard(
-    padding: const EdgeInsets.symmetric(vertical: 18),
+    padding: const EdgeInsets.symmetric(vertical: Space.md),
     child: LayoutBuilder(
       builder: (context, box) {
         final per = box.maxWidth >= 640 ? stats.length : 2;
         final rows = <Widget>[];
         for (var i = 0; i < stats.length; i += per) {
           if (i > 0) {
-            rows.add(
-              Divider(height: 28, color: Colors.black.withValues(alpha: 0.08)),
-            );
+            rows.add(Divider(height: 28, color: NauwooColors.line));
           }
           rows.add(_row(stats.skip(i).take(per).toList(), per));
         }
@@ -744,10 +749,9 @@ class StatList extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       for (var i = 0; i < stats.length; i++) ...[
-        if (i > 0)
-          Divider(height: 1, color: Colors.black.withValues(alpha: 0.07)),
+        if (i > 0) Divider(height: 1, color: NauwooColors.line),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: Space.compact),
           child: Row(
             children: [
               Expanded(
@@ -796,8 +800,7 @@ class ListGroup extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              Divider(height: 1, color: Colors.black.withValues(alpha: 0.07)),
+            if (i > 0) Divider(height: 1, color: NauwooColors.line),
             children[i],
           ],
         ],

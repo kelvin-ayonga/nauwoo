@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
@@ -82,14 +85,14 @@ class _FocusScreenState extends State<FocusScreen> {
     final color = _onBreak ? NauwooColors.accent : NauwooColors.mintDeep;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           children: [
             Text(
               _onBreak ? 'Break' : 'Focus',
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Space.lg),
             SizedBox(
               width: wide ? 340 : 240,
               height: wide ? 340 : 240,
@@ -114,7 +117,7 @@ class _FocusScreenState extends State<FocusScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Space.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -123,7 +126,7 @@ class _FocusScreenState extends State<FocusScreen> {
                   onPressed: _reset,
                   icon: const Icon(Icons.restart_alt),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: Space.md),
                 SizedBox(
                   width: 140,
                   child: FilledButton.icon(
@@ -134,12 +137,12 @@ class _FocusScreenState extends State<FocusScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: Space.lg),
             Text(
               'Sessions completed today: $_completed',
               style: const TextStyle(color: NauwooColors.muted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.md),
             _Stepper(
               'Focus',
               _focusMin,

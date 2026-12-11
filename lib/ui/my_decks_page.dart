@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
@@ -50,15 +53,15 @@ class _MyDecksPageState extends State<MyDecksPage> {
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Create deck'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 42),
+              minimumSize: const Size(0, Control.height),
               backgroundColor: NauwooColors.accent,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(Radii.card),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.md),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -89,10 +92,10 @@ class _MyDecksPageState extends State<MyDecksPage> {
             _viewToggle(),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.md),
         if (s.materials.isEmpty)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 56),
+            padding: EdgeInsets.symmetric(vertical: Space.xxl),
             child: Center(
               child: Text(
                 'You have no decks yet. Create one to get started.',
@@ -109,7 +112,7 @@ class _MyDecksPageState extends State<MyDecksPage> {
             children: [
               for (final m in decks)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: Space.compact),
                   child: DeckTile(m: m),
                 ),
             ],
@@ -121,8 +124,8 @@ class _MyDecksPageState extends State<MyDecksPage> {
   Widget _viewToggle() => Container(
     decoration: BoxDecoration(
       color: Colors.white.withValues(alpha: 0.85),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+      borderRadius: BorderRadius.circular(Radii.lg),
+      border: Border.all(color: NauwooColors.line),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,

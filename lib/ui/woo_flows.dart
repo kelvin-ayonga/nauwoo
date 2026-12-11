@@ -119,11 +119,11 @@ class _PreviewDialogState extends State<_PreviewDialog> {
   Widget build(BuildContext context) {
     final d = widget.deck;
     Widget line(IconData icon, String text) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
       child: Row(
         children: [
           Icon(icon, size: 18, color: NauwooColors.muted),
-          const SizedBox(width: Space.sm + 4),
+          const SizedBox(width: Space.compact),
           Expanded(child: Text(text)),
         ],
       ),
@@ -147,7 +147,7 @@ class _PreviewDialogState extends State<_PreviewDialog> {
               ),
               if (d.description.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.only(top: Space.xs),
                   child: Text(
                     d.description,
                     maxLines: 3,
@@ -182,7 +182,7 @@ class _PreviewDialogState extends State<_PreviewDialog> {
                 const SizedBox(height: Space.md),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(Space.sm + 4),
+                  padding: const EdgeInsets.all(Space.compact),
                   decoration: BoxDecoration(
                     color: Status.warning.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(Radii.sm),

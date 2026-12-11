@@ -31,12 +31,12 @@ class DeckCover extends StatelessWidget {
                 bottom: 12,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                    horizontal: Space.compact,
+                    vertical: Space.xs,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xF2FBFCF8),
-                    borderRadius: BorderRadius.circular(Radii.sm / 2),
+                    borderRadius: BorderRadius.circular(Radii.xs),
                   ),
                   child: Text(
                     tag!,

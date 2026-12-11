@@ -159,7 +159,7 @@ class NavRail extends StatelessWidget {
     ),
     child: Column(
       children: [
-        const SizedBox(height: Space.sm + 4),
+        const SizedBox(height: Space.compact),
         for (final (item, label, icon) in _items)
           _RailItem(
             label: label,
@@ -201,14 +201,17 @@ class _RailItem extends StatelessWidget {
     selected: selected,
     label: label,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.compact,
+        vertical: Space.xs,
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.lg),
         child: AnimatedContainer(
           duration: Motion.fast,
           constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: Space.sm),
           decoration: BoxDecoration(
             color: selected ? NauwooColors.tint : Colors.transparent,
             borderRadius: BorderRadius.circular(Radii.lg),
@@ -225,7 +228,7 @@ class _RailItem extends StatelessWidget {
                     size: 22,
                     color: selected ? NauwooColors.ink : NauwooColors.muted,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Space.xs),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(

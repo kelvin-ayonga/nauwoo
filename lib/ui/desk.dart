@@ -253,7 +253,7 @@ class DeskButton extends StatelessWidget {
     );
     final glyph = busy
         ? SizedBox(
-            width: 16,
+            width: Space.md,
             height: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
@@ -269,7 +269,7 @@ class DeskButton extends StatelessWidget {
         icon: glyph ?? const SizedBox.shrink(),
         label: text,
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 40),
+          minimumSize: const Size(0, Control.height),
           backgroundColor: NauwooColors.accent,
           foregroundColor: Colors.white,
           shape: shape,
@@ -282,7 +282,7 @@ class DeskButton extends StatelessWidget {
       icon: glyph ?? const SizedBox.shrink(),
       label: text,
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 40),
+        minimumSize: const Size(0, Control.height),
         foregroundColor: NauwooColors.ink,
         backgroundColor: selected ? NauwooColors.tint : NauwooColors.card,
         side: BorderSide(
@@ -314,7 +314,8 @@ class FilterChipButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.md),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        constraints: const BoxConstraints(minHeight: Control.height),
+        padding: const EdgeInsets.symmetric(horizontal: Space.compact),
         decoration: BoxDecoration(
           color: selected ? NauwooColors.tint : NauwooColors.card,
           borderRadius: BorderRadius.circular(Radii.md),
@@ -322,12 +323,15 @@ class FilterChipButton extends StatelessWidget {
             color: selected ? NauwooColors.accent : NauwooColors.line,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: Type.caption + 1,
-            color: NauwooColors.ink,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: Type.caption + 1,
+              color: NauwooColors.ink,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            ),
           ),
         ),
       ),
@@ -346,7 +350,7 @@ class ArrowLink extends StatelessWidget {
     onTap: onTap,
     borderRadius: BorderRadius.circular(Radii.sm),
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
       child: Text(
         '$label ↗',
         style: const TextStyle(

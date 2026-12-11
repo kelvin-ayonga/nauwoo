@@ -249,7 +249,7 @@ class _ListPane extends StatelessWidget {
       child: InkWell(
         onTap: () => onTab(index),
         child: Container(
-          padding: const EdgeInsets.only(top: 10, bottom: 8),
+          padding: const EdgeInsets.only(top: Space.compact, bottom: Space.sm),
           margin: const EdgeInsets.only(right: Space.lg),
           decoration: BoxDecoration(
             border: Border(
@@ -269,7 +269,7 @@ class _ListPane extends StatelessWidget {
                   color: tab == index ? NauwooColors.ink : NauwooColors.muted,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: Space.sm),
               Text(count.toString().padLeft(2, '0'), style: label),
             ],
           ),
@@ -349,7 +349,7 @@ class _ListPane extends StatelessWidget {
                       prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: search.text.isEmpty
                           ? Padding(
-                              padding: const EdgeInsets.all(14),
+                              padding: const EdgeInsets.all(Space.compact),
                               child: Text('/', style: label),
                             )
                           : IconButton(
@@ -362,7 +362,9 @@ class _ListPane extends StatelessWidget {
                             ),
                       filled: true,
                       fillColor: NauwooColors.card,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: Space.compact,
+                      ),
                     ),
                   ),
                 ),
@@ -407,7 +409,12 @@ class _ListPane extends StatelessWidget {
           ),
           const Divider(height: 1, color: NauwooColors.line),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gutter.pane, 14, Gutter.pane, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Gutter.pane,
+              Space.compact,
+              Gutter.pane,
+              0,
+            ),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               spacing: Space.md,
@@ -425,7 +432,12 @@ class _ListPane extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Gutter.pane, 14, Gutter.pane, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Gutter.pane,
+              Space.compact,
+              Gutter.pane,
+              0,
+            ),
             child: tab == 1
                 ? SizedBox(
                     width: double.infinity,
@@ -465,9 +477,9 @@ class _ListPane extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(
               Gutter.pane,
-              14,
+              Space.compact,
               Gutter.pane,
-              short ? 14 : 18,
+              short ? Space.compact : Space.md,
             ),
             child: Text('LOCAL WORKSPACE · ALL CHANGES SAVED', style: label),
           ),
@@ -531,9 +543,9 @@ class _ListPane extends StatelessWidget {
               ),
               padding: const EdgeInsets.fromLTRB(
                 Gutter.pane - 3,
-                18,
+                Space.md,
                 Gutter.pane,
-                18,
+                Space.md,
               ),
               child: Row(
                 children: [
@@ -616,7 +628,12 @@ class _FolderPane extends StatelessWidget {
     return FolderView(
       key: ValueKey(f.id),
       folderId: f.id,
-      padding: const EdgeInsets.fromLTRB(Gutter.page, 28, Gutter.page, 40),
+      padding: const EdgeInsets.fromLTRB(
+        Gutter.page,
+        Space.lg,
+        Gutter.page,
+        40,
+      ),
     );
   }
 }
@@ -641,7 +658,7 @@ class _Monogram extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       border: Border.all(color: NauwooColors.line),
-      borderRadius: BorderRadius.circular(Radii.sm / 2),
+      borderRadius: BorderRadius.circular(Radii.xs),
       color: NauwooColors.card,
     ),
     child: child,
@@ -783,12 +800,12 @@ class _DeckRow extends StatelessWidget {
                         DeckMenu(deck: deck, size: 20),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: Space.compact),
                   if (processing)
                     const Row(
                       children: [
                         Skeleton(width: 90, height: 10),
-                        SizedBox(width: 12),
+                        SizedBox(width: Space.compact),
                         Skeleton(width: 70, height: 10),
                       ],
                     )
@@ -887,7 +904,7 @@ class DeckMenu extends StatelessWidget {
         child: Row(
           children: [
             Icon(icon, size: 18, color: c),
-            const SizedBox(width: 12),
+            const SizedBox(width: Space.compact),
             Text(text, style: TextStyle(color: c)),
           ],
         ),
@@ -948,7 +965,7 @@ class _OutlineTile extends StatelessWidget {
     onTap: onTap,
     borderRadius: BorderRadius.circular(Radii.card),
     child: Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(Space.compact),
       decoration: BoxDecoration(
         color: NauwooColors.card,
         border: Border.all(color: NauwooColors.line),
@@ -1098,7 +1115,7 @@ class _DetailPaneState extends State<_DetailPane> {
         : 'READY TO STUDY';
 
     Widget stat(String value, String name) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.end,
         spacing: 10,
@@ -1112,7 +1129,7 @@ class _DetailPaneState extends State<_DetailPane> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: Space.sm),
             child: Text(name, style: label),
           ),
         ],
@@ -1157,7 +1174,7 @@ class _DetailPaneState extends State<_DetailPane> {
                     color: NauwooColors.ink,
                   ),
                 ),
-                const SizedBox(height: Space.sm + 4),
+                const SizedBox(height: Space.compact),
                 Text(
                   blurb,
                   maxLines: 2,
@@ -1175,7 +1192,7 @@ class _DetailPaneState extends State<_DetailPane> {
               icon: const Icon(Icons.north_east, size: 16),
               label: const Text('Open deck'),
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 48),
+                minimumSize: const Size(0, Control.tall),
                 foregroundColor: NauwooColors.ink,
                 side: const BorderSide(color: NauwooColors.accent),
               ),
@@ -1199,7 +1216,7 @@ class _DetailPaneState extends State<_DetailPane> {
                   );
           },
         ),
-        const SizedBox(height: Space.lg + 8),
+        const SizedBox(height: Space.xl),
         DeckCover(
           seed: deck.id,
           tag:
@@ -1240,7 +1257,7 @@ class _DetailPaneState extends State<_DetailPane> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('${stats.masteryPercent}% MASTERED', style: label),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: Space.sm),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(2),
                         child: LinearProgressIndicator(
@@ -1367,7 +1384,10 @@ class _RecallPanel extends StatelessWidget {
       child: InkWell(
         onTap: () => onTab(t),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.md,
+            vertical: Space.compact,
+          ),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -1384,7 +1404,7 @@ class _RecallPanel extends StatelessWidget {
                 size: 18,
                 color: tab == t ? NauwooColors.ink : NauwooColors.muted,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Text(
                 text,
                 style: TextStyle(
@@ -1467,7 +1487,7 @@ class _RecallPanel extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(revealed ? 'Hide answer' : 'Reveal answer'),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: Space.compact),
                           Text('SPACE', style: label),
                         ],
                       ),
@@ -1606,7 +1626,7 @@ class _QuizButtonState extends State<_QuizButton> {
     iconAlignment: IconAlignment.end,
     icon: _busy
         ? const SizedBox(
-            width: 18,
+            width: Space.md,
             height: 18,
             child: CircularProgressIndicator(strokeWidth: 2),
           )

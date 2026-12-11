@@ -84,7 +84,7 @@ class _TutorChatState extends State<TutorChat> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      SizedBox(height: Space.xs),
                       Text(
                         'Explore a concept, try a scenario, or ask for a '
                         'gentler explanation.',
@@ -98,7 +98,7 @@ class _TutorChatState extends State<TutorChat> {
             const SizedBox(height: Space.lg),
             for (var i = 0; i < tutorSuggestions.length; i++)
               Padding(
-                padding: const EdgeInsets.only(bottom: Space.sm + 2),
+                padding: const EdgeInsets.only(bottom: Space.compact),
                 child: _Suggestion(
                   label: _suggestionLabels[i],
                   text: tutorSuggestions[i],
@@ -250,8 +250,8 @@ class _Suggestion extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: Space.md + 2,
-          vertical: Space.md - 2,
+          horizontal: Space.md,
+          vertical: Space.compact,
         ),
         decoration: BoxDecoration(
           color: NauwooColors.panel,
@@ -265,7 +265,7 @@ class _Suggestion extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Eyebrow(label),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Space.xs),
                   Text(text, style: const TextStyle(fontSize: 16)),
                 ],
               ),
@@ -290,7 +290,7 @@ class _Composer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(Space.md - 2),
+    padding: const EdgeInsets.all(Space.compact),
     decoration: BoxDecoration(
       color: NauwooColors.card,
       borderRadius: BorderRadius.circular(Radii.card),
@@ -343,10 +343,10 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: fromUser ? Alignment.centerRight : Alignment.centerLeft,
     child: Container(
-      margin: const EdgeInsets.only(bottom: Space.sm + 2),
+      margin: const EdgeInsets.only(bottom: Space.compact),
       padding: const EdgeInsets.symmetric(
         horizontal: Space.md,
-        vertical: Space.sm + 2,
+        vertical: Space.compact,
       ),
       constraints: const BoxConstraints(maxWidth: 560),
       decoration: BoxDecoration(

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -232,12 +235,12 @@ class _ExportDialogState extends State<_ExportDialog> {
     _Format format,
   ) => Expanded(
     child: InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(Radii.card),
       onTap: () => setState(() => _format = format),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(Space.compact),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Radii.card),
           color: _format == format
               ? NauwooColors.tint.withValues(alpha: 0.5)
               : Colors.white,
@@ -252,7 +255,7 @@ class _ExportDialogState extends State<_ExportDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: 18, color: NauwooColors.accent),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
             Text(
               sub,
@@ -327,7 +330,7 @@ class _ExportDialogState extends State<_ExportDialog> {
               'for Anki. PDF and .apkg files are coming soon.',
               style: TextStyle(color: NauwooColors.muted, fontSize: 14),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: Space.compact),
             Row(
               children: [
                 _option(
@@ -336,14 +339,14 @@ class _ExportDialogState extends State<_ExportDialog> {
                   'Share as a .woo',
                   _Format.woo,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: Space.compact),
                 _option(
                   Icons.description_outlined,
                   'Study guide',
                   'Notes, cards, quizzes',
                   _Format.guide,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: Space.compact),
                 _option(
                   Icons.layers_outlined,
                   'Anki (text)',
@@ -353,7 +356,7 @@ class _ExportDialogState extends State<_ExportDialog> {
               ],
             ),
             if (_format == _Format.woo) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.compact),
               const Text(
                 'Everything in the deck: cards, notes, quiz and podcast scripts. '
                 'Anyone can open the file in Nauwoo. Your study progress is not '
@@ -362,7 +365,7 @@ class _ExportDialogState extends State<_ExportDialog> {
               ),
             ],
             if (_format == _Format.guide) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.compact),
               check('Notes', _notes, (v) => _notes = v),
               check('Flashcards', _cards, (v) => _cards = v),
               check('Quiz questions', _questions, (v) => _questions = v),
@@ -517,11 +520,11 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
   }
 
   Widget _heading(String t, {String? trailing}) => Padding(
-    padding: const EdgeInsets.only(top: 18, bottom: 8),
+    padding: const EdgeInsets.only(top: Space.md, bottom: Space.sm),
     child: Row(
       children: [
         Text(t, style: const TextStyle(fontWeight: FontWeight.w700)),
-        if (trailing != null) const SizedBox(width: 12),
+        if (trailing != null) const SizedBox(width: Space.compact),
         if (trailing == null) const Spacer(),
         if (trailing != null)
           Expanded(
@@ -537,7 +540,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
   );
 
   Widget _hint(String t) => Padding(
-    padding: const EdgeInsets.only(top: 4),
+    padding: const EdgeInsets.only(top: Space.xs),
     child: Text(
       t,
       style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
@@ -552,13 +555,13 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
     VoidCallback onTap,
   ) => Expanded(
     child: InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(Radii.card),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Space.compact),
         constraints: const BoxConstraints(minHeight: 96),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(Radii.card),
           color: selected
               ? NauwooColors.tint.withValues(alpha: 0.5)
               : Colors.white,
@@ -575,7 +578,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
             Row(
               children: [
                 Icon(icon, size: 16, color: NauwooColors.accent),
-                const SizedBox(width: 6),
+                const SizedBox(width: Space.sm),
                 Flexible(
                   child: Text(
                     title,
@@ -587,7 +590,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: Space.sm),
             Text(
               sub,
               style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
@@ -632,7 +635,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
               label,
               style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.xs),
             TextField(
               controller: c,
               keyboardType: TextInputType.number,
@@ -652,7 +655,12 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 12, 4),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            Space.md,
+            Space.compact,
+            Space.xs,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -663,7 +671,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                     const Row(
                       children: [
                         Icon(Icons.tune, size: 18, color: NauwooColors.accent),
-                        SizedBox(width: 8),
+                        SizedBox(width: Space.sm),
                         Text(
                           'Study settings',
                           style: TextStyle(
@@ -673,7 +681,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: Space.sm),
                     Text(
                       'Tune spaced-repetition intervals for “${deck.title}”.',
                       style: const TextStyle(
@@ -706,7 +714,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                     _v.target == ScheduleTarget.continuous,
                     () => setState(() => _v.target = ScheduleTarget.continuous),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: Space.compact),
                   _choice(
                     Icons.school_outlined,
                     'Exam date',
@@ -728,7 +736,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                   ),
                   style: OutlinedButton.styleFrom(
                     alignment: Alignment.centerLeft,
-                    minimumSize: const Size.fromHeight(44),
+                    minimumSize: const Size.fromHeight(Control.height),
                     foregroundColor: NauwooColors.ink,
                   ),
                 ),
@@ -749,7 +757,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                     _v.mode == StudyMode.due,
                     () => setState(() => _v.mode = StudyMode.due),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: Space.compact),
                   _choice(
                     Icons.layers_outlined,
                     'All cards',
@@ -773,7 +781,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
               Row(
                 children: [
                   _field('Unfamiliar (new card)', _learn),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: Space.compact),
                   _field('Relearning step', _relearn),
                 ],
               ),
@@ -807,7 +815,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
         ),
         const Divider(height: 1),
         Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(Space.compact),
           child: Row(
             children: [
               Expanded(
@@ -827,15 +835,17 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: const Text('Cancel'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               FilledButton(
                 onPressed: canSave ? _save : null,
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, Control.height),
+                ),
                 child: const Text('Save settings'),
               ),
             ],

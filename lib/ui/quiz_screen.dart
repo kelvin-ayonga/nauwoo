@@ -585,7 +585,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 '$answered answered · ${_qs.length - answered} remaining',
                 style: const TextStyle(color: NauwooColors.muted),
               ),
-              const Divider(height: Space.lg + 4),
+              const Divider(height: Space.xl),
               Text(
                 answered == 0
                     ? 'No answer selected. Nothing has been scored yet.'
@@ -610,7 +610,7 @@ class _QuizScreenState extends State<QuizScreen> {
         InkWell(
           onTap: () => Navigator.of(context).maybePop(),
           child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
+            padding: EdgeInsets.symmetric(vertical: Space.xs),
             child: Text(
               'End quiz & return to Quiz',
               style: TextStyle(
@@ -668,7 +668,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Widget _note(IconData icon, String text, Color color) => Container(
     margin: const EdgeInsets.only(top: Space.sm),
-    padding: const EdgeInsets.all(Space.md - 4),
+    padding: const EdgeInsets.all(Space.compact),
     width: double.infinity,
     decoration: BoxDecoration(
       color: color.withValues(alpha: 0.1),
@@ -697,7 +697,7 @@ class _QuizScreenState extends State<QuizScreen> {
         ? Status.danger
         : null;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.sm + 2),
+      padding: const EdgeInsets.only(bottom: Space.compact),
       child: Semantics(
         button: true,
         selected: picked,
@@ -706,8 +706,8 @@ class _QuizScreenState extends State<QuizScreen> {
           onTap: chosenWrong || _revealed ? null : () => _select(o),
           child: Container(
             padding: const EdgeInsets.symmetric(
-              horizontal: Space.md - 2,
-              vertical: Space.md - 4,
+              horizontal: Space.compact,
+              vertical: Space.compact,
             ),
             decoration: BoxDecoration(
               color: color != null
@@ -876,7 +876,7 @@ class _QuestionEditDialogState extends State<_QuestionEditDialog> {
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.compact),
             RadioGroup<int>(
               groupValue: _correct,
               onChanged: (v) => setState(() => _correct = v ?? _correct),
@@ -903,7 +903,7 @@ class _QuestionEditDialogState extends State<_QuestionEditDialog> {
             ),
             if (_error != null)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: Space.sm),
                 child: Text(
                   _error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),

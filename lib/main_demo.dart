@@ -7,6 +7,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import 'core/tokens.dart';
+
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -48,7 +51,7 @@ Future<String> _diagram() async {
   );
   void box(Rect r, Color col, String label) {
     c.drawRRect(
-      RRect.fromRectAndRadius(r, const Radius.circular(24)),
+      RRect.fromRectAndRadius(r, const Radius.circular(Radii.sheet)),
       Paint()..color = col,
     );
     final tp = TextPainter(

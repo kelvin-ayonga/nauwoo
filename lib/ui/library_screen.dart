@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:provider/provider.dart';
 
 import '../core/layout.dart';
@@ -59,7 +62,7 @@ class AllDecksTab extends StatelessWidget {
       children: [
         if (!s.loaded)
           const Padding(
-            padding: EdgeInsets.all(48),
+            padding: EdgeInsets.all(Space.xxl),
             child: Center(child: CircularProgressIndicator()),
           )
         else if (s.materials.isEmpty)
@@ -81,11 +84,11 @@ class NoMatches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 56),
+    padding: const EdgeInsets.symmetric(vertical: Space.xxl),
     child: Column(
       children: [
         const Icon(Icons.search_off, size: 44, color: NauwooColors.muted),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.compact),
         Text(
           'No $what match "$query"',
           textAlign: TextAlign.center,
@@ -107,7 +110,7 @@ class EmptyLibrary extends StatelessWidget {
           backgroundColor: NauwooColors.tint,
           child: Icon(icon, size: 20, color: NauwooColors.accent),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Space.sm),
         Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
         Text(
@@ -121,16 +124,16 @@ class EmptyLibrary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 48),
+    padding: const EdgeInsets.symmetric(vertical: Space.xxl),
     child: Column(
       children: [
         const Icon(Icons.auto_awesome, size: 48, color: NauwooColors.mintDeep),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.compact),
         const Text(
           'Create your first deck',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Space.xs),
         const Text(
           'Paste notes and Nauwoo turns them into flashcards.',
           textAlign: TextAlign.center,
@@ -161,7 +164,7 @@ class EmptyLibrary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: Space.xl),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Row(
@@ -224,7 +227,12 @@ class DeckTile extends StatelessWidget {
       ],
       child: SoftCard(
         onTap: processing ? null : () => openDeck(context, m.id),
-        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        padding: const EdgeInsets.fromLTRB(
+          Space.md,
+          Space.compact,
+          Space.sm,
+          Space.compact,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -247,9 +255,9 @@ class DeckTile extends StatelessWidget {
                   ),
                 ),
                 if (m.examDate != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Space.sm),
                   Padding(
-                    padding: const EdgeInsets.only(top: 3),
+                    padding: const EdgeInsets.only(top: Space.xs),
                     child: ExamBadge(m.examDate!),
                   ),
                 ],
@@ -263,9 +271,9 @@ class DeckTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: Space.sm),
               child: processing
                   ? const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,11 +281,11 @@ class DeckTile extends StatelessWidget {
                         Row(
                           children: [
                             Skeleton(width: 56, height: 12),
-                            SizedBox(width: 8),
+                            SizedBox(width: Space.sm),
                             Skeleton(width: 72, height: 12),
                           ],
                         ),
-                        SizedBox(height: 6),
+                        SizedBox(height: Space.sm),
                         Text(
                           'Reading your material…',
                           style: TextStyle(
@@ -295,7 +303,10 @@ class DeckTile extends StatelessWidget {
             ),
             if (footer != null)
               Padding(
-                padding: const EdgeInsets.only(top: 12, right: 8),
+                padding: const EdgeInsets.only(
+                  top: Space.compact,
+                  right: Space.sm,
+                ),
                 child: footer,
               ),
           ],

@@ -26,10 +26,10 @@ Future<void> showCreateMaterialSheet(
         value: app,
         child: Dialog(
           backgroundColor: NauwooColors.paper,
-          insetPadding: const EdgeInsets.all(28),
+          insetPadding: const EdgeInsets.all(Space.lg),
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Radii.xl),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
@@ -44,7 +44,7 @@ Future<void> showCreateMaterialSheet(
     isScrollControlled: true,
     backgroundColor: NauwooColors.paper,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
     ),
     builder: (_) => ChangeNotifierProvider.value(
       value: app,
@@ -231,7 +231,7 @@ class _CreateSheetState extends State<_CreateSheet> {
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 side,
-                widget.panel ? 28 : 20,
+                widget.panel ? Space.lg : 20,
                 side,
                 20 + inset,
               ),
@@ -289,18 +289,18 @@ class _CreateSheetState extends State<_CreateSheet> {
   Widget _problemBox() => _problem == null
       ? const SizedBox()
       : Container(
-          margin: const EdgeInsets.only(top: 12),
-          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(top: Space.compact),
+          padding: const EdgeInsets.all(Space.compact),
           decoration: BoxDecoration(
             color: Status.warning.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: Status.warning.withValues(alpha: 0.5)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Icon(Icons.info_outline, size: 18),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(child: Text(_problem!)),
             ],
           ),
@@ -332,7 +332,7 @@ class _CreateSheetState extends State<_CreateSheet> {
       children: [
         _header('Create deck'),
         const Padding(
-          padding: EdgeInsets.only(top: 4, bottom: 4),
+          padding: EdgeInsets.only(top: Space.xs, bottom: Space.xs),
           child: Text(
             'Pick where your material comes from. Cards, quizzes, notes and '
             'podcasts are made from it.',
@@ -340,10 +340,10 @@ class _CreateSheetState extends State<_CreateSheet> {
           ),
         ),
         _problemBox(),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.md),
         if (_busy)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 28),
+            padding: EdgeInsets.symmetric(vertical: Space.lg),
             child: Center(child: CircularProgressIndicator()),
           )
         else
@@ -356,13 +356,13 @@ class _CreateSheetState extends State<_CreateSheet> {
                 children: [
                   for (var i = 0; i < sources.length; i += cols)
                     Padding(
-                      padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : Space.compact),
                       child: IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (var c = 0; c < cols; c++) ...[
-                              if (c > 0) const SizedBox(width: 12),
+                              if (c > 0) const SizedBox(width: Space.compact),
                               Expanded(
                                 child: i + c < sources.length
                                     ? _SourceTile(
@@ -386,7 +386,7 @@ class _CreateSheetState extends State<_CreateSheet> {
 
   /// Hairline strip under the picker: how many sources, and Cancel.
   Widget _pickerFooter(double side) => Container(
-    padding: EdgeInsets.symmetric(horizontal: side, vertical: 16),
+    padding: EdgeInsets.symmetric(horizontal: side, vertical: Space.md),
     decoration: const BoxDecoration(
       border: Border(top: BorderSide(color: NauwooColors.line)),
     ),
@@ -398,15 +398,15 @@ class _CreateSheetState extends State<_CreateSheet> {
             style: mono(color: NauwooColors.muted),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: Space.compact),
         OutlinedButton(
           onPressed: () => Navigator.pop(context),
           style: OutlinedButton.styleFrom(
             foregroundColor: NauwooColors.ink,
             backgroundColor: Colors.white.withValues(alpha: 0.7),
-            side: BorderSide(color: Colors.black.withValues(alpha: 0.12)),
+            side: BorderSide(color: NauwooColors.line),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(Radii.md),
             ),
           ),
           child: const Text('Cancel'),
@@ -424,7 +424,7 @@ class _CreateSheetState extends State<_CreateSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(video ? 'YouTube video' : 'Web article', back: true),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.compact),
         TextField(
           controller: _link,
           autofocus: true,
@@ -440,7 +440,7 @@ class _CreateSheetState extends State<_CreateSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: Space.sm),
           child: Text(
             video
                 ? 'Works for videos that have captions (most do).'
@@ -449,12 +449,12 @@ class _CreateSheetState extends State<_CreateSheet> {
           ),
         ),
         _problemBox(),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.md),
         FilledButton.icon(
           onPressed: _busy || _link.text.trim().isEmpty ? null : _fetchLink,
           icon: _busy
               ? const SizedBox(
-                  width: 16,
+                  width: Space.md,
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
@@ -476,7 +476,7 @@ class _CreateSheetState extends State<_CreateSheet> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _header('Voice memo', back: true),
-      const SizedBox(height: 16),
+      const SizedBox(height: Space.md),
       Center(
         child: IconButton.filled(
           tooltip: _listening ? 'Stop' : 'Start talking',
@@ -489,7 +489,7 @@ class _CreateSheetState extends State<_CreateSheet> {
           icon: Icon(_listening ? Icons.stop : Icons.mic),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: Space.sm),
       Center(
         child: Text(
           _listening ? 'Listening… tap to stop' : 'Tap the microphone and talk',
@@ -497,14 +497,14 @@ class _CreateSheetState extends State<_CreateSheet> {
         ),
       ),
       _problemBox(),
-      const SizedBox(height: 12),
+      const SizedBox(height: Space.compact),
       Container(
         constraints: const BoxConstraints(minHeight: 120, maxHeight: 220),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Space.compact),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.1)),
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: NauwooColors.line),
         ),
         child: SingleChildScrollView(
           child: Text(
@@ -515,7 +515,7 @@ class _CreateSheetState extends State<_CreateSheet> {
           ),
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: Space.md),
       FilledButton(
         onPressed: _heard.trim().isEmpty ? null : _stopAndReview,
         child: const Text('Use this'),
@@ -547,7 +547,7 @@ class _CreateSheetState extends State<_CreateSheet> {
             child: Row(
               children: [
                 Icon(kindIcon(_kind), size: 14, color: NauwooColors.muted),
-                const SizedBox(width: 6),
+                const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(
                     _sourceRef,
@@ -563,7 +563,7 @@ class _CreateSheetState extends State<_CreateSheet> {
             ),
           ),
         _problemBox(),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.compact),
         TextField(
           controller: _title,
           decoration: const InputDecoration(
@@ -571,7 +571,7 @@ class _CreateSheetState extends State<_CreateSheet> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.compact),
         TextField(
           controller: _body,
           minLines: 6,
@@ -592,7 +592,7 @@ class _CreateSheetState extends State<_CreateSheet> {
                       : 'Check it looks right, then generate.'),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.md),
         FilledButton.icon(
           icon: const Icon(Icons.auto_awesome),
           label: const Text('Generate flashcards'),
@@ -652,7 +652,7 @@ class _SourceTileState extends State<_SourceTile> {
     return Material(
       color: _hover ? NauwooColors.panel : NauwooColors.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Radii.md),
         side: BorderSide(
           color: _focused ? NauwooColors.accent : NauwooColors.line,
           width: _focused ? 1.5 : 1,
@@ -660,12 +660,12 @@ class _SourceTileState extends State<_SourceTile> {
       ),
       child: InkWell(
         autofocus: widget.autofocus,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Radii.md),
         onTap: s.onTap,
         onFocusChange: (v) => setState(() => _focused = v),
         onHover: (v) => setState(() => _hover = v),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -680,7 +680,7 @@ class _SourceTileState extends State<_SourceTile> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Space.compact),
               Text(
                 s.label,
                 style: const TextStyle(
@@ -688,7 +688,7 @@ class _SourceTileState extends State<_SourceTile> {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: Space.xs),
               Text(
                 s.hint,
                 style: const TextStyle(color: NauwooColors.muted, fontSize: 13),

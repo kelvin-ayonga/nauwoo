@@ -59,11 +59,14 @@ class KeyCaps extends StatelessWidget {
       for (final k in _keys(context, keys).split(' '))
         if (k.isNotEmpty)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.sm,
+              vertical: 2,
+            ),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(Radii.sm / 2),
-              border: Border.all(color: Colors.black.withValues(alpha: 0.12)),
+              borderRadius: BorderRadius.circular(Radii.xs),
+              border: Border.all(color: NauwooColors.line),
             ),
             child: Text(
               k,
@@ -100,7 +103,7 @@ class ShortcutList extends StatelessWidget {
         ),
         for (final s in g.value)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
             child: Row(
               children: [
                 Expanded(child: Text(s.action)),

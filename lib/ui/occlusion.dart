@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../core/tokens.dart';
+
 import '../core/dark_mode.dart';
 import '../core/theme.dart';
 import '../domain/models.dart';
@@ -63,7 +65,7 @@ class OcclusionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(Radii.lg),
     child: AspectRatio(
       aspectRatio: aspect,
       child: LayoutBuilder(
@@ -84,13 +86,13 @@ class OcclusionView extends StatelessWidget {
                         border: i == target
                             ? Border.all(color: Colors.white, width: 3)
                             : null,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(Radii.xs),
                       ),
                       alignment: Alignment.center,
                       child: i == target
                           ? const FittedBox(
                               child: Padding(
-                                padding: EdgeInsets.all(4),
+                                padding: EdgeInsets.all(Space.xs),
                                 child: Text(
                                   '?',
                                   style: TextStyle(
@@ -109,7 +111,7 @@ class OcclusionView extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         border: Border.all(color: NauwooColors.green, width: 3),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(Radii.xs),
                       ),
                     ),
                   ),
@@ -159,7 +161,7 @@ class _OcclusionCanvasState extends State<OcclusionCanvas> {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(Radii.lg),
     child: AspectRatio(
       aspectRatio: widget.aspect,
       child: LayoutBuilder(
@@ -197,7 +199,7 @@ class _OcclusionCanvasState extends State<OcclusionCanvas> {
                         decoration: BoxDecoration(
                           color: NauwooColors.accent.withValues(alpha: 0.75),
                           border: Border.all(color: Colors.white, width: 2),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(Radii.xs),
                         ),
                         alignment: Alignment.center,
                         child: Text(

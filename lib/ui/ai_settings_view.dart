@@ -249,8 +249,8 @@ class _ProviderCardState extends State<_ProviderCard> {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: Space.compact,
+                  vertical: Space.xs,
                 ),
                 decoration: BoxDecoration(
                   color: connected ? NauwooColors.tint : Colors.transparent,

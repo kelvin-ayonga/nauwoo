@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/tokens.dart';
+
 import '../core/theme.dart';
 
 class MenuAction {
@@ -48,7 +50,7 @@ class ContextMenuRegion extends StatelessWidget {
                   size: 20,
                   color: actions[i].destructive ? error : NauwooColors.muted,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Space.compact),
                 Flexible(
                   child: Text(
                     actions[i].label,

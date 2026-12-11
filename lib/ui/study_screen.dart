@@ -575,7 +575,7 @@ class _StudyScreenState extends State<StudyScreen> {
               const SizedBox(height: Space.sm),
               for (final l in CardLevel.values)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
                   child: Row(
                     children: [
                       CircleAvatar(radius: 4, backgroundColor: levelColor(l)),
@@ -656,7 +656,7 @@ class _StudyScreenState extends State<StudyScreen> {
   Widget _hintLine(IconData icon, String text) => Row(
     children: [
       Icon(icon, size: 13, color: NauwooColors.muted),
-      const SizedBox(width: 6),
+      const SizedBox(width: Space.sm),
       Flexible(
         child: Text(text, style: const TextStyle(color: NauwooColors.muted)),
       ),
@@ -670,7 +670,7 @@ class _StudyScreenState extends State<StudyScreen> {
         Icons.keyboard_outlined,
         'Answer before the card back is revealed',
       ),
-      const SizedBox(height: Space.sm + 2),
+      const SizedBox(height: Space.compact),
       Row(
         children: [
           Expanded(
@@ -687,8 +687,8 @@ class _StudyScreenState extends State<StudyScreen> {
                 filled: true,
                 fillColor: NauwooColors.card,
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+                  horizontal: Space.compact,
+                  vertical: Space.compact,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(Radii.md),
@@ -750,7 +750,7 @@ class _StudyScreenState extends State<StudyScreen> {
           'Click card or press Space to hide answer',
         ),
       if (_grade != null) ...[
-        const SizedBox(height: Space.md - 4),
+        const SizedBox(height: Space.compact),
         _feedback(_grade!),
       ],
       if (_revealed) ...[
@@ -768,7 +768,7 @@ class _StudyScreenState extends State<StudyScreen> {
     final color = g.correct ? Status.success : Status.warning;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(Space.md - 4),
+      padding: const EdgeInsets.all(Space.compact),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(Radii.card),
@@ -794,7 +794,7 @@ class _StudyScreenState extends State<StudyScreen> {
     child: OutlinedButton(
       onPressed: () => _rate(s, r),
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 40),
+        minimumSize: const Size(0, Control.height),
         foregroundColor: NauwooColors.ink,
         backgroundColor: NauwooColors.card,
         side: const BorderSide(color: NauwooColors.line),

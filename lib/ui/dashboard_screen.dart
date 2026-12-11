@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../core/tokens.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -152,9 +155,11 @@ class DashboardScreenState extends State<DashboardScreen>
                           ),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.8),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: Space.compact,
+                    ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(Radii.lg),
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -176,7 +181,7 @@ class DashboardScreenState extends State<DashboardScreen>
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Expanded(
               child: TabBarView(
                 controller: _tabs,

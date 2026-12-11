@@ -81,7 +81,7 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
     Widget list;
     if (s.materials.isEmpty) {
       list = const Padding(
-        padding: EdgeInsets.symmetric(vertical: 64),
+        padding: EdgeInsets.symmetric(vertical: Space.xxl),
         child: Center(
           child: Text(
             'Create a deck to start studying.',

@@ -96,7 +96,12 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     return ColoredBox(
       color: NauwooColors.panel,
       child: ListView(
-        padding: EdgeInsets.fromLTRB(side, width >= 700 ? 40 : 24, side, 48),
+        padding: EdgeInsets.fromLTRB(
+          side,
+          width >= 700 ? 40 : Space.lg,
+          side,
+          Space.xxl,
+        ),
         children: [
           Eyebrow(
             garden ? 'Analytics / Garden' : 'Analytics / Global overview',
@@ -336,7 +341,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ),
       const SizedBox(height: Space.md + 4),
       _WeekPanel(days: week),
-      const SizedBox(height: Space.lg + 8),
+      const SizedBox(height: Space.xl),
       Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.end,
@@ -361,7 +366,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             ],
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.compact,
+              vertical: Space.sm,
+            ),
             decoration: BoxDecoration(
               color: NauwooColors.tint,
               borderRadius: BorderRadius.circular(Radii.md),
@@ -371,7 +379,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.check, size: 14, color: NauwooColors.accent),
-                const SizedBox(width: 6),
+                const SizedBox(width: Space.sm),
                 Text(
                   '$unlocked/${badges.length} earned',
                   style: const TextStyle(
@@ -618,7 +626,10 @@ class _ViewChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.md),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.compact,
+          vertical: Space.sm,
+        ),
         decoration: BoxDecoration(
           color: selected ? NauwooColors.tint : NauwooColors.card,
           borderRadius: BorderRadius.circular(Radii.md),
@@ -631,7 +642,7 @@ class _ViewChip extends StatelessWidget {
           children: [
             if (selected) ...[
               const Icon(Icons.check, size: 14, color: NauwooColors.accent),
-              const SizedBox(width: 6),
+              const SizedBox(width: Space.sm),
             ],
             Text(
               label,
@@ -716,7 +727,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: big ? 11 : 8),
+    padding: EdgeInsets.symmetric(vertical: big ? Space.compact : Space.sm),
     child: Row(
       children: [
         Expanded(child: Text(label)),
@@ -811,7 +822,9 @@ class _FocusPanel extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 6),
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: Space.sm,
+                            ),
                             height: weeks[i] == 0 || max == 0
                                 ? 2
                                 : (weeks[i] / max * 66).clamp(3.0, 66.0),
@@ -902,7 +915,7 @@ class _ActivityPanel extends StatelessWidget {
                 height: 10,
                 color: active == 0 ? NauwooColors.line : NauwooColors.accent,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
                   first,
@@ -1001,7 +1014,7 @@ class _MasteryPanel extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: SizedBox(
-              height: 8,
+              height: Space.sm,
               child: total == 0
                   ? const ColoredBox(
                       color: NauwooColors.line,
@@ -1170,7 +1183,7 @@ class _LevelPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Eyebrow('Level $level / $name'),
-        const SizedBox(height: Space.sm + 4),
+        const SizedBox(height: Space.compact),
         Text(
           reviewsToday == 0 ? 'Every beginning matters.' : 'Keep it going.',
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w400),
@@ -1199,7 +1212,7 @@ class _LevelPanel extends StatelessWidget {
         ),
         const SizedBox(height: Space.sm),
         ClipRRect(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(Radii.xs),
           child: LinearProgressIndicator(
             value: into / 1000,
             minHeight: 5,
@@ -1338,7 +1351,7 @@ class _CalendarPanel extends StatelessWidget {
                 color: studied
                     ? NauwooColors.accent
                     : NauwooColors.tint.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(Radii.xs),
                 border: isToday
                     ? Border.all(color: NauwooColors.accent, width: 1.5)
                     : null,
@@ -1452,7 +1465,7 @@ class _WeekPanel extends StatelessWidget {
                     '${days[i].day.day}/${days[i].day.month}: '
                     '${days[i].value} cards',
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.sm),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -1460,7 +1473,7 @@ class _WeekPanel extends StatelessWidget {
                         '${days[i].value}',
                         style: mono(color: NauwooColors.muted, size: 10),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Space.xs),
                       Container(
                         key: ValueKey('week-bar-$i'),
                         height: max == 0 || days[i].value == 0
@@ -1521,7 +1534,7 @@ class _Milestone extends StatelessWidget {
   Widget build(BuildContext context) {
     const small = TextStyle(color: NauwooColors.muted, fontSize: Type.caption);
     return Container(
-      padding: const EdgeInsets.all(Space.md + 2),
+      padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(
         color: a.done ? NauwooColors.tint : NauwooColors.card,
         borderRadius: BorderRadius.circular(Radii.card),
@@ -1539,7 +1552,7 @@ class _Milestone extends StatelessWidget {
               Row(
                 children: [
                   Icon(a.icon, size: 20, color: NauwooColors.accentDeep),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: Space.compact),
                   Expanded(
                     child: Text(
                       a.name,

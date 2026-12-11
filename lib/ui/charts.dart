@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/tokens.dart';
+
 import '../core/theme.dart';
 
 const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -36,7 +38,7 @@ class DayBars extends StatelessWidget {
                   children: [
                     Container(
                       key: ValueKey('bar-$i'),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      margin: const EdgeInsets.symmetric(horizontal: Space.xs),
                       height: max == 0
                           ? 3
                           : (days[i].value / max * height).clamp(3.0, height),
@@ -46,10 +48,10 @@ class DayBars extends StatelessWidget {
                             : (i == days.length - 1
                                   ? color
                                   : color.withValues(alpha: 0.55)),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(Radii.xs),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: Space.sm),
                     Text(
                       _weekdays[days[i].day.weekday - 1],
                       style: TextStyle(
@@ -86,9 +88,9 @@ class SegmentedBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(Radii.sm),
           child: SizedBox(
-            height: 12,
+            height: Space.compact,
             child: total == 0
                 ? ColoredBox(
                     color: Colors.black.withValues(alpha: 0.08),
@@ -109,17 +111,16 @@ class SegmentedBar extends StatelessWidget {
                   ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: Space.compact),
         if (rows)
           for (var i = 0; i < segments.length; i++) ...[
-            if (i > 0)
-              Divider(height: 1, color: Colors.black.withValues(alpha: 0.07)),
+            if (i > 0) Divider(height: 1, color: NauwooColors.line),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
+              padding: const EdgeInsets.symmetric(vertical: Space.compact),
               child: Row(
                 children: [
                   CircleAvatar(radius: 5, backgroundColor: segments[i].color),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: Space.compact),
                   Expanded(child: Text(segments[i].label)),
                   Text(
                     '${segments[i].count}',
@@ -142,7 +143,7 @@ class SegmentedBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircleAvatar(radius: 4, backgroundColor: s.color),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: Space.sm),
                     Text(
                       '${s.count} ${s.label}',
                       style: const TextStyle(fontSize: 12),
