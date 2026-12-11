@@ -11,17 +11,9 @@ const tutorSuggestions = [
   'Explain this concept simply',
   'Test me on this deck',
   'Give me practice questions',
-  'Create a study plan',
-  'Summarize the hardest topics',
 ];
 
-const _suggestionLabels = [
-  'Understand',
-  'Check yourself',
-  'Practice',
-  'Plan',
-  'Focus',
-];
+const _suggestionLabels = ['Understand', 'Check yourself', 'Practice'];
 
 /// The AI Tutor for one deck: chat grounded in the deck's own material, with
 /// one-tap starting points and a note on how Socratic guidance works.
@@ -217,13 +209,6 @@ class _TutorChatState extends State<TutorChat> {
               ? 'A new conversation grounded in this deck. No previous messages.'
               : 'Grounded in this deck · ${messages.length} '
                     '${messages.length == 1 ? 'message' : 'messages'}',
-          actions: [
-            DeskButton(
-              label: 'Socratic guidance · ${s.socratic ? 'On' : 'Off'}',
-              selected: s.socratic,
-              onPressed: () => s.setSocratic(!s.socratic),
-            ),
-          ],
         ),
         const SizedBox(height: Space.lg),
         LayoutBuilder(

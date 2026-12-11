@@ -1290,21 +1290,9 @@ class _DetailPaneState extends State<_DetailPane> {
           },
         ),
         const SizedBox(height: Space.lg),
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                'BUILT FROM ${kindLabel(deck.kind).toUpperCase()}',
-                style: label,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              'LAST STUDIED / ${_lastStudied(s.lastStudied(deck.id), s.now)}',
-              style: label,
-            ),
-          ],
+        Text(
+          'LAST STUDIED / ${_lastStudied(s.lastStudied(deck.id), s.now)}',
+          style: label,
         ),
       ],
     );

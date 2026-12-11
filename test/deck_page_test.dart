@@ -536,8 +536,6 @@ void main() {
           'Explain this concept simply',
           'Test me on this deck',
           'Give me practice questions',
-          'Create a study plan',
-          'Summarize the hardest topics',
         ]) {
           expect(find.text(t), findsOneWidget, reason: t);
         }
