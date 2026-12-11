@@ -58,10 +58,10 @@ int longestStreak(Iterable<String> dayKeys) {
 
 const _levelNames = ['Seed', 'Seedling', 'Sprout', 'Sapling', 'Tree', 'Grove'];
 
-/// Greens from pale to deep, for how well cards are known.
+/// Blues from pale to deep, for how well cards are known.
 const _levelShades = {
-  CardLevel.unfamiliar: Color(0xFFCBD3CA),
-  CardLevel.learning: Color(0xFF8FB0A3),
+  CardLevel.unfamiliar: Color(0xFFCBD3DE),
+  CardLevel.learning: Color(0xFF8FAAC9),
   CardLevel.familiar: NauwooColors.accent,
   CardLevel.mastered: NauwooColors.ink,
 };

@@ -374,6 +374,7 @@ class _ListPane extends StatelessWidget {
                   children: [
                     tabLabel('All decks', s.materials.length, 0),
                     tabLabel('Folders', folders.length, 1),
+                    tabLabel('Audio', s.podcasts.length, 2),
                   ],
                 ),
               ],
@@ -415,29 +416,6 @@ class _ListPane extends StatelessWidget {
               Gutter.pane,
               0,
             ),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: Space.md,
-              runSpacing: 4,
-              children: [
-                Text('↑ ↓ SELECT', style: label),
-                Text('↵ OPEN', style: label),
-                Text(
-                  tab == 1
-                      ? '${shownFolders.length} FOLDERS'
-                      : '${decks.length} ${decks.length == 1 ? 'DECK' : 'DECKS'}',
-                  style: label,
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Gutter.pane,
-              Space.compact,
-              Gutter.pane,
-              0,
-            ),
             child: tab == 1
                 ? SizedBox(
                     width: double.infinity,
@@ -456,33 +434,7 @@ class _ListPane extends StatelessWidget {
                     ),
                   ),
           ),
-          if (!short)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Gutter.pane,
-                10,
-                Gutter.pane,
-                0,
-              ),
-              child: _OutlineTile(
-                icon: Icons.mic_none,
-                title: 'Capture a recording',
-                note: 'Turn spoken ideas into study material.',
-                onTap: () => showCreateMaterialSheet(
-                  context,
-                  startWith: MaterialKind.voiceMemo,
-                ),
-              ),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              Gutter.pane,
-              Space.compact,
-              Gutter.pane,
-              short ? Space.compact : Space.md,
-            ),
-            child: Text('LOCAL WORKSPACE · ALL CHANGES SAVED', style: label),
-          ),
+          SizedBox(height: short ? Space.compact : Space.md),
         ],
       ),
     );
@@ -946,58 +898,6 @@ class DeckMenu extends StatelessWidget {
       ],
     );
   }
-}
-
-class _OutlineTile extends StatelessWidget {
-  const _OutlineTile({
-    required this.icon,
-    required this.title,
-    required this.note,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String title;
-  final String note;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(Radii.card),
-    child: Container(
-      padding: const EdgeInsets.all(Space.compact),
-      decoration: BoxDecoration(
-        color: NauwooColors.card,
-        border: Border.all(color: NauwooColors.line),
-        borderRadius: BorderRadius.circular(Radii.card),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 22, color: NauwooColors.ink),
-          const SizedBox(width: Space.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  note,
-                  style: const TextStyle(
-                    color: NauwooColors.muted,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Icon(Icons.north_east, size: 16, color: NauwooColors.muted),
-        ],
-      ),
-    ),
-  );
 }
 
 // ---- Detail pane --------------------------------------------------------------

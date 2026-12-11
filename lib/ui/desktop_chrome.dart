@@ -19,14 +19,20 @@ class TopBar extends StatelessWidget {
     super.key,
     required this.where,
     required this.streak,
-    required this.onSearch,
+    this.onSearch,
+    required this.onStreak,
     required this.onProfile,
   });
 
   /// Names the current page, e.g. "Library".
   final String where;
   final int streak;
-  final VoidCallback onSearch;
+
+  /// Null hides the search: it only belongs on the Library.
+  final VoidCallback? onSearch;
+
+  /// Opens the progress page.
+  final VoidCallback onStreak;
   final VoidCallback onProfile;
 
   @override
@@ -56,48 +62,61 @@ class TopBar extends StatelessWidget {
               style: label,
             ),
           ),
-          Semantics(
-            button: true,
-            label: 'Search everywhere',
-            child: InkWell(
-              onTap: onSearch,
-              borderRadius: BorderRadius.circular(Radii.sm),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.sm,
-                  vertical: Space.sm,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.search, size: 20, color: NauwooColors.ink),
-                    if (roomy) ...[
-                      const SizedBox(width: Space.sm),
-                      const Text(
-                        'Search everywhere',
-                        style: TextStyle(color: NauwooColors.muted),
+          if (onSearch != null) ...[
+            Semantics(
+              button: true,
+              label: 'Search everywhere',
+              child: InkWell(
+                onTap: onSearch,
+                borderRadius: BorderRadius.circular(Radii.sm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.sm,
+                    vertical: Space.sm,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.search,
+                        size: 20,
+                        color: NauwooColors.ink,
                       ),
-                      // The shortcut only means something with a keyboard.
-                      if (_hasKeyboard(context)) ...[
+                      if (roomy) ...[
                         const SizedBox(width: Space.sm),
-                        Text('${modifierLabel(context)} K', style: label),
+                        const Text(
+                          'Search everywhere',
+                          style: TextStyle(color: NauwooColors.muted),
+                        ),
+                        // The shortcut only means something with a keyboard.
+                        if (_hasKeyboard(context)) ...[
+                          const SizedBox(width: Space.sm),
+                          Text('${modifierLabel(context)} K', style: label),
+                        ],
                       ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
           if (roomy) ...[
             const SizedBox(width: Space.lg),
             Tooltip(
               message: streak == 0
                   ? 'Review a card today to start a streak.'
-                  : '$streak-day study streak',
-              child: Text(
-                'STREAK / ${streak.toString().padLeft(2, '0')} '
-                '${streak == 1 ? 'DAY' : 'DAYS'}',
-                style: label,
+                  : '$streak-day study streak. See your progress.',
+              child: InkWell(
+                onTap: onStreak,
+                borderRadius: BorderRadius.circular(Radii.sm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                  child: Text(
+                    'STREAK / ${streak.toString().padLeft(2, '0')} '
+                    '${streak == 1 ? 'DAY' : 'DAYS'}',
+                    style: label,
+                  ),
+                ),
               ),
             ),
           ],
@@ -145,9 +164,6 @@ class NavRail extends StatelessWidget {
     (NavItem.dashboard, 'Library', Icons.menu_book_outlined, Icons.menu_book),
     (NavItem.flashcards, 'Cards', Icons.layers_outlined, Icons.layers),
     (NavItem.quizzes, 'Quizzes', Icons.checklist, Icons.checklist),
-    (NavItem.podcasts, 'Audio', Icons.headphones_outlined, Icons.headphones),
-    (NavItem.folders, 'Folders', Icons.folder_outlined, Icons.folder),
-    (NavItem.analytics, 'Insights', Icons.bar_chart, Icons.bar_chart),
   ];
 
   @override
@@ -165,7 +181,12 @@ class NavRail extends StatelessWidget {
             label: label,
             icon: icon,
             selectedIcon: filled,
-            selected: selected == item,
+            // Folders and Audio are tabs of the Library.
+            selected:
+                selected == item ||
+                (item == NavItem.dashboard &&
+                    (selected == NavItem.folders ||
+                        selected == NavItem.podcasts)),
             badge: item == NavItem.flashcards && dueBadge > 0,
             onTap: () => onSelect(item),
           ),

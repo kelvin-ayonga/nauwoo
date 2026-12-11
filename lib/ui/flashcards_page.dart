@@ -4,13 +4,11 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/models.dart';
-import '../domain/stats.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'deck_list_parts.dart';
 import 'desk.dart';
 import 'library_screen.dart';
-import 'nav_menu.dart';
 import 'study_screen.dart';
 
 /// Decks ready to study, and decks that still need cards generated.
@@ -74,7 +72,6 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
     final readyAll = all.where((m) => s.cardsFor(m.id).isNotEmpty).length;
     final needAll = all.length - readyAll;
     final dueCards = s.dueCards();
-    final stats = DeckStats.of(s.cards);
     final showReady = !_needsOnly && ready.isNotEmpty;
     final showNeeds = needCards.isNotEmpty;
 
@@ -132,7 +129,9 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
     return DeckListScaffold(
       eyebrow: 'Flashcards / All decks',
       title: 'Make room for recall.',
-      sub: 'All your flashcards, across your learning workspace.',
+      sub: due == 0
+          ? 'Nothing is due right now.'
+          : '$due ${due == 1 ? 'card is' : 'cards are'} due today.',
       actions: [
         if (due > 0)
           DeskButton(
@@ -141,11 +140,6 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
             primary: true,
             onPressed: () => openStudy(context),
           ),
-      ],
-      stats: [
-        ('Cards due', '$due'),
-        ('Total cards', '${s.cards.length}'),
-        ('Study decks', '$readyAll'),
       ],
       chips: [
         ToolbarChip(
@@ -173,61 +167,7 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
         onChanged: (_) => setState(() {}),
       ),
       list: list,
-      rail: [
-        RailCard(
-          caption: 'Your next session',
-          children: [
-            const Text(
-              'A little practice, a lasting idea.',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w400,
-                height: 1.25,
-                color: NauwooColors.ink,
-              ),
-            ),
-            const SizedBox(height: Space.md),
-            Text(
-              due == 0
-                  ? 'Nothing is due right now. Choose a deck to review ahead.'
-                  : 'Review the $due ${due == 1 ? 'card' : 'cards'} due today, '
-                        'or choose one deck to focus on.',
-              style: const TextStyle(color: NauwooColors.muted, height: 1.4),
-            ),
-            const Divider(height: Space.lg * 1.5, color: NauwooColors.line),
-            const Text(
-              'Due cards are a study queue, not your total inventory.',
-              style: TextStyle(height: 1.4),
-            ),
-          ],
-        ),
-        RailCard(
-          caption: 'Learning snapshot',
-          children: [
-            Text(
-              '${stats.count(CardLevel.unfamiliar)} unfamiliar · '
-              '${stats.count(CardLevel.familiar)} familiar',
-            ),
-            const SizedBox(height: Space.sm),
-            Text(
-              '${stats.count(CardLevel.learning)} learning · '
-              '${stats.count(CardLevel.mastered)} mastered',
-              style: const TextStyle(color: NauwooColors.muted),
-            ),
-            const SizedBox(height: Space.md),
-            ArrowLink(
-              'View global analytics',
-              onTap: () => askShell(
-                context,
-                const ShellRequest(page: NavItem.analytics),
-              ),
-            ),
-          ],
-        ),
-      ],
-      footerLeft:
-          '${s.materials.length} ${s.materials.length == 1 ? 'deck' : 'decks'} / '
-          '${s.cards.length} ${s.cards.length == 1 ? 'card' : 'cards'} in your library',
+      showToolbar: all.length > 4,
     );
   }
 

@@ -5,38 +5,39 @@ import 'package:flutter/services.dart';
 import 'tokens.dart';
 
 class NauwooColors {
-  /// Text and the darkest surfaces: deep forest.
-  static const ink = Color(0xFF1B3A31);
-  static const muted = Color(0xFF566B60);
+  /// Text and the darkest surfaces: deep ink-navy. Cool, low-glare tones
+  /// suit long study sessions.
+  static const ink = Color(0xFF1E2A3A);
+  static const muted = Color(0xFF5A6778);
 
   /// The brand accent: filled buttons, the active rail item, highlights.
-  static const accent = Color(0xFF2F5D50);
+  static const accent = Color(0xFF3A5F8A);
 
   /// Accent for text and outlines on light surfaces.
-  static const accentDeep = Color(0xFF24493F);
+  static const accentDeep = Color(0xFF2D4B70);
 
   /// A wash of the accent: selected rows, chips.
-  static const tint = Color(0xFFE2EAE0);
+  static const tint = Color(0xFFE3EAF2);
 
   /// Page background.
-  static const paper = Color(0xFFF6F7F1);
+  static const paper = Color(0xFFF4F6F8);
 
   /// Slightly deeper than paper: the list pane and the rail.
-  static const panel = Color(0xFFEEF1E8);
+  static const panel = Color(0xFFEBEFF4);
 
   /// Hairlines and borders.
-  static const line = Color(0xFFD7DDD0);
+  static const line = Color(0xFFD5DCE5);
 
   /// Raised surfaces: cards and fields.
-  static const card = Color(0xFFFBFCF8);
+  static const card = Color(0xFFFAFBFC);
 
-  /// Secondary greens, for what has been learned.
-  static const mint = Color(0xFFD4E4DA);
-  static const mintDeep = Color(0xFF3E7566);
+  /// Secondary blues: the active rail pill and what has been learned.
+  static const mint = Color(0xFFD3E0EE);
+  static const mintDeep = Color(0xFF4A74A3);
   static const green = Color(0xFF4CAF50);
 
   /// A card not yet learned: neutral, because new is not the same as failed.
-  static const unseen = Color(0xFF7B8D83);
+  static const unseen = Color(0xFF7D8A9B);
 }
 
 /// The type scale, keeping the system font and the ink colour.
@@ -149,7 +150,7 @@ ThemeData buildTheme({bool compact = false}) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: NauwooColors.ink,
       contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14),
-      actionTextColor: const Color(0xFFBFE0D2),
+      actionTextColor: const Color(0xFFC6D9EE),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
       ),

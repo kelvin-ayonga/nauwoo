@@ -151,19 +151,19 @@ void main() {
       await _podcast(tester, s, 0);
       await _pumpPage(tester, s);
       expect(find.text('Another way into your ideas.'), findsOneWidget);
-      expect(find.text('PODCASTS / ALL EPISODES'), findsOneWidget);
-      expect(find.text('All episodes · 2'), findsOneWidget);
-      expect(find.text('All decks'), findsOneWidget);
+      expect(find.text('Audio'), findsOneWidget, reason: 'the Library tab');
+      expect(find.text('Decks'), findsOneWidget);
+      expect(
+        find.text('All episodes · 2'),
+        findsNothing,
+        reason: 'a short list needs no filters',
+      );
       expect(find.text('YOUR AUDIO STUDY LIBRARY'), findsOneWidget);
       expect(find.text('NAUWOO / AUDIO STUDY'), findsOneWidget);
       expect(find.text('JILL + JACK'), findsOneWidget);
       expect(find.text('SELECTED / READY TO LISTEN'), findsOneWidget);
       expect(find.text('Open deck & transcript ↗'), findsOneWidget);
-      expect(find.text('2 EPISODES / 2 SOURCE DECKS'), findsOneWidget);
-      expect(
-        find.text('SPACE / PLAY OR PAUSE SELECTED EPISODE'),
-        findsOneWidget,
-      );
+      expect(find.text('2 EPISODES / 2 SOURCE DECKS'), findsNothing);
     });
 
     testWidgets('tapping a row selects it; the card follows', (tester) async {
@@ -187,9 +187,10 @@ void main() {
     });
 
     testWidgets('search and the deck filter narrow the list', (tester) async {
-      final s = await _state(tester, decks: 2);
-      await _podcast(tester, s, 1);
-      await _podcast(tester, s, 0);
+      final s = await _state(tester, decks: 5);
+      for (var i = 4; i >= 0; i--) {
+        await _podcast(tester, s, i);
+      }
       await _pumpPage(tester, s);
       await tester.enterText(find.byType(TextField), 'Deck 1');
       await tester.pumpAndSettle();

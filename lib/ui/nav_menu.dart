@@ -46,7 +46,7 @@ enum NavItem {
 
 const _menuBackground = NauwooColors.panel;
 const _selectedBackground = NauwooColors.tint;
-const _menuText = Color(0xFF6B6560);
+const _menuText = NauwooColors.muted;
 
 /// "nauwoo." wordmark.
 class NauwooWordmark extends StatelessWidget {
@@ -155,21 +155,13 @@ class NavMenu extends StatelessWidget {
                               ),
                             ),
                           ),
-                        _NavTile(
-                          icon: Icons.mic_none,
-                          label: 'Record audio',
-                          onTap: () => onSoon('Record audio'),
-                        ),
-                        const _SectionLabel('Learning'),
+                        const _SectionLabel('Study'),
                         _item(context, NavItem.dashboard),
                         _item(context, NavItem.flashcards, showDue: true),
                         _item(context, NavItem.quizzes),
-                        _item(context, NavItem.podcasts),
-                        _item(context, NavItem.focus),
-                        const _SectionLabel('Library'),
+                        const _SectionLabel('More'),
                         _item(context, NavItem.folders),
-                        _item(context, NavItem.myDecks),
-                        const _SectionLabel('Insights'),
+                        _item(context, NavItem.podcasts),
                         _item(context, NavItem.analytics),
                         const Spacer(),
                         const SizedBox(height: Space.compact),
@@ -182,11 +174,6 @@ class NavMenu extends StatelessWidget {
                             label: dark ? 'Light mode' : 'Dark mode',
                             onTap: onToggleDark ?? () {},
                           ),
-                        ),
-                        _NavTile(
-                          icon: Icons.support_outlined,
-                          label: 'Help & feedback',
-                          onTap: () => onSoon('Help & feedback'),
                         ),
                       ],
                     ),

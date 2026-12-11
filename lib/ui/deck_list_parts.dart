@@ -5,8 +5,8 @@ import '../core/theme.dart';
 import '../core/tokens.dart';
 import 'desk.dart';
 
-/// The shared shape of the Cards and Quizzes pages: a headline, a band of
-/// figures, a toolbar, a list of decks, and a rail of side notes.
+/// The shared shape of the Cards and Quizzes pages: a headline, the decks
+/// to study, and, only when there are enough decks to need it, a toolbar.
 class DeckListScaffold extends StatelessWidget {
   const DeckListScaffold({
     super.key,
@@ -14,26 +14,22 @@ class DeckListScaffold extends StatelessWidget {
     required this.title,
     required this.sub,
     this.actions = const [],
-    required this.stats,
     required this.chips,
     required this.search,
     required this.list,
-    required this.rail,
-    this.footerLeft,
-    this.footerRight,
+    this.showToolbar = true,
   });
 
   final String eyebrow;
   final String title;
   final String sub;
   final List<Widget> actions;
-  final List<(String, String)> stats;
   final List<Widget> chips;
   final Widget search;
   final Widget list;
-  final List<Widget> rail;
-  final String? footerLeft;
-  final String? footerRight;
+
+  /// Filters and search are noise for a handful of decks.
+  final bool showToolbar;
 
   @override
   Widget build(BuildContext context) {
@@ -43,155 +39,51 @@ class DeckListScaffold extends StatelessWidget {
         side: pageGutter(context),
         top: Space.lg,
         bottom: Space.xl,
-        maxWidth: 1400,
+        maxWidth: 960,
       ),
       children: [
         Eyebrow(eyebrow),
         const SizedBox(height: Space.sm),
         Headline(title: title, sub: sub, size: 36, actions: actions),
         const SizedBox(height: Space.lg),
-        _StatBand(stats),
-        const SizedBox(height: Space.lg),
-        LayoutBuilder(
-          builder: (context, box) => box.maxWidth >= 640
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Wrap(
+        if (showToolbar) ...[
+          LayoutBuilder(
+            builder: (context, box) => box.maxWidth >= 640
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: Space.sm,
+                          runSpacing: Space.sm,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: chips,
+                        ),
+                      ),
+                      const SizedBox(width: Space.md),
+                      SizedBox(width: 320, child: search),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      search,
+                      const SizedBox(height: Space.sm),
+                      Wrap(
                         spacing: Space.sm,
                         runSpacing: Space.sm,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: chips,
                       ),
-                    ),
-                    const SizedBox(width: Space.md),
-                    SizedBox(width: 320, child: search),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    search,
-                    const SizedBox(height: Space.sm),
-                    Wrap(
-                      spacing: Space.sm,
-                      runSpacing: Space.sm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: chips,
-                    ),
-                  ],
-                ),
-        ),
-        const SizedBox(height: Space.md),
-        LayoutBuilder(
-          builder: (context, box) {
-            final railColumn = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = 0; i < rail.length; i++) ...[
-                  if (i > 0) const SizedBox(height: Space.md),
-                  rail[i],
-                ],
-              ],
-            );
-            if (box.maxWidth >= 900) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: list),
-                  const SizedBox(width: Space.md),
-                  SizedBox(width: 314, child: railColumn),
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                list,
-                const SizedBox(height: Space.md),
-                railColumn,
-              ],
-            );
-          },
-        ),
-        if (footerLeft != null) ...[
-          const SizedBox(height: Space.lg),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  footerLeft!.toUpperCase(),
-                  style: mono(color: NauwooColors.muted),
-                ),
-              ),
-              if (footerRight != null) ...[
-                const SizedBox(width: Space.md),
-                Flexible(
-                  child: Text(
-                    footerRight!.toUpperCase(),
-                    textAlign: TextAlign.end,
-                    style: mono(color: NauwooColors.muted),
+                    ],
                   ),
-                ),
-              ],
-            ],
           ),
+          const SizedBox(height: Space.md),
         ],
+        list,
       ],
     );
   }
-}
-
-class _StatBand extends StatelessWidget {
-  const _StatBand(this.stats);
-  final List<(String, String)> stats;
-
-  @override
-  Widget build(BuildContext context) => Panel(
-    tint: true,
-    padding: const EdgeInsets.symmetric(
-      horizontal: Space.md,
-      vertical: Space.md,
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (label, value) in stats)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: mono(color: NauwooColors.muted),
-                  ),
-                  const SizedBox(height: Space.sm),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      value,
-                      style: const TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.w300,
-                        height: 1.1,
-                        color: NauwooColors.ink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 }
 
 /// A filter chip that shows a check while on.

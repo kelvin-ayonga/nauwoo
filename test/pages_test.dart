@@ -77,20 +77,18 @@ void main() {
       await _pump(tester, s, const FlashcardsPage());
       expect(find.text('Make room for recall.'), findsOneWidget);
       expect(find.text('FLASHCARDS / ALL DECKS'), findsOneWidget);
-      expect(find.text('Ready to study · 2'), findsOneWidget);
-      expect(find.text('Needs cards · 1'), findsOneWidget);
+      expect(
+        find.text('Ready to study · 2'),
+        findsNothing,
+        reason: 'a short list needs no filters',
+      );
       expect(find.text('Study'), findsNWidgets(2));
       expect(find.text('DECK / ORIGINAL ORDER'), findsOneWidget);
       expect(find.text('Unsorted · 0 questions'), findsNothing);
       expect(find.text('Generate flashcards'), findsOneWidget);
-      expect(find.text('YOUR NEXT SESSION'), findsOneWidget);
-      expect(find.text('LEARNING SNAPSHOT'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('3 DECKS / 4 CARDS IN YOUR LIBRARY'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('3 DECKS / 4 CARDS IN YOUR LIBRARY'), findsOneWidget);
+      expect(find.text('YOUR NEXT SESSION'), findsNothing);
+      expect(find.text('LEARNING SNAPSHOT'), findsNothing);
+      expect(find.text('CARDS DUE'), findsNothing);
     });
 
     testWidgets('summarises what is due and studies all of it', (tester) async {
@@ -98,14 +96,7 @@ void main() {
       await _deck(tester, s, 'Biology');
       await _deck(tester, s, 'Chemistry', cards: 1);
       await _pump(tester, s, const FlashcardsPage());
-      expect(find.text('CARDS DUE'), findsOneWidget);
-      expect(find.text('3'), findsWidgets);
-      expect(
-        find.text(
-          'Review the 3 cards due today, or choose one deck to focus on.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('3 cards are due today.'), findsOneWidget);
       await tester.tap(find.text('Study all due'));
       await tester.pumpAndSettle();
       expect(find.textContaining('CARD 01 / 03'), findsOneWidget);
@@ -119,10 +110,7 @@ void main() {
       );
       await _pump(tester, s, const FlashcardsPage());
       expect(find.text('Study all due'), findsNothing);
-      expect(
-        find.text('Nothing is due right now. Choose a deck to review ahead.'),
-        findsOneWidget,
-      );
+      expect(find.text('Nothing is due right now.'), findsOneWidget);
       expect(
         find.text('Study'),
         findsOneWidget,
@@ -150,6 +138,10 @@ void main() {
       await _deck(tester, s, 'Chemistry');
       final f = (await tester.runAsync(() => s.addFolder('Exams')))!;
       await tester.runAsync(() => s.setDeckFolders(bio.id, {f.id}));
+      // The toolbar only appears once there are enough decks to filter.
+      for (var i = 1; i <= 3; i++) {
+        await _deck(tester, s, 'Extra $i');
+      }
       await _pump(tester, s, const FlashcardsPage());
 
       await tester.enterText(find.byType(TextField), 'chem');
@@ -228,37 +220,15 @@ void main() {
   });
 
   group('Quizzes page', () {
-    testWidgets('shows zero stats before any quiz', (tester) async {
+    testWidgets('is a headline and the decks, with no stats band', (
+      tester,
+    ) async {
       final s = await _state(tester);
       await _deck(tester, s, 'Biology');
       await _pump(tester, s, const QuizzesPage());
       expect(find.text('Put your understanding to work.'), findsOneWidget);
-      expect(find.text('COMPLETED QUIZZES'), findsOneWidget);
-      expect(find.text('0'), findsOneWidget);
-      expect(find.text('—'), findsNWidgets(2), reason: 'no scores yet');
-    });
-
-    testWidgets('stats follow recorded quizzes', (tester) async {
-      final s = await _state(tester);
-      await _deck(tester, s, 'Biology');
-      await tester.runAsync(() async {
-        await s.recordQuizResult(
-          materialId: 'id-Biology',
-          correct: 5,
-          total: 10,
-          seconds: 60,
-        );
-        await s.recordQuizResult(
-          materialId: 'id-Biology',
-          correct: 9,
-          total: 10,
-          seconds: 60,
-        );
-      });
-      await _pump(tester, s, const QuizzesPage());
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('70%'), findsOneWidget);
-      expect(find.text('90%'), findsOneWidget);
+      expect(find.text('COMPLETED QUIZZES'), findsNothing);
+      expect(find.text('A check-in, not a test.'), findsNothing);
     });
 
     testWidgets(
@@ -269,9 +239,6 @@ void main() {
         await _deck(tester, s, 'Chemistry');
         await tester.runAsync(() => s.generateQuiz(a.id));
         await _pump(tester, s, const QuizzesPage());
-        expect(find.text('TAKE A QUIZ / 1 DECK'), findsOneWidget);
-        expect(find.text('Ready · 1'), findsOneWidget);
-        expect(find.text('Needs a quiz · 1'), findsOneWidget);
         expect(find.text('Take quiz'), findsOneWidget);
         expect(find.textContaining('Generate quiz'), findsWidgets);
         expect(
@@ -320,14 +287,17 @@ void main() {
       final s = await _state(tester);
       final a = await _deck(tester, s, 'Biology');
       await _deck(tester, s, 'Chemistry');
+      for (var i = 1; i <= 3; i++) {
+        await _deck(tester, s, 'Extra $i');
+      }
       await tester.runAsync(() => s.generateQuiz(a.id));
       await _pump(tester, s, const QuizzesPage());
       expect(find.text('Take quiz'), findsOneWidget);
 
-      await tester.tap(find.text('Needs a quiz · 1'));
+      await tester.tap(find.text('Needs a quiz · 4'));
       await tester.pumpAndSettle();
       expect(find.text('Take quiz'), findsNothing);
-      expect(find.text('Generate quiz'), findsOneWidget);
+      expect(find.text('Generate quiz'), findsNWidgets(4));
 
       await tester.tap(find.text('Ready · 1'));
       await tester.pumpAndSettle();

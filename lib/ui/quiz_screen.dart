@@ -305,10 +305,6 @@ class _QuizScreenState extends State<QuizScreen> {
       child: DeskFrame(
         where: 'Focused study',
         rail: false,
-        footer: HintBar(
-          left: 'Esc / back to quiz · your place in the deck is kept',
-          right: 'A–D select · Enter check answer',
-        ),
         child: _qs.isEmpty
             ? const Center(child: Text('No questions.'))
             : Column(

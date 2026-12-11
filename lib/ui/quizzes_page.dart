@@ -64,8 +64,6 @@ class _QuizzesPageState extends State<QuizzesPage> {
       for (final m in needAll)
         if (match(m)) m,
     ];
-    final st = s.quizStats;
-    String pct(double v) => '${(v * 100).round()}%';
     final showReady = !_needsOnly && ready.isNotEmpty;
     final showNeed = need.isNotEmpty;
 
@@ -117,14 +115,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
     return DeckListScaffold(
       eyebrow: 'Quizzes / All decks',
       title: 'Put your understanding to work.',
-      sub:
-          'Choose a deck and check what you know. Every attempt is a new '
-          'perspective.',
-      stats: [
-        (st.taken == 1 ? 'Completed quiz' : 'Completed quizzes', '${st.taken}'),
-        ('Average score', st.taken == 0 ? '—' : pct(st.average)),
-        ('Best score', st.taken == 0 ? '—' : pct(st.best)),
-      ],
+      sub: 'Choose a deck and check what you know.',
       chips: [
         ToolbarChip(
           label: 'Ready · ${readyAll.length}',
@@ -143,47 +134,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
         onChanged: (_) => setState(() {}),
       ),
       list: list,
-      rail: [
-        RailCard(
-          caption:
-              'Take a quiz / ${readyAll.length} ${readyAll.length == 1 ? 'deck' : 'decks'}',
-          children: [
-            const Text(
-              'A check-in, not a test.',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w400,
-                height: 1.25,
-                color: NauwooColors.ink,
-              ),
-            ),
-            const SizedBox(height: Space.md),
-            const Text(
-              'Start with a familiar deck or explore something you haven’t '
-              'tested yet.',
-              style: TextStyle(color: NauwooColors.muted, height: 1.4),
-            ),
-            const Divider(height: Space.lg * 1.5, color: NauwooColors.line),
-            const Text(
-              'Session options and question previews are available inside '
-              'each deck.',
-              style: TextStyle(height: 1.4),
-            ),
-          ],
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: Space.xs),
-          child: Text(
-            'These results cover your whole workspace. Each deck keeps its '
-            'own quiz history.',
-            style: TextStyle(color: NauwooColors.muted, height: 1.4),
-          ),
-        ),
-      ],
-      footerLeft:
-          '${readyAll.length} quiz-ready ${readyAll.length == 1 ? 'deck' : 'decks'} / '
-          '${needAll.length} ${needAll.length == 1 ? 'requires' : 'require'} generation',
-      footerRight: 'Your pace · your practice',
+      showToolbar: readyAll.length + needAll.length > 4,
     );
   }
 

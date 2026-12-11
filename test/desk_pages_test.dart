@@ -257,10 +257,10 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text('Insights'), findsOneWidget, reason: 'the rail shows');
-      await tester.tap(find.text('Insights'));
+      expect(find.text('Quizzes'), findsOneWidget, reason: 'the rail shows');
+      await tester.tap(find.text('Quizzes'));
       await tester.pumpAndSettle();
-      expect(asked?.page, NavItem.analytics);
+      expect(asked?.page, NavItem.quizzes);
       expect(
         find.text('open'),
         findsOneWidget,

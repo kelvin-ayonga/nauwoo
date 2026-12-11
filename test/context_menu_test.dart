@@ -6,7 +6,6 @@ import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/domain/models.dart';
 import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/home_shell.dart';
-import 'package:nauwoo/ui/desktop_chrome.dart';
 import 'package:provider/provider.dart';
 
 Future<(AppState, String)> _seed(WidgetTester tester) async {
@@ -159,12 +158,7 @@ void main() {
 
   group('folder tile', () {
     Future<void> openFolders(WidgetTester tester) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavRail),
-          matching: find.text('Folders'),
-        ),
-      );
+      await tester.tap(find.text('Folders').first);
       await tester.pumpAndSettle();
     }
 

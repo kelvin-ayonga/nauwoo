@@ -127,17 +127,18 @@ void main() {
       expect(find.byType(TopBar), findsOneWidget);
       expect(find.byType(NavRail), findsOneWidget);
       expect(find.text('PERSONAL / LIBRARY'), findsOneWidget);
-      for (final t in [
-        'Library',
-        'Cards',
-        'Quizzes',
-        'Audio',
-        'Folders',
-        'Insights',
-      ]) {
+      for (final t in ['Library', 'Cards', 'Quizzes']) {
         expect(
           find.descendant(of: find.byType(NavRail), matching: find.text(t)),
           findsOneWidget,
+          reason: t,
+        );
+      }
+      // Audio, Folders and Insights are reached from the Library.
+      for (final t in ['Audio', 'Folders', 'Insights']) {
+        expect(
+          find.descendant(of: find.byType(NavRail), matching: find.text(t)),
+          findsNothing,
           reason: t,
         );
       }
@@ -146,12 +147,7 @@ void main() {
 
     testWidgets('the top bar names the page you are on', (tester) async {
       await _pumpApp(tester);
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavRail),
-          matching: find.text('Insights'),
-        ),
-      );
+      await tester.tap(find.textContaining('STREAK /'));
       await tester.pumpAndSettle();
       expect(find.text('PERSONAL / ANALYTICS'), findsOneWidget);
     });
@@ -230,7 +226,7 @@ void main() {
             ..['textScale'] = 1.4
             ..['compact'] = true,
         );
-        for (final page in ['Cards', 'Quizzes', 'Audio', 'Insights']) {
+        Future<void> rail(String page) async {
           await tester.tap(
             find.descendant(
               of: find.byType(NavRail),
@@ -239,6 +235,20 @@ void main() {
           );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: page);
+        }
+
+        await rail('Cards');
+        await rail('Quizzes');
+        await rail('Library');
+        // Audio is a tab of the Library; progress opens from the streak.
+        await tester.tap(find.text('Audio').first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'Audio');
+        final streak = find.textContaining('STREAK /');
+        if (streak.evaluate().isNotEmpty) {
+          await tester.tap(streak);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'Insights');
         }
       },
     );

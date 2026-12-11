@@ -1,19 +1,19 @@
 ---
 name: Nauwoo
-description: A calm, local-first spaced-repetition desk. Paper-and-forest palette, mono captions, hairline panels.
+description: A calm, local-first spaced-repetition desk. Cool slate-blue palette for low-glare, sustained study, mono captions, hairline panels.
 colors:
-  ink: "#1B3A31"
-  muted: "#566B60"
-  accent: "#2F5D50"
-  accent-deep: "#24493F"
-  tint: "#E2EAE0"
-  paper: "#F6F7F1"
-  panel: "#EEF1E8"
-  line: "#D7DDD0"
-  card: "#FBFCF8"
-  mint: "#D4E4DA"
-  mint-deep: "#3E7566"
-  unseen: "#7B8D83"
+  ink: "#1E2A3A"
+  muted: "#5A6778"
+  accent: "#3A5F8A"
+  accent-deep: "#2D4B70"
+  tint: "#E3EAF2"
+  paper: "#F4F6F8"
+  panel: "#EBEFF4"
+  line: "#D5DCE5"
+  card: "#FAFBFC"
+  mint: "#D3E0EE"
+  mint-deep: "#4A74A3"
+  unseen: "#7D8A9B"
   success: "#0C7F58"
   warning: "#B45309"
   danger: "#D92D20"
@@ -87,7 +87,7 @@ Source of truth is code: `lib/core/theme.dart` (colours, theme), `lib/core/token
 
 ## Overview
 
-A quiet study desk, not a dashboard. Warm paper surfaces, one deep-forest accent, hairline borders, no shadows. Information is organised like a printed worksheet: small mono captions label things, large light headlines name them. Operate mode: scanability and consistency beat expression.
+A quiet study desk, not a dashboard. Cool paper surfaces, one slate-blue accent, hairline borders, no shadows. Information is organised like a printed worksheet: small mono captions label things, large light headlines name them. Operate mode: scanability and consistency beat expression.
 
 ## Colors
 
@@ -159,3 +159,14 @@ Don't
 ## Known drift
 
 None open. Resolved: panel-like surfaces in the Library use `Radii.card`; gutters are `Gutter.pane` (28) and `Gutter.page` (48); the "01 /" / "02 /" numbering is retired (eyebrows are plain words, counters like "CARD 01 / 03" stay because they are real counts); snackbars use the toast width on wide screens; the "Ctrl K" hint shows only on desktop platforms.
+
+
+## Study first
+
+The app exists to be studied with, so every page is cut back to its one job.
+
+- **The rail has three destinations**: Library, Cards, Quizzes (plus Settings). Folders and Audio are tabs of the Library (`LibraryTabs`); progress opens from the streak counter in the top bar. Everything stays reachable from the command palette.
+- **Deck lists are a headline, a primary action and the decks.** No stat bands, side notes or footers. Filters and search appear only once there are more than four decks (or episodes).
+- **Search lives on the Library.** The top bar offers it nowhere else.
+- **Study and quiz screens carry no keyboard-hint footer.** Shortcuts live in the shortcuts reference.
+- **Colour**: blue is calm and does not compete with the green and red of right and wrong answers, which stay a success/danger pair with icons. The topographic deck cover art keeps its green on purpose.

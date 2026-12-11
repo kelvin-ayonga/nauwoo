@@ -219,20 +219,12 @@ void main() {
       }
     });
 
-    testWidgets(
-      'Create deck from notes opens the sheet; Capture a recording goes to the microphone',
-      (tester) async {
-        await _pumpApp(tester);
-        await tester.tap(find.text('Create deck from notes'));
-        await tester.pumpAndSettle();
-        expect(find.text('Text note'), findsOneWidget);
-        await tester.tap(find.byTooltip('Close'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Capture a recording'));
-        await tester.pumpAndSettle();
-        expect(find.byTooltip('Start talking'), findsOneWidget);
-      },
-    );
+    testWidgets('Create deck from notes opens the sheet', (tester) async {
+      await _pumpApp(tester);
+      await tester.tap(find.text('Create deck from notes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Text note'), findsOneWidget);
+    });
   });
 
   group('detail', () {

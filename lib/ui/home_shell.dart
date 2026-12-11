@@ -174,7 +174,9 @@ class _HomeShellState extends State<HomeShell> {
 
   void _onDashboardTab(int tab) {
     // Keep the highlighted menu item in step with the visible tab.
-    if (tab == 1) {
+    if (tab == 2) {
+      _select(NavItem.podcasts);
+    } else if (tab == 1) {
       _select(NavItem.folders);
     } else if (_item == NavItem.folders) {
       _select(NavItem.dashboard);
@@ -285,7 +287,12 @@ class _HomeShellState extends State<HomeShell> {
                 TopBar(
                   where: _item.label,
                   streak: app.streak,
-                  onSearch: _openPalette,
+                  // Search belongs to the Library; elsewhere it only distracts.
+                  onSearch:
+                      _item == NavItem.dashboard || _item == NavItem.folders
+                      ? _openPalette
+                      : null,
+                  onStreak: () => _select(NavItem.analytics),
                   onProfile: () => _select(NavItem.settings),
                 ),
                 Expanded(

@@ -176,11 +176,13 @@ class _PodcastsPageState extends State<PodcastsPage> {
         shown.where((p) => p.id == _selectedId).firstOrNull ??
         shown.firstOrNull;
     final label = mono(color: NauwooColors.muted);
+    // Filters and search are noise for a short list.
+    final showTools = all.length > 4;
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Eyebrow('Podcasts / All episodes'),
+        const LibraryTabs(selected: 2),
         const SizedBox(height: Space.sm),
         Headline(
           title: 'Another way into your ideas.',
@@ -329,21 +331,23 @@ class _PodcastsPageState extends State<PodcastsPage> {
           final left = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(child: controls),
-                    const SizedBox(width: Space.md),
-                    SizedBox(width: 320, child: searchBox),
-                  ],
-                )
-              else ...[
-                controls,
+              if (showTools) ...[
+                if (wide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: controls),
+                      const SizedBox(width: Space.md),
+                      SizedBox(width: 320, child: searchBox),
+                    ],
+                  )
+                else ...[
+                  controls,
+                  const SizedBox(height: Space.md),
+                  searchBox,
+                ],
                 const SizedBox(height: Space.md),
-                searchBox,
               ],
-              const SizedBox(height: Space.md),
               if (wide)
                 list
               else ...[
@@ -363,7 +367,7 @@ class _PodcastsPageState extends State<PodcastsPage> {
                 width: 320,
                 // Lines up with the top of the list, below the controls.
                 child: Padding(
-                  padding: const EdgeInsets.only(top: Space.xxl),
+                  padding: EdgeInsets.only(top: showTools ? Space.xxl : 0),
                   child: rail,
                 ),
               ),
@@ -373,7 +377,6 @@ class _PodcastsPageState extends State<PodcastsPage> {
       );
     }
 
-    final sources = deckIds.length;
     return Column(
       children: [
         Expanded(
@@ -409,16 +412,6 @@ class _PodcastsPageState extends State<PodcastsPage> {
             ],
           ),
         ),
-        if (all.isNotEmpty)
-          HintBar(
-            left:
-                '${all.length} ${all.length == 1 ? 'episode' : 'episodes'} / '
-                '$sources source ${sources == 1 ? 'deck' : 'decks'}',
-            // The strip has no room for both hints on a phone.
-            right: MediaQuery.sizeOf(context).width >= 760
-                ? 'Space / Play or pause selected episode'
-                : null,
-          ),
       ],
     );
   }

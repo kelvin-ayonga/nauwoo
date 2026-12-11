@@ -82,8 +82,8 @@ class DeskFrame extends StatelessWidget {
           TopBar(
             where: where,
             streak: s.streak,
-            onSearch: () =>
-                askShell(context, const ShellRequest(palette: true)),
+            onStreak: () =>
+                askShell(context, const ShellRequest(page: NavItem.analytics)),
             onProfile: () =>
                 askShell(context, const ShellRequest(page: NavItem.settings)),
           ),
@@ -462,6 +462,56 @@ class FocusHeader extends StatelessWidget {
                 ],
               ),
       ),
+    );
+  }
+}
+
+/// The Library's three views: its decks, its folders and its audio. Used where
+/// a view is a page of its own (Audio), so there is always a way back.
+class LibraryTabs extends StatelessWidget {
+  const LibraryTabs({super.key, required this.selected});
+
+  /// 0 = decks, 1 = folders, 2 = audio.
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(String text, int index, NavItem page) => Semantics(
+      button: true,
+      selected: selected == index,
+      child: InkWell(
+        onTap: selected == index
+            ? null
+            : () => askShell(context, ShellRequest(page: page)),
+        child: Container(
+          padding: const EdgeInsets.only(top: Space.sm, bottom: Space.sm),
+          margin: const EdgeInsets.only(right: Space.lg),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: selected == index
+                    ? NauwooColors.accent
+                    : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontWeight: selected == index ? FontWeight.w700 : FontWeight.w500,
+              color: selected == index ? NauwooColors.ink : NauwooColors.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Wrap(
+      children: [
+        tab('Decks', 0, NavItem.dashboard),
+        tab('Folders', 1, NavItem.folders),
+        tab('Audio', 2, NavItem.podcasts),
+      ],
     );
   }
 }

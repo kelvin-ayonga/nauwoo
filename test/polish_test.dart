@@ -106,11 +106,11 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(NavRail),
-          matching: find.text('Insights'),
+          matching: find.text('Quizzes'),
         ),
       );
       await tester.pumpAndSettle();
-      expect(prefs['page'], 'analytics');
+      expect(prefs['page'], 'quizzes');
       await tester.tap(
         find.descendant(
           of: find.byType(NavRail),

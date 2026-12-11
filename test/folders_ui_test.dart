@@ -4,7 +4,6 @@ import 'package:nauwoo/ai/ai_service.dart';
 import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/home_shell.dart';
-import 'package:nauwoo/ui/desktop_chrome.dart';
 import 'package:provider/provider.dart';
 
 const tablet = Size(1000, 1300);
@@ -41,9 +40,7 @@ Future<void> _pump(WidgetTester tester, AppState s, Widget home) async {
 }
 
 Future<void> _openFoldersTab(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(of: find.byType(NavRail), matching: find.text('Folders')),
-  );
+  await tester.tap(find.text('Folders').first);
   await tester.pumpAndSettle();
 }
 

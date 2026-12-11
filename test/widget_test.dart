@@ -21,17 +21,6 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
   await tester.pumpAndSettle();
 }
 
-Finder _menu(String label) =>
-    find.descendant(of: find.byType(NavMenu), matching: find.text(label));
-
-/// Scrolls the (scrollable) menu to [label] and taps it.
-Future<void> _tapMenu(WidgetTester tester, String label) async {
-  await tester.ensureVisible(_menu(label));
-  await tester.pumpAndSettle();
-  await tester.tap(_menu(label));
-  await tester.pumpAndSettle();
-}
-
 Future<void> _openDrawer(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Open navigation menu'));
   await tester.pumpAndSettle();
@@ -45,7 +34,7 @@ void main() {
       await _pumpApp(tester, phone);
       expect(find.text('Create your first deck'), findsOneWidget);
       expect(find.byType(NauwooWordmark), findsOneWidget);
-      expect(find.text('Learning'), findsNothing, reason: 'menu is closed');
+      expect(find.text('Study'), findsNothing, reason: 'menu is closed');
     });
 
     testWidgets('Create deck in the drawer closes it and opens the sheet', (
@@ -61,22 +50,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Text note'), findsOneWidget);
-      expect(find.text('Learning'), findsNothing);
+      expect(find.text('Study'), findsNothing);
     });
 
-    testWidgets('unbuilt items say so and close the drawer', (tester) async {
+    testWidgets('the drawer closes after choosing Settings', (tester) async {
       await _pumpApp(tester, phone);
-      for (final name in ['Help & feedback', 'Record audio']) {
-        await _openDrawer(tester);
-        await _tapMenu(tester, name);
-        expect(find.text('$name is coming soon.'), findsOneWidget);
-        expect(find.text('Learning'), findsNothing);
-      }
       await _openDrawer(tester);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Preferences for this device.'), findsOneWidget);
-      expect(find.text('Learning'), findsNothing, reason: 'drawer closed');
+      expect(find.text('Study'), findsNothing, reason: 'drawer closed');
     });
 
     testWidgets('floating Create deck button is shown on phones', (
@@ -95,14 +78,7 @@ void main() {
       'the rail is always visible and there is no hamburger or floating button',
       (tester) async {
         await _pumpApp(tester, tablet);
-        for (final label in [
-          'Library',
-          'Cards',
-          'Quizzes',
-          'Audio',
-          'Folders',
-          'Insights',
-        ]) {
+        for (final label in ['Library', 'Cards', 'Quizzes']) {
           expect(find.text(label), findsWidgets, reason: label);
         }
         expect(find.byTooltip('Open navigation menu'), findsNothing);
@@ -123,7 +99,7 @@ void main() {
     ) async {
       await _pumpApp(tester, const Size(744, 1133));
       expect(find.byTooltip('Open navigation menu'), findsOneWidget);
-      expect(find.text('Learning'), findsNothing);
+      expect(find.text('Study'), findsNothing);
     });
   });
 }

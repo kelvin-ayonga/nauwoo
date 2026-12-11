@@ -311,10 +311,6 @@ class _StudyScreenState extends State<StudyScreen> {
       child: DeskFrame(
         where: 'Focused study',
         rail: false,
-        footer: const HintBar(
-          left: 'Esc / back to flashcards · your place in the deck is kept',
-          right: 'Tab to move · Enter to activate',
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
