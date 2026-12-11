@@ -1,0 +1,503 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../core/layout.dart';
+import '../core/theme.dart';
+import '../domain/models.dart';
+import '../services/speech.dart';
+import '../state/app_state.dart';
+import '../core/tokens.dart';
+import 'common.dart';
+import 'desk.dart';
+import 'quiz_screen.dart' show clock;
+
+/// Opens the podcast player and starts playing. [speech] replaces the device
+/// voice (tests use a silent one).
+Future<void> openPodcast(
+  BuildContext context,
+  String podcastId, {
+  SpeechService? speech,
+}) => showModalPanel<void>(
+  context,
+  (_) => PodcastPlayer(podcastId: podcastId, speech: speech),
+);
+
+/// Copies "Jill: …\nJack: …" to the clipboard.
+void copyTranscript(BuildContext context, Podcast p) {
+  Clipboard.setData(
+    ClipboardData(
+      text: p.lines.map((l) => '${l.speaker}: ${l.text}').join('\n'),
+    ),
+  );
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      const SnackBar(content: Text('Transcript copied to the clipboard.')),
+    );
+}
+
+class PodcastPlayer extends StatefulWidget {
+  const PodcastPlayer({
+    super.key,
+    required this.podcastId,
+    this.speech,
+    this.embedded = false,
+  });
+  final String podcastId;
+  final SpeechService? speech;
+
+  /// Sits inside a page (the deck's Podcast tab): no header, does not start
+  /// playing by itself, and the transcript scrolls with the page.
+  final bool embedded;
+
+  @override
+  State<PodcastPlayer> createState() => _PodcastPlayerState();
+}
+
+class _PodcastPlayerState extends State<PodcastPlayer> {
+  late final SpeechService _speech = widget.speech ?? DeviceSpeech();
+  final _scroll = ScrollController();
+  final Map<int, GlobalKey> _keys = {};
+  final _lineWatch = Stopwatch();
+  Timer? _ticker;
+
+  int _index = 0;
+  bool _playing = false;
+  bool _ended = false;
+  int _token = 0; // bumped to cancel the running playback loop
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      if (_playing && mounted) setState(() {});
+    });
+    if (!widget.embedded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+    }
+  }
+
+  @override
+  void dispose() {
+    _token++;
+    _ticker?.cancel();
+    _speech.stop();
+    if (widget.speech == null) _speech.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Podcast? get _podcast => context
+      .read<AppState>()
+      .podcasts
+      .where((p) => p.id == widget.podcastId)
+      .firstOrNull;
+
+  Future<void> _play() async {
+    final p = _podcast;
+    if (p == null || _playing || p.lines.isEmpty) return;
+    if (_ended) {
+      _index = 0;
+      _ended = false;
+    }
+    final token = ++_token;
+    setState(() => _playing = true);
+    while (mounted && token == _token && _index < p.lines.length) {
+      final line = p.lines[_index];
+      _lineWatch
+        ..reset()
+        ..start();
+      _scrollToCurrent();
+      await _speech.speak(line.text, speaker: line.speaker);
+      if (!mounted || token != _token) return; // paused or skipped meanwhile
+      if (_index >= p.lines.length - 1) {
+        setState(() {
+          _playing = false;
+          _ended = true;
+        });
+        return;
+      }
+      setState(() => _index++);
+    }
+  }
+
+  Future<void> _pause() async {
+    _token++;
+    _lineWatch.stop();
+    await _speech.stop();
+    if (mounted) setState(() => _playing = false);
+  }
+
+  /// Jumps to line [to], keeping playing if it was playing.
+  Future<void> _seek(int to) async {
+    final p = _podcast;
+    if (p == null || p.lines.isEmpty) return;
+    final wasPlaying = _playing;
+    _token++;
+    await _speech.stop();
+    if (!mounted) return;
+    setState(() {
+      _index = to.clamp(0, p.lines.length - 1);
+      _ended = false;
+      _playing = false;
+      _lineWatch.reset();
+    });
+    _scrollToCurrent();
+    if (wasPlaying) _play();
+  }
+
+  void _scrollToCurrent() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[_index]?.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 250),
+          alignment: 0.3,
+        );
+      }
+    });
+  }
+
+  /// Estimated seconds played so far.
+  double _elapsed(Podcast p) {
+    var done = 0.0;
+    for (var i = 0; i < _index && i < p.lines.length; i++) {
+      done += spokenDuration(p.lines[i].text).inMilliseconds / 1000;
+    }
+    if (_ended) return p.seconds.toDouble();
+    final current =
+        spokenDuration(p.lines[_index.clamp(0, p.lines.length - 1)].text)
+            .inMilliseconds /
+        1000;
+    return done + (_lineWatch.elapsedMilliseconds / 1000).clamp(0, current);
+  }
+
+  Future<void> _regenerate(AppState s) async {
+    await _pause();
+    await s.regeneratePodcast(widget.podcastId);
+    if (!mounted) return;
+    setState(() {
+      _index = 0;
+      _ended = false;
+      _keys.clear();
+    });
+    _play();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final p = _podcast;
+    final narrow = MediaQuery.sizeOf(context).width < 760;
+    if (p == null) {
+      return const Center(child: Text('This podcast no longer exists.'));
+    }
+    final player = _playerPanel(context, s, p);
+    final transcript = _transcript(p);
+    if (widget.embedded) {
+      return narrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                player,
+                const SizedBox(height: Space.md),
+                transcript,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 380, child: player),
+                const SizedBox(width: Space.lg),
+                Expanded(child: transcript),
+              ],
+            );
+    }
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.headphones,
+                  size: 16,
+                  color: NauwooColors.accent,
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'AI Study Podcast',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: narrow
+                ? SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(Space.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        player,
+                        const SizedBox(height: Space.md),
+                        transcript,
+                      ],
+                    ),
+                  )
+                : SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(Space.lg),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 380, child: player),
+                        const SizedBox(width: Space.lg),
+                        Expanded(child: transcript),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The dark cover card and the player controls under it.
+  Widget _playerPanel(BuildContext context, AppState s, Podcast p) {
+    final total = p.seconds;
+    final elapsed = _elapsed(p).round();
+    final label = mono(size: 11, color: NauwooColors.muted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(Space.lg),
+          decoration: BoxDecoration(
+            color: NauwooColors.accent,
+            borderRadius: BorderRadius.circular(Radii.card),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'NAUWOO / AUDIO STUDY',
+                      style: mono(color: Colors.white.withValues(alpha: 0.8)),
+                    ),
+                  ),
+                  const Icon(Icons.headphones, color: Colors.white, size: 20),
+                ],
+              ),
+              const SizedBox(height: Space.xl),
+              Text(
+                p.title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w500,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: Space.sm),
+              Text(
+                'From ${s.materialById(p.materialId)?.title ?? 'a deleted deck'}',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+              ),
+              const SizedBox(height: Space.lg),
+              Container(height: 1, color: Colors.white.withValues(alpha: 0.3)),
+              const SizedBox(height: Space.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'JILL + JACK',
+                      style: mono(color: Colors.white.withValues(alpha: 0.8)),
+                    ),
+                  ),
+                  Text(
+                    clock(total),
+                    style: mono(color: Colors.white.withValues(alpha: 0.8)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Space.md),
+        Panel(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _playing ? 'NOW PLAYING' : 'READY',
+                      style: label,
+                    ),
+                  ),
+                  Text('1×', style: label),
+                ],
+              ),
+              const SizedBox(height: Space.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  key: const ValueKey('podcast-progress'),
+                  value: total == 0 ? 0 : (elapsed / total).clamp(0.0, 1.0),
+                  minHeight: 4,
+                  color: NauwooColors.accent,
+                  backgroundColor: NauwooColors.line,
+                ),
+              ),
+              const SizedBox(height: Space.sm),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    clock(elapsed),
+                    key: const ValueKey('podcast-elapsed'),
+                    style: label,
+                  ),
+                  Text(clock(total), style: label),
+                ],
+              ),
+              const SizedBox(height: Space.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: 'Previous line',
+                    onPressed: () => _seek(_index - 1),
+                    icon: const Icon(Icons.replay_10),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  IconButton.filled(
+                    tooltip: _playing ? 'Pause' : 'Play',
+                    iconSize: 28,
+                    style: IconButton.styleFrom(
+                      backgroundColor: NauwooColors.accent,
+                      minimumSize: const Size(56, 56),
+                    ),
+                    onPressed: _playing ? _pause : _play,
+                    icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  IconButton(
+                    tooltip: 'Next line',
+                    onPressed: () => _seek(_index + 1),
+                    icon: const Icon(Icons.forward_10),
+                  ),
+                ],
+              ),
+              if (isDesktop) ...[
+                const SizedBox(height: Space.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('SPACE / PLAY OR PAUSE', style: label),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: Space.md),
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.sm,
+          children: [
+            DeskButton(
+              label: 'Regenerate',
+              icon: Icons.refresh,
+              onPressed: () => _regenerate(s),
+            ),
+            if (!widget.embedded)
+              DeskButton(
+                label: 'Copy transcript',
+                icon: Icons.copy,
+                onPressed: () => copyTranscript(context, p),
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.md),
+        const Text(
+          'AI-generated audio based on this deck. Check important details '
+          'against the source.',
+          style: TextStyle(color: NauwooColors.muted, fontSize: Type.caption),
+        ),
+      ],
+    );
+  }
+
+  Widget _transcript(Podcast p) => Panel(
+    padding: const EdgeInsets.all(Space.lg),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Eyebrow('Transcript'),
+        const SizedBox(height: Space.md),
+        for (var i = 0; i < p.lines.length; i++)
+          Padding(
+            key: _keys.putIfAbsent(i, GlobalKey.new),
+            padding: const EdgeInsets.only(bottom: Space.xs),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(Radii.sm),
+              onTap: () => _seek(i),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(Space.md - 2),
+                decoration: BoxDecoration(
+                  color: i == _index ? NauwooColors.tint : Colors.transparent,
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                  border: Border(
+                    left: BorderSide(
+                      color: i == _index
+                          ? NauwooColors.accent
+                          : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      i == _index && _playing
+                          ? '${p.lines[i].speaker} · SPEAKING'
+                          : p.lines[i].speaker,
+                      style: TextStyle(
+                        fontSize: Type.caption,
+                        fontWeight: FontWeight.w600,
+                        color: NauwooColors.accentDeep,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      p.lines[i].text,
+                      style: const TextStyle(height: 1.45, fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
