@@ -11,18 +11,36 @@ import '../state/app_state.dart';
 import 'common.dart';
 import 'desk.dart';
 
+/// Text inside the AI settings fields: body size, not the larger default.
+const _fieldStyle = TextStyle(fontSize: Type.body, color: NauwooColors.ink);
+
+/// Compact decoration for fields that sit in aligned rows.
+InputDecoration _dense({String? label, String? hint, Widget? suffix}) =>
+    InputDecoration(
+      labelText: label,
+      hintText: hint,
+      suffixIcon: suffix,
+      isDense: true,
+      constraints: const BoxConstraints(minHeight: Control.height),
+    );
+
 /// A bordered block used by the AI settings.
 class _Block extends StatelessWidget {
-  const _Block({required this.child});
+  const _Block({required this.child, this.highlight = false});
   final Widget child;
+
+  /// Draws the border in the accent colour, e.g. for a connected provider.
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(Space.md),
     decoration: BoxDecoration(
       color: NauwooColors.card,
-      border: Border.all(color: NauwooColors.line),
-      borderRadius: BorderRadius.circular(Radii.md),
+      border: Border.all(
+        color: highlight ? NauwooColors.accent : NauwooColors.line,
+      ),
+      borderRadius: BorderRadius.circular(Radii.card),
     ),
     child: child,
   );
@@ -87,10 +105,12 @@ class AiModelsView extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: Space.md),
-              for (final p in LlmProvider.values) ...[
-                _ProviderCard(key: ValueKey(p), provider: p),
-                const SizedBox(height: Space.sm),
-              ],
+              _ProviderGrid(
+                children: [
+                  for (final p in LlmProvider.values)
+                    _ProviderCard(key: ValueKey(p), provider: p),
+                ],
+              ),
             ],
           ),
         ),
@@ -107,14 +127,30 @@ class AiModelsView extends StatelessWidget {
               ),
               const SizedBox(height: Space.md),
               if (ai.connected.isEmpty)
-                const Text(
-                  'Connect a provider above to choose models. Until then '
-                  'Nauwoo uses its built-in offline generator.',
-                  style: TextStyle(color: NauwooColors.muted),
-                ),
+                const _Block(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: NauwooColors.accentDeep,
+                      ),
+                      SizedBox(width: Space.sm),
+                      Expanded(
+                        child: Text(
+                          'Connect a provider above to choose models. Until '
+                          'then Nauwoo uses its built-in offline generator.',
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                const _RouteHeader(),
               for (final t in AiTask.values) ...[
                 _RouteRow(key: ValueKey(t), task: t),
-                if (t != AiTask.values.last) const Divider(height: Space.lg),
+                if (t != AiTask.values.last)
+                  const Divider(height: 1, color: NauwooColors.line),
               ],
             ],
           ),
@@ -122,6 +158,107 @@ class AiModelsView extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Providers in two columns on a wide page, one on a narrow one.
+class _ProviderGrid extends StatelessWidget {
+  const _ProviderGrid({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth < 760) {
+        return Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const SizedBox(height: Space.md),
+              children[i],
+            ],
+          ],
+        );
+      }
+      return Column(
+        children: [
+          for (var i = 0; i < children.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: Space.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: children[i]),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: i + 1 < children.length
+                      ? children[i + 1]
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// Column captions above the routing rows (wide layout only).
+class _RouteHeader extends StatelessWidget {
+  const _RouteHeader();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth < _routeWide) return const SizedBox.shrink();
+      final style = mono(color: NauwooColors.muted);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.sm),
+        child: Row(
+          children: [
+            Expanded(flex: 5, child: Text('JOB', style: style)),
+            const SizedBox(width: Space.md),
+            Expanded(flex: 3, child: Text('PROVIDER', style: style)),
+            const SizedBox(width: Space.md),
+            Expanded(flex: 4, child: Text('MODEL', style: style)),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Width from which a routing row lays out as columns.
+const _routeWide = 720.0;
+
+/// A small round mark for a provider: its initial, or a server for custom.
+class _ProviderMark extends StatelessWidget {
+  const _ProviderMark(this.provider, {required this.connected});
+  final LlmProvider provider;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: connected ? NauwooColors.mint : NauwooColors.tint,
+      borderRadius: BorderRadius.circular(Radii.md),
+    ),
+    child: provider == LlmProvider.custom
+        ? const Icon(
+            Icons.dns_outlined,
+            size: 20,
+            color: NauwooColors.accentDeep,
+          )
+        : Text(
+            provider.label.characters.first,
+            style: const TextStyle(
+              fontSize: Type.bodyLarge,
+              fontWeight: FontWeight.w700,
+              color: NauwooColors.accentDeep,
+            ),
+          ),
+  );
 }
 
 class _ProviderCard extends StatefulWidget {
@@ -224,11 +361,14 @@ class _ProviderCardState extends State<_ProviderCard> {
         ? _key.text.trim().isNotEmpty
         : (_key.text.trim().isNotEmpty || _url.text.trim().isNotEmpty);
     return _Block(
+      highlight: connected,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              _ProviderMark(p, connected: connected),
+              const SizedBox(width: Space.compact),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,13 +399,29 @@ class _ProviderCardState extends State<_ProviderCard> {
                   ),
                   borderRadius: BorderRadius.circular(Radii.md),
                 ),
-                child: Text(
-                  connected ? 'CONNECTED' : 'NOT CONNECTED',
-                  style: mono(
-                    color: connected
-                        ? NauwooColors.accentDeep
-                        : NauwooColors.muted,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: connected
+                            ? NauwooColors.accent
+                            : NauwooColors.muted,
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm - 2),
+                    Text(
+                      connected ? 'CONNECTED' : 'NOT CONNECTED',
+                      style: mono(
+                        color: connected
+                            ? NauwooColors.accentDeep
+                            : NauwooColors.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -274,6 +430,7 @@ class _ProviderCardState extends State<_ProviderCard> {
           TextField(
             key: ValueKey('key-${p.name}'),
             controller: _key,
+            style: _fieldStyle,
             obscureText: !_show,
             enableSuggestions: false,
             autocorrect: false,
@@ -296,6 +453,7 @@ class _ProviderCardState extends State<_ProviderCard> {
             TextField(
               key: ValueKey('url-${p.name}'),
               controller: _url,
+              style: _fieldStyle,
               autocorrect: false,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
@@ -340,21 +498,41 @@ class _ProviderCardState extends State<_ProviderCard> {
                     if (mounted) setState(() => _result = null);
                   },
                 ),
-              if (_result != null)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Text(
-                    _result!,
-                    style: TextStyle(
-                      fontSize: Type.caption,
-                      color: _ok
-                          ? NauwooColors.accentDeep
-                          : Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
             ],
           ),
+          if (_result != null) ...[
+            const SizedBox(height: Space.compact),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(Space.compact),
+              decoration: BoxDecoration(
+                color: _ok
+                    ? NauwooColors.tint
+                    : Status.danger.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(Radii.md),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    _ok ? Icons.check_circle_outline : Icons.error_outline,
+                    size: 16,
+                    color: _ok ? NauwooColors.accentDeep : Status.danger,
+                  ),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      _result!,
+                      style: TextStyle(
+                        fontSize: Type.caption + 1,
+                        color: _ok ? NauwooColors.accentDeep : Status.danger,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -399,67 +577,63 @@ class _RouteRowState extends State<_RouteRow> {
 
   /// A dropdown of the provider's models, or a text field when there is no
   /// list to choose from or the person wants a name that is not on it.
-  Widget _modelPicker(AiSettings ai, TaskRoute route) {
+  Widget _modelPicker(AiSettings ai, TaskRoute route, {required bool wide}) {
     final t = widget.task;
     final pool = _pool(ai, route.provider);
     if (_typing || pool.isEmpty) {
-      return SizedBox(
-        width: 300,
-        child: TextField(
-          key: ValueKey('model-${t.name}'),
-          controller: _model,
-          autocorrect: false,
-          decoration: InputDecoration(
-            labelText: 'Model',
-            suffixIcon: pool.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Choose from the list',
-                    icon: const Icon(Icons.list),
-                    onPressed: () => setState(() => _typing = false),
-                  ),
-          ),
-          onChanged: (v) => ai.setRoute(t, route.provider, v),
+      return TextField(
+        key: ValueKey('model-${t.name}'),
+        controller: _model,
+        autocorrect: false,
+        decoration: InputDecoration(
+          labelText: wide ? null : 'Model',
+          hintText: 'Model name',
+          suffixIcon: pool.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Choose from the list',
+                  icon: const Icon(Icons.list),
+                  onPressed: () => setState(() => _typing = false),
+                ),
         ),
+        onChanged: (v) => ai.setRoute(t, route.provider, v),
       );
     }
     final current = route.model;
-    return SizedBox(
-      width: 300,
-      child: DropdownButtonFormField<String>(
-        key: ValueKey('model-${t.name}-$current-${pool.length}'),
-        initialValue: current.isEmpty ? null : current,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Model'),
-        items: [
-          for (final m in pool)
-            DropdownMenuItem(
-              value: m,
-              child: Text(m, overflow: TextOverflow.ellipsis),
-            ),
-          if (current.isNotEmpty && !pool.contains(current))
-            DropdownMenuItem(
-              value: current,
-              child: Text(
-                '$current (not listed)',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          const DropdownMenuItem(
-            value: _other,
-            child: Text('Other… (type a name)'),
+    return DropdownButtonFormField<String>(
+      key: ValueKey('model-${t.name}-$current-${pool.length}'),
+      initialValue: current.isEmpty ? null : current,
+      isExpanded: true,
+      style: _fieldStyle,
+      decoration: _dense(label: wide ? null : 'Model', hint: 'Choose a model'),
+      items: [
+        for (final m in pool)
+          DropdownMenuItem(
+            value: m,
+            child: Text(m, overflow: TextOverflow.ellipsis),
           ),
-        ],
-        onChanged: (v) {
-          if (v == _other) {
-            setState(() => _typing = true);
-            return;
-          }
-          if (v == null) return;
-          _model.text = v;
-          ai.setRoute(t, route.provider, v);
-        },
-      ),
+        if (current.isNotEmpty && !pool.contains(current))
+          DropdownMenuItem(
+            value: current,
+            child: Text(
+              '$current (not listed)',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        const DropdownMenuItem(
+          value: _other,
+          child: Text('Other… (type a name)'),
+        ),
+      ],
+      onChanged: (v) {
+        if (v == _other) {
+          setState(() => _typing = true);
+          return;
+        }
+        if (v == null) return;
+        _model.text = v;
+        ai.setRoute(t, route.provider, v);
+      },
     );
   }
 
@@ -504,17 +678,11 @@ class _RouteRowState extends State<_RouteRow> {
       for (final p in ai.connected)
         if (p.tasks.contains(t)) p,
     ];
-    return Column(
+    final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(t.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-          ],
-        ),
+        Text(t.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
         Text(
           t.blurb,
           style: const TextStyle(
@@ -522,56 +690,95 @@ class _RouteRowState extends State<_RouteRow> {
             fontSize: Type.caption,
           ),
         ),
-        const SizedBox(height: Space.sm),
-        if (options.isEmpty)
-          Text(
-            ai.connected.isEmpty
-                ? 'No provider connected.'
-                : 'None of your connected providers handle this. '
-                      '${[for (final p in LlmProvider.values)
-                        if (p.tasks.contains(t)) p.label].join(', ')} can.',
-            style: const TextStyle(
-              color: NauwooColors.muted,
-              fontSize: Type.caption,
-            ),
-          )
-        else
-          Wrap(
-            spacing: Space.md,
-            runSpacing: Space.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 220,
-                child: DropdownButtonFormField<LlmProvider?>(
-                  key: ValueKey('route-${t.name}-${route?.provider.name}'),
-                  initialValue: route?.provider,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Provider'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Not set')),
-                    for (final p in options)
-                      DropdownMenuItem(value: p, child: Text(p.label)),
-                  ],
-                  onChanged: (p) {
-                    final model = p == null
-                        ? ''
-                        : (p == route?.provider
-                              ? _model.text
-                              : (_pool(ai, p).isEmpty
-                                    ? ''
-                                    : _pool(ai, p).first));
-                    _typing = false;
-                    _model.text = model;
-                    ai.setRoute(t, p, model);
-                  },
-                ),
-              ),
-              if (route != null) _modelPicker(ai, route),
-            ],
-          ),
-        if (route != null) ..._modelHelp(ai, route),
       ],
+    );
+    final none = Text(
+      ai.connected.isEmpty
+          ? 'No provider connected.'
+          : 'None of your connected providers handle this. '
+                '${[for (final p in LlmProvider.values)
+                  if (p.tasks.contains(t)) p.label].join(', ')} can.',
+      style: const TextStyle(color: NauwooColors.muted, fontSize: Type.caption),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= _routeWide;
+        Widget providerField() => DropdownButtonFormField<LlmProvider?>(
+          key: ValueKey('route-${t.name}-${route?.provider.name}'),
+          initialValue: route?.provider,
+          isExpanded: true,
+          style: _fieldStyle,
+          decoration: _dense(
+            label: wide ? null : 'Provider',
+            hint: 'Offline generator',
+          ),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('Not set')),
+            for (final p in options)
+              DropdownMenuItem(value: p, child: Text(p.label)),
+          ],
+          onChanged: (p) {
+            final model = p == null
+                ? ''
+                : (p == route?.provider
+                      ? _model.text
+                      : (_pool(ai, p).isEmpty ? '' : _pool(ai, p).first));
+            _typing = false;
+            _model.text = model;
+            ai.setRoute(t, p, model);
+          },
+        );
+        final help = route == null ? <Widget>[] : _modelHelp(ai, route);
+        final body = wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(flex: 5, child: info),
+                  const SizedBox(width: Space.md),
+                  if (options.isEmpty)
+                    Expanded(flex: 7, child: none)
+                  else ...[
+                    Expanded(flex: 3, child: providerField()),
+                    const SizedBox(width: Space.md),
+                    Expanded(
+                      flex: 4,
+                      child: route == null
+                          ? const Text(
+                              'Uses the offline generator',
+                              style: TextStyle(
+                                color: NauwooColors.muted,
+                                fontSize: Type.caption,
+                              ),
+                            )
+                          : _modelPicker(ai, route, wide: true),
+                    ),
+                  ],
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  info,
+                  const SizedBox(height: Space.compact),
+                  if (options.isEmpty)
+                    none
+                  else ...[
+                    providerField(),
+                    if (route != null) ...[
+                      const SizedBox(height: Space.sm),
+                      _modelPicker(ai, route, wide: false),
+                    ],
+                  ],
+                ],
+              );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [body, ...help],
+          ),
+        );
+      },
     );
   }
 }
