@@ -26,9 +26,11 @@ class TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = mono(color: NauwooColors.muted);
     final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.roomy;
+    // On a tablet the status bar sits over the top edge: keep clear of it.
+    final inset = MediaQuery.viewPaddingOf(context).top;
     return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      height: 64 + inset,
+      padding: EdgeInsets.fromLTRB(Space.lg, inset, Space.lg, 0),
       decoration: const BoxDecoration(
         color: NauwooColors.paper,
         border: Border(bottom: BorderSide(color: NauwooColors.line)),

@@ -749,19 +749,17 @@ class _DeckRow extends StatelessWidget {
                       ],
                     )
                   else
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: Space.md,
+                      runSpacing: 2,
                       children: [
-                        Flexible(
-                          child: Text(
-                            '$cards ${_count(cards, 'CARD', 'CARDS')}  /  '
-                            '${deck.quiz.length} '
-                            '${_count(deck.quiz.length, 'QUESTION', 'QUESTIONS')}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: label,
-                          ),
+                        Text(
+                          '$cards ${_count(cards, 'CARD', 'CARDS')}  /  '
+                          '${deck.quiz.length} '
+                          '${_count(deck.quiz.length, 'QUESTION', 'QUESTIONS')}',
+                          style: label,
                         ),
-                        const Spacer(),
                         Text(
                           _dayWord(s.lastStudied(deck.id), s.now),
                           style: label,
