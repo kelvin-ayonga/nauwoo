@@ -313,6 +313,8 @@ void main() {
       await tester.tap(find.byTooltip('Profile and settings'));
       await tester.pumpAndSettle();
       final sw = find.byType(Switch);
+      await tester.ensureVisible(sw);
+      await tester.pumpAndSettle();
       expect(tester.widget<Switch>(sw).value, isTrue);
       await tester.tap(sw);
       await tester.pumpAndSettle();

@@ -149,7 +149,7 @@ class _QuizzesPageState extends State<QuizzesPage> {
               'Take a quiz / ${readyAll.length} ${readyAll.length == 1 ? 'deck' : 'decks'}',
           children: [
             const Text(
-              'Make space for a check-in.',
+              'A check-in, not a test.',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w400,

@@ -44,9 +44,10 @@ class PageBody extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: contentPadding(
       context,
+      side: pageGutter(context),
       top: 24,
       bottom: 48,
-      maxWidth: kWideContentMaxWidth,
+      maxWidth: 1400,
     ),
     children: children,
   );

@@ -134,14 +134,12 @@ class NavRail extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.dueBadge,
-    required this.onHelp,
   });
   final NavItem selected;
   final ValueChanged<NavItem> onSelect;
 
   /// Cards due, shown as a dot on Cards when above zero.
   final int dueBadge;
-  final VoidCallback onHelp;
 
   static const _items = [
     (NavItem.dashboard, 'Library', Icons.menu_book_outlined),
@@ -171,11 +169,6 @@ class NavRail extends StatelessWidget {
             onTap: () => onSelect(item),
           ),
         const Spacer(),
-        _RailIcon(
-          tooltip: 'Help and feedback',
-          icon: Icons.help_outline,
-          onTap: onHelp,
-        ),
         _RailIcon(
           tooltip: 'Settings',
           icon: Icons.tune,

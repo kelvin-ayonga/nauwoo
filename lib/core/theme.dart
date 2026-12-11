@@ -88,6 +88,14 @@ ThemeData buildTheme({bool compact = false}) {
         fontWeight: FontWeight.w700,
       ),
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? NauwooColors.accent : null,
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white.withValues(alpha: 0.85),
       indicatorColor: NauwooColors.mint,

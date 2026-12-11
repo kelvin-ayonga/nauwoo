@@ -96,7 +96,6 @@ class DeskFrame extends StatelessWidget {
                     selected: NavItem.dashboard,
                     onSelect: (i) => askShell(context, ShellRequest(page: i)),
                     dueBadge: s.dueCards().length,
-                    onHelp: () {},
                   ),
                 Expanded(
                   child: LayoutBuilder(

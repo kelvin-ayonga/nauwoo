@@ -40,6 +40,7 @@ class DeckListScaffold extends StatelessWidget {
     return ListView(
       padding: contentPadding(
         context,
+        side: pageGutter(context),
         top: Space.lg,
         bottom: Space.xl,
         maxWidth: 1400,

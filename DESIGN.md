@@ -107,7 +107,7 @@ A quiet study desk, not a dashboard. Warm paper surfaces, one deep-forest accent
 
 ## Layout
 
-- 8pt grid via `Space.*`. Page gutters: `Gutter.page` (48) on detail panes, `Gutter.pane` (28) in the list pane.
+- 8pt grid via `Space.*`. Page gutters: `Gutter.page` (48) on detail panes, `Gutter.pane` (28) in the list pane. Every top-level page (Cards, Quizzes, Audio, Insights, Settings) starts content at `pageGutter(context)` (48 on wide screens, 20 on phones), so the left edge never shifts between destinations. Pages open with an eyebrow, then a sentence headline; tabs are underline tabs (`PillTabs`), chips are filters. Switches use the global `switchTheme` (dark track, white thumb). The rail has no placeholder controls: nothing ships that only says "coming soon".
 - Master–detail at ≥ 920px (`kLibrarySplitWidth`): list pane 36% of width, clamped 360–520. Below that, the plain list.
 - Wide list pages (Cards, Quizzes, Podcasts) share `DeckListScaffold` and `contentPadding(maxWidth: 1400)`. Reading and form pages use `kWideContentMaxWidth` (1120).
 - Sidebar becomes a drawer below `Breakpoints.sidebar` (800). Tablet and phone: respect `MediaQuery.viewPadding` (the desktop `TopBar` adds the status-bar inset).

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/layout.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/models.dart';
@@ -90,7 +91,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     final s = context.watch<AppState>();
     final data = _Totals.of(s);
     final width = MediaQuery.sizeOf(context).width;
-    final side = math.max(width >= 700 ? 40.0 : 20.0, (width - 1400) / 2);
+    final side = math.max(pageGutter(context), (width - 1400) / 2);
     final garden = _view == 1;
     return ColoredBox(
       color: NauwooColors.panel,
@@ -166,6 +167,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       const SizedBox(height: Space.md),
       _Columns(
         columns: (w) => w >= 1000 ? 4 : (w >= 640 ? 2 : 1),
+        equalHeight: true,
         children: [
           _FocusPanel(weeks: weeks, focus: focus, lastWeekStart: lastWeek.day),
           _ActivityPanel(counts: s.reviewCounts, today: today),
@@ -254,6 +256,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       reviewsToday: t.reviewsToday,
       due: t.due,
       onStudy: () => openStudy(context),
+      wide: MediaQuery.sizeOf(context).width >= 700,
     );
     final calendar = Panel(
       child: _CalendarPanel(
@@ -289,15 +292,17 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       LayoutBuilder(
         builder: (context, box) {
           if (box.maxWidth >= 1000) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 708, child: levelPanel),
-                const SizedBox(width: Space.md + 4),
-                Expanded(flex: 313, child: calendar),
-                const SizedBox(width: Space.md + 4),
-                Expanded(flex: 217, child: today),
-              ],
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 708, child: levelPanel),
+                  const SizedBox(width: Space.md + 4),
+                  Expanded(flex: 313, child: calendar),
+                  const SizedBox(width: Space.md + 4),
+                  Expanded(flex: 217, child: today),
+                ],
+              ),
             );
           }
           if (box.maxWidth >= 640) {
@@ -305,13 +310,15 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               children: [
                 levelPanel,
                 const SizedBox(height: Space.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 3, child: calendar),
-                    const SizedBox(width: Space.md),
-                    Expanded(flex: 2, child: today),
-                  ],
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 3, child: calendar),
+                      const SizedBox(width: Space.md),
+                      Expanded(flex: 2, child: today),
+                    ],
+                  ),
                 ),
               ],
             );
@@ -786,30 +793,9 @@ class _FocusPanel extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                formatMinutes(total),
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w300,
-                ),
-              ),
-              const SizedBox(width: Space.sm),
-              const Expanded(
-                child: Text(
-                  'Weekly totals',
-                  textAlign: TextAlign.right,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: NauwooColors.muted,
-                    fontSize: Type.body,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            formatMinutes(total),
+            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w300),
           ),
           const SizedBox(height: Space.md),
           SizedBox(
@@ -911,7 +897,11 @@ class _ActivityPanel extends StatelessWidget {
           const SizedBox(height: Space.md),
           Row(
             children: [
-              Container(width: 10, height: 10, color: NauwooColors.accent),
+              Container(
+                width: 10,
+                height: 10,
+                color: active == 0 ? NauwooColors.line : NauwooColors.accent,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1149,7 +1139,9 @@ class _LevelPanel extends StatelessWidget {
     required this.reviewsToday,
     required this.due,
     required this.onStudy,
+    required this.wide,
   });
+  final bool wide;
   final int level, into, reviewsToday, due;
   final String name, next;
   final VoidCallback onStudy;
@@ -1231,24 +1223,22 @@ class _LevelPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: NauwooColors.line),
       ),
-      child: LayoutBuilder(
-        builder: (context, box) => box.maxWidth >= 480
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(flex: 2, child: Center(child: tree)),
-                  Expanded(flex: 5, child: text),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(child: tree),
-                  const SizedBox(height: Space.lg),
-                  text,
-                ],
-              ),
-      ),
+      child: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(flex: 2, child: Center(child: tree)),
+                Expanded(flex: 5, child: text),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(child: tree),
+                const SizedBox(height: Space.lg),
+                text,
+              ],
+            ),
     );
   }
 }

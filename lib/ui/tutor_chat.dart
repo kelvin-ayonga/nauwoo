@@ -134,7 +134,7 @@ class _TutorChatState extends State<TutorChat> {
               const Eyebrow('How we’ll work'),
               const SizedBox(height: Space.md),
               const Text(
-                'Make room for reasoning.',
+                'Reasoning comes first.',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: Space.md),
@@ -148,11 +148,7 @@ class _TutorChatState extends State<TutorChat> {
               Row(
                 children: [
                   const Expanded(child: Text('Socratic guidance')),
-                  Switch(
-                    value: s.socratic,
-                    onChanged: s.setSocratic,
-                    activeTrackColor: NauwooColors.accent,
-                  ),
+                  Switch(value: s.socratic, onChanged: s.setSocratic),
                 ],
               ),
             ],

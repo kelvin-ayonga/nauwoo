@@ -17,6 +17,7 @@ import 'dashboard_screen.dart';
 import 'deck_actions.dart';
 import 'deck_cover.dart';
 import 'deck_dialogs.dart';
+import 'desk.dart' show DeskButton;
 import 'folders_tab.dart';
 import 'library_screen.dart';
 import 'nav_menu.dart';
@@ -284,7 +285,9 @@ class _ListPane extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Gutter.pane, 24, 20, 0),
             child: Row(
               children: [
-                Expanded(child: Text('LIBRARY', style: label)),
+                Expanded(
+                  child: Text(tab == 1 ? 'FOLDERS' : 'LIBRARY', style: label),
+                ),
                 IconButton(
                   tooltip: 'Hide the list',
                   onPressed: onHide,
@@ -299,9 +302,11 @@ class _ListPane extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'A place for your thinking.',
-                  style: TextStyle(
+                Text(
+                  tab == 1
+                      ? 'Keep related decks together.'
+                      : 'A place for your thinking.',
+                  style: const TextStyle(
                     fontSize: 34,
                     fontWeight: FontWeight.w400,
                     height: 1.15,
@@ -310,9 +315,11 @@ class _ListPane extends StatelessWidget {
                 ),
                 if (!short) ...[
                   const SizedBox(height: Space.md),
-                  const Text(
-                    'Collect notes and recordings. Make something you can return to.',
-                    style: TextStyle(
+                  Text(
+                    tab == 1
+                        ? 'A folder is a course or a subject. Open one to see its decks.'
+                        : 'Collect notes and recordings. Make something you can return to.',
+                    style: const TextStyle(
                       fontSize: Type.bodyLarge,
                       color: NauwooColors.muted,
                       height: 1.4,
@@ -577,10 +584,32 @@ class _FolderPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = folder;
     if (f == null) {
-      return const Center(
-        child: Text(
-          'Pick a folder to see its decks.',
-          style: TextStyle(color: NauwooColors.muted),
+      final none = context.watch<AppState>().folders.isEmpty;
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.folder_open,
+              size: 40,
+              color: NauwooColors.mintDeep,
+            ),
+            const SizedBox(height: Space.md),
+            Text(
+              none
+                  ? 'Folders group decks, like a course or a subject.'
+                  : 'Pick a folder to see its decks.',
+              style: const TextStyle(color: NauwooColors.muted),
+            ),
+            if (none) ...[
+              const SizedBox(height: Space.md),
+              DeskButton(
+                label: 'Create your first folder',
+                icon: Icons.add,
+                onPressed: () => createFolderFlow(context),
+              ),
+            ],
+          ],
         ),
       );
     }

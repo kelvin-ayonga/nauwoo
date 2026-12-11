@@ -20,6 +20,11 @@ double sidePadding(
   return math.max(min, (width - maxWidth) / 2);
 }
 
+/// Side margin of a top-level page: one value on every page, so content
+/// starts at the same x whichever destination you open.
+double pageGutter(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 700 ? 48 : 20;
+
 /// Padding for scrollable screens: scrolling still spans the full width,
 /// only the content is centered.
 EdgeInsets contentPadding(

@@ -10,7 +10,7 @@ import '../state/app_state.dart';
 import 'ai_settings_view.dart';
 import 'common.dart';
 import '../ai/llm_settings.dart';
-import 'desk.dart' show DeskButton, FilterChipButton;
+import 'desk.dart' show DeskButton, Eyebrow, FilterChipButton, Headline;
 import 'toast.dart';
 import 'shortcuts_reference.dart';
 
@@ -95,22 +95,18 @@ class _SettingsPageState extends State<SettingsPage> {
     final s = context.watch<AppState>();
     return PageBody(
       children: [
-        const PageHeader(
-          title: 'Settings',
-          subtitle: 'Preferences for this device.',
+        const Eyebrow('Settings / This device'),
+        const SizedBox(height: Space.sm),
+        const Headline(
+          title: 'Make Nauwoo yours.',
+          sub: 'Preferences for this device.',
+          size: 36,
         ),
-        const SizedBox(height: Space.md),
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.sm,
-          children: [
-            for (final t in _SettingsTab.values)
-              FilterChipButton(
-                label: t.label,
-                selected: t == _tab,
-                onTap: () => setState(() => _tab = t),
-              ),
-          ],
+        const SizedBox(height: Space.lg),
+        PillTabs(
+          labels: [for (final t in _SettingsTab.values) t.label],
+          selected: _SettingsTab.values.indexOf(_tab),
+          onSelected: (i) => setState(() => _tab = _SettingsTab.values[i]),
         ),
         const SizedBox(height: Space.md),
         if (_tab == _SettingsTab.models) const AiModelsView(),
@@ -241,11 +237,7 @@ class _SettingsPageState extends State<SettingsPage> {
         _row(
           'Socratic guidance',
           'Asks for your answer before showing the back of a card, and in quizzes lets you try again.',
-          Switch(
-            value: s.socratic,
-            activeThumbColor: NauwooColors.accent,
-            onChanged: s.setSocratic,
-          ),
+          Switch(value: s.socratic, onChanged: s.setSocratic),
         ),
       ]),
       const SizedBox(height: Space.md),

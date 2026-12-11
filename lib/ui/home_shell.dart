@@ -295,7 +295,6 @@ class _HomeShellState extends State<HomeShell> {
                         selected: _item,
                         onSelect: _select,
                         dueBadge: app.dueCards().length,
-                        onHelp: () => _soon('Help & feedback'),
                       ),
                       Expanded(
                         // Pages lay out against the space beside the rail, not
