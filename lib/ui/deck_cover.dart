@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
 
-/// A calm drawn cover for a deck: soft contour lines in muted greens, always
+/// A calm drawn cover for a deck: soft contour lines in the app's slate blues, always
 /// the same for the same [seed] so a deck keeps its look.
 class DeckCover extends StatelessWidget {
   const DeckCover({super.key, required this.seed, this.height = 150, this.tag});
@@ -35,12 +35,12 @@ class DeckCover extends StatelessWidget {
                     vertical: Space.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xF2FBFCF8),
+                    color: const Color(0xF2FAFBFC),
                     borderRadius: BorderRadius.circular(Radii.xs),
                   ),
                   child: Text(
                     tag!,
-                    style: mono(size: 11, color: const Color(0xFF1B3A31)),
+                    style: mono(size: 11, color: const Color(0xFF2D4B70)),
                   ),
                 ),
               ),
@@ -60,7 +60,7 @@ class _ContourPainter extends CustomPainter {
     final rnd = math.Random(seed);
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFF56715F),
+      Paint()..color = const Color(0xFF4F719C),
     );
     // Broad patches of lighter and darker ground.
     for (var i = 0; i < 7; i++) {
@@ -76,7 +76,7 @@ class _ContourPainter extends CustomPainter {
         ),
         Paint()
           ..color =
-              (i.isEven ? const Color(0xFF6E8A76) : const Color(0xFF455E4E))
+              (i.isEven ? const Color(0xFF6A8DB5) : const Color(0xFF3A5F8A))
                   .withValues(alpha: 0.45)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28),
       );
@@ -109,8 +109,8 @@ class _ContourPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..color =
               (rnd.nextBool()
-                      ? const Color(0xFFB9CDBA)
-                      : const Color(0xFF86A28F))
+                      ? const Color(0xFFC6D9EE)
+                      : const Color(0xFF9DB6D3))
                   .withValues(alpha: 0.35 + rnd.nextDouble() * 0.4),
       );
     }

@@ -11,6 +11,7 @@ import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/deck_cover.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:nauwoo/ui/material_detail_screen.dart';
+import 'package:nauwoo/ui/study_screen.dart';
 import 'package:nauwoo/ui/podcast_player.dart';
 import 'package:nauwoo/ui/podcasts_page.dart';
 import 'package:provider/provider.dart';
@@ -61,7 +62,7 @@ void main() {
         expect(find.text('LIBRARY'), findsOneWidget);
         expect(find.text('A place for your thinking.'), findsOneWidget);
         expect(find.text('SELECTED DECK'), findsOneWidget);
-        expect(find.text('Open deck'), findsOneWidget);
+        expect(find.textContaining(RegExp(r'^Study \d+ due$')), findsOneWidget);
         expect(find.byType(DeckCover), findsOneWidget);
       },
     );
@@ -115,6 +116,15 @@ void main() {
         await tester.tap(find.text(tab).first);
         await tester.pumpAndSettle();
         expect(find.text('LIBRARY'), findsOneWidget, reason: tab);
+        expect(
+          find.text(switch (tab) {
+            'Folders' => 'Search folders',
+            'Audio' => 'Search audio',
+            _ => 'Search decks',
+          }),
+          findsOneWidget,
+          reason: 'the $tab tab is showing',
+        );
         expect(pos(find.text('A place for your thinking.')), head, reason: tab);
         expect(pos(find.byType(TextField).first), search, reason: tab);
         expect(
@@ -206,21 +216,6 @@ void main() {
         (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 44,
       );
       expect(big, findsOneWidget);
-    });
-
-    testWidgets('Space reveals and hides the answer of the card on show', (
-      tester,
-    ) async {
-      await _pumpApp(tester);
-      await tester.tap(_row('Deck 1 Marsh'));
-      await tester.pumpAndSettle();
-      expect(find.text('Reveal answer'), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      await tester.pumpAndSettle();
-      expect(find.text('Hide answer'), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      await tester.pumpAndSettle();
-      expect(find.text('Reveal answer'), findsOneWidget);
     });
 
     testWidgets('arrow keys move the selection and Enter opens the deck', (
@@ -316,80 +311,37 @@ void main() {
       expect(due, contains(shown));
     });
 
-    testWidgets('shows the counts, mastery and the recall panel', (
-      tester,
-    ) async {
+    testWidgets('shows the counts, mastery and the next card', (tester) async {
       await _pumpApp(tester);
       expect(find.text('FLASHCARDS'), findsOneWidget);
       expect(find.text('QUESTIONS'), findsOneWidget);
       expect(find.text('PODCASTS'), findsOneWidget);
       expect(find.textContaining('MASTERED'), findsOneWidget);
-      expect(find.text('QUICK RECALL'), findsOneWidget);
-      expect(find.text('Study flashcards'), findsOneWidget);
-      expect(find.text('Make time to focus'), findsOneWidget);
+      expect(find.text('NEXT CARD'), findsOneWidget);
     });
 
-    testWidgets('Reveal answer shows the back of the card', (tester) async {
-      final s = await _pumpApp(tester);
-      final card = s.dueCards().first;
-      expect(find.text(card.back), findsNothing);
-      await tester.tap(find.text('Reveal answer'));
-      await tester.pumpAndSettle();
-      expect(find.text(card.back), findsOneWidget);
-      await tester.tap(find.text('Hide answer'));
-      await tester.pumpAndSettle();
-      expect(find.text(card.back), findsNothing);
-    });
-
-    testWidgets('the recall tabs switch between cards, quiz and notes', (
+    testWidgets('there is one action: study; the rest is out of the way', (
       tester,
     ) async {
       await _pumpApp(tester);
-      await tester.tap(find.text('Take a quiz'));
-      await tester.pumpAndSettle();
-      expect(find.text('NO QUIZ YET'), findsOneWidget);
-      expect(find.text('Generate quiz'), findsOneWidget);
-      await tester.tap(find.text('View notes'));
-      await tester.pumpAndSettle();
-      expect(find.text('NOTES'), findsOneWidget);
-      expect(find.text('Open notes'), findsOneWidget);
-      await tester.tap(find.text('Flashcards').last);
-      await tester.pumpAndSettle();
-      expect(find.text('QUICK RECALL'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^Study \d+ due$')), findsOneWidget);
+      for (final gone in [
+        'Open deck',
+        'Reveal answer',
+        'Take a quiz',
+        'View notes',
+        'Make a podcast',
+        'Make time to focus',
+      ]) {
+        expect(find.text(gone), findsNothing, reason: gone);
+      }
     });
 
-    testWidgets('Generate quiz makes the questions', (tester) async {
-      final s = await _pumpApp(tester);
-      await tester.tap(find.text('Take a quiz'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Generate quiz'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pumpAndSettle();
-      final withQuiz = s.materials.where((m) => m.quiz.isNotEmpty);
-      expect(withQuiz, isNotEmpty);
-      expect(find.text('Take quiz'), findsOneWidget);
-    });
-
-    testWidgets(
-      'Make a podcast offers to make one, then lists it as playable',
-      (tester) async {
-        final s = await _pumpApp(tester);
-        expect(find.text('Make a podcast'), findsOneWidget);
-        final id = s.dueCards().first.materialId;
-        await tester.runAsync(() => s.generatePodcast(id));
-        await tester.pumpAndSettle();
-        expect(find.text('Listen to this deck'), findsOneWidget);
-        expect(find.text('PLAY'), findsOneWidget);
-      },
-    );
-
-    testWidgets('Open deck opens the full deck page', (tester) async {
+    testWidgets('the study button opens the study session', (tester) async {
       await _pumpApp(tester);
-      await tester.tap(find.text('Open deck'));
+      await tester.tap(find.textContaining(RegExp(r'^Study \d+ due$')));
       await tester.pumpAndSettle();
-      expect(find.byType(MaterialDetailScreen), findsOneWidget);
+      expect(find.byType(StudyScreen), findsOneWidget);
     });
 
     testWidgets('an empty library invites you to start', (tester) async {

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/services.dart';
@@ -22,7 +21,6 @@ import 'desk.dart' show DeskButton;
 import 'folders_tab.dart';
 import 'library_screen.dart';
 import 'nav_menu.dart';
-import 'podcast_player.dart';
 import 'podcasts_page.dart';
 import 'quiz_screen.dart';
 import 'study_screen.dart';
@@ -65,8 +63,6 @@ class LibraryPageState extends State<LibraryPage> {
   final _searchFocus = FocusNode();
   final _listFocus = FocusNode(debugLabel: 'library list');
 
-  /// Bumped when Space is pressed in the list: the detail pane flips its card.
-  final _reveal = ValueNotifier<int>(0);
   String? _selected;
   String? _selectedFolder;
   String? _selectedPodcast;
@@ -101,7 +97,6 @@ class LibraryPageState extends State<LibraryPage> {
     _search.dispose();
     _searchFocus.dispose();
     _listFocus.dispose();
-    _reveal.dispose();
     super.dispose();
   }
 
@@ -148,10 +143,6 @@ class LibraryPageState extends State<LibraryPage> {
     }
     if (e.logicalKey == LogicalKeyboardKey.enter) {
       openDeck(context, cur.id);
-      return KeyEventResult.handled;
-    }
-    if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.space) {
-      _reveal.value++;
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -246,8 +237,6 @@ class LibraryPageState extends State<LibraryPage> {
                     )
                   : _DetailPane(
                       deck: current,
-                      reveal: _reveal,
-                      go: widget.go,
                       listOpen: open,
                       onShowList: () => setListOpen(widget.prefs, true),
                     ),
@@ -1121,87 +1110,43 @@ class DeckMenu extends StatelessWidget {
 
 // ---- Detail pane --------------------------------------------------------------
 
-enum _Recall { cards, quiz, notes }
-
-class _DetailPane extends StatefulWidget {
+/// The selected deck. One thing to do here: study it. Everything else lives
+/// in the "…" menu or on the deck's own page.
+class _DetailPane extends StatelessWidget {
   const _DetailPane({
     required this.deck,
-    required this.reveal,
-    required this.go,
     required this.listOpen,
     required this.onShowList,
   });
   final StudyMaterial? deck;
-  final ValueListenable<int> reveal;
-  final ValueChanged<NavItem> go;
   final bool listOpen;
   final VoidCallback onShowList;
 
   @override
-  State<_DetailPane> createState() => _DetailPaneState();
-}
-
-class _DetailPaneState extends State<_DetailPane> {
-  _Recall _tab = _Recall.cards;
-  bool _revealed = false;
-  String? _forDeck;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.reveal.addListener(_onSpace);
-  }
-
-  @override
-  void dispose() {
-    widget.reveal.removeListener(_onSpace);
-    super.dispose();
-  }
-
-  /// Space in the list reveals or hides the answer of the card on show.
-  void _onSpace() {
-    final deck = widget.deck;
-    if (deck == null || _tab != _Recall.cards) return;
-    final s = context.read<AppState>();
-    final card =
-        s.dueCards(materialId: deck.id).firstOrNull ??
-        s.cardsFor(deck.id).firstOrNull;
-    if (card == null || card.type == CardType.imageOcclusion) return;
-    setState(() => _revealed = !_revealed);
-  }
-
-  @override
-  void didUpdateWidget(_DetailPane old) {
-    super.didUpdateWidget(old);
-    if (widget.deck?.id != _forDeck) {
-      _forDeck = widget.deck?.id;
-      _revealed = false;
-      _tab = _Recall.cards;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final deck = widget.deck;
+    final deck = this.deck;
     final s = context.watch<AppState>();
     if (!s.loaded) return const SizedBox();
+    final label = mono(color: NauwooColors.muted);
+    final showList = !listOpen
+        ? Padding(
+            padding: const EdgeInsets.only(right: Space.sm),
+            child: IconButton(
+              tooltip: 'Show the list',
+              onPressed: onShowList,
+              icon: const Icon(Icons.vertical_split_outlined, size: 20),
+              color: NauwooColors.muted,
+            ),
+          )
+        : const SizedBox.shrink();
     if (deck == null) {
       return ListView(
         padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 40),
         children: [
           Row(
             children: [
-              if (!widget.listOpen)
-                Padding(
-                  padding: const EdgeInsets.only(right: Space.sm),
-                  child: IconButton(
-                    tooltip: 'Show the list',
-                    onPressed: widget.onShowList,
-                    icon: const Icon(Icons.vertical_split_outlined, size: 20),
-                    color: NauwooColors.muted,
-                  ),
-                ),
-              Text('SELECTED DECK', style: mono(color: NauwooColors.muted)),
+              showList,
+              Text('SELECTED DECK', style: label),
             ],
           ),
           const SizedBox(height: Space.lg),
@@ -1215,23 +1160,24 @@ class _DetailPaneState extends State<_DetailPane> {
         ],
       );
     }
-    _forDeck ??= deck.id;
-    final label = mono(color: NauwooColors.muted);
     final stats = s.statsFor(deck.id);
     final due = s.dueCards(materialId: deck.id);
+    final all = s.cardsFor(deck.id);
     final podcasts = s.podcastsFor(deck.id);
     final folder = s.foldersOf(deck.id).firstOrNull;
     final summary = deck.summary.trim();
     final blurb = summary.isEmpty
         ? '${kindLabel(deck.kind)}, added ${shortDate(deck.createdAt, year: true)}.'
         : summary.split(RegExp(r'(?<=[.!?])\s')).first;
-    final status = deck.status == MaterialStatus.processing
+    final making = deck.status == MaterialStatus.processing;
+    final status = making
         ? 'MAKING CARDS'
         : stats.total == 0
         ? 'NO CARDS YET'
         : due.isEmpty
         ? 'CAUGHT UP'
         : 'READY TO STUDY';
+    final card = due.firstOrNull ?? all.firstOrNull;
 
     Widget stat(String value, String name) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.xs),
@@ -1255,21 +1201,29 @@ class _DetailPaneState extends State<_DetailPane> {
       ),
     );
 
+    // The one action. With no cards yet it takes you to the deck to add some.
+    final String actionLabel;
+    final VoidCallback? onAction;
+    if (making) {
+      actionLabel = 'Making cards…';
+      onAction = null;
+    } else if (stats.total == 0) {
+      actionLabel = 'Add cards';
+      onAction = () => openDeck(context, deck.id);
+    } else if (due.isEmpty) {
+      actionLabel = 'Review ahead';
+      onAction = () => openStudy(context, materialId: deck.id);
+    } else {
+      actionLabel = 'Study ${due.length} due';
+      onAction = () => openStudy(context, materialId: deck.id);
+    }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 24),
       children: [
         Row(
           children: [
-            if (!widget.listOpen)
-              Padding(
-                padding: const EdgeInsets.only(right: Space.sm),
-                child: IconButton(
-                  tooltip: 'Show the list',
-                  onPressed: widget.onShowList,
-                  icon: const Icon(Icons.vertical_split_outlined, size: 20),
-                  color: NauwooColors.muted,
-                ),
-              ),
+            showList,
             Expanded(child: Text('SELECTED DECK', style: label)),
             Text(status, style: label),
             const SizedBox(width: Space.sm),
@@ -1305,15 +1259,13 @@ class _DetailPaneState extends State<_DetailPane> {
                 ),
               ],
             );
-            final open = OutlinedButton.icon(
-              onPressed: () => openDeck(context, deck.id),
+            final action = FilledButton.icon(
+              onPressed: onAction,
               iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.north_east, size: 16),
-              label: const Text('Open deck'),
-              style: OutlinedButton.styleFrom(
+              icon: const Icon(Icons.arrow_forward, size: 18),
+              label: Text(actionLabel),
+              style: FilledButton.styleFrom(
                 minimumSize: const Size(0, Control.tall),
-                foregroundColor: NauwooColors.ink,
-                side: const BorderSide(color: NauwooColors.accent),
               ),
             );
             return box.maxWidth >= 640
@@ -1322,7 +1274,7 @@ class _DetailPaneState extends State<_DetailPane> {
                     children: [
                       Expanded(child: title),
                       const SizedBox(width: Space.lg),
-                      open,
+                      action,
                     ],
                   )
                 : Column(
@@ -1330,7 +1282,7 @@ class _DetailPaneState extends State<_DetailPane> {
                     children: [
                       title,
                       const SizedBox(height: Space.md),
-                      open,
+                      action,
                     ],
                   );
           },
@@ -1393,67 +1345,38 @@ class _DetailPaneState extends State<_DetailPane> {
             ],
           ),
         ),
-        const SizedBox(height: Space.lg),
-        _RecallPanel(
-          deck: deck,
-          tab: _tab,
-          revealed: _revealed,
-          onTab: (t) => setState(() {
-            _tab = t;
-            _revealed = false;
-          }),
-          onReveal: () => setState(() => _revealed = !_revealed),
-        ),
-        const SizedBox(height: Space.md),
-        LayoutBuilder(
-          builder: (context, box) {
-            final listen = _ActionCard(
-              icon: Icons.headphones,
-              title: podcasts.isEmpty
-                  ? 'Make a podcast'
-                  : 'Listen to this deck',
-              note: podcasts.isEmpty
-                  ? 'Two voices talk it through'
-                  : '${podcasts.first.title} · ${clock(podcasts.first.seconds)}',
-              action: podcasts.isEmpty ? 'MAKE' : 'PLAY',
-              onTap: () async {
-                if (podcasts.isNotEmpty) {
-                  await openPodcast(context, podcasts.first.id);
-                  return;
-                }
-                final p = await generatePodcastFlow(
-                  context,
-                  materialId: deck.id,
-                );
-                if (p != null && context.mounted) {
-                  await openPodcast(context, p.id);
-                }
-              },
-            );
-            final focus = _ActionCard(
-              icon: Icons.timer_outlined,
-              title: 'Make time to focus',
-              note: 'A quiet, 25-minute session',
-              action: 'START',
-              onTap: () => widget.go(NavItem.focus),
-            );
-            return box.maxWidth >= 640
-                ? Row(
-                    children: [
-                      Expanded(child: listen),
-                      const SizedBox(width: Space.md),
-                      Expanded(child: focus),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      listen,
-                      const SizedBox(height: Space.md),
-                      focus,
-                    ],
-                  );
-          },
-        ),
+        if (card != null) ...[
+          const SizedBox(height: Space.lg),
+          // A look at what is next. Nothing to press here.
+          Container(
+            padding: const EdgeInsets.all(Space.lg),
+            decoration: BoxDecoration(
+              color: NauwooColors.card,
+              border: Border.all(color: NauwooColors.line),
+              borderRadius: BorderRadius.circular(Radii.card),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(due.isEmpty ? 'REVIEW AHEAD' : 'NEXT CARD', style: label),
+                const SizedBox(height: Space.md),
+                Text(
+                  card.type == CardType.imageOcclusion
+                      ? 'A picture card. Study it to see it.'
+                      : card.front,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w400,
+                    height: 1.25,
+                    color: NauwooColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: Space.lg),
         Text(
           'LAST STUDIED / ${_lastStudied(s.lastStudied(deck.id), s.now)}',
@@ -1470,349 +1393,4 @@ class _DetailPaneState extends State<_DetailPane> {
     final day = _dayWord(t, now);
     return '$day, $h:$m';
   }
-}
-
-class _RecallPanel extends StatelessWidget {
-  const _RecallPanel({
-    required this.deck,
-    required this.tab,
-    required this.revealed,
-    required this.onTab,
-    required this.onReveal,
-  });
-  final StudyMaterial deck;
-  final _Recall tab;
-  final bool revealed;
-  final ValueChanged<_Recall> onTab;
-  final VoidCallback onReveal;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final label = mono(color: NauwooColors.muted);
-    final due = s.dueCards(materialId: deck.id);
-    final all = s.cardsFor(deck.id);
-    final card = due.firstOrNull ?? all.firstOrNull;
-    final results = s.quizResults
-        .where((r) => r.materialId == deck.id)
-        .toList();
-
-    Widget tabButton(_Recall t, IconData icon, String text) => Semantics(
-      button: true,
-      selected: tab == t,
-      child: InkWell(
-        onTap: () => onTab(t),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.md,
-            vertical: Space.compact,
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: tab == t ? NauwooColors.accent : Colors.transparent,
-                width: 2,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: tab == t ? NauwooColors.ink : NauwooColors.muted,
-              ),
-              const SizedBox(width: Space.sm),
-              Text(
-                text,
-                style: TextStyle(
-                  fontWeight: tab == t ? FontWeight.w700 : FontWeight.w500,
-                  color: tab == t ? NauwooColors.ink : NauwooColors.muted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    Widget body;
-    switch (tab) {
-      case _Recall.cards:
-        if (card == null) {
-          body = const Text(
-            'No flashcards yet. Open the deck to add some or generate them.',
-            style: TextStyle(fontSize: 20, color: NauwooColors.muted),
-          );
-        } else {
-          final idx = all.indexOf(card) + 1;
-          body = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      due.isEmpty ? 'REVIEW AHEAD' : 'QUICK RECALL',
-                      style: label,
-                    ),
-                  ),
-                  Text(
-                    '${idx.toString().padLeft(2, '0')} / ${all.length.toString().padLeft(2, '0')}',
-                    style: label,
-                  ),
-                ],
-              ),
-              const SizedBox(height: Space.lg),
-              Text(
-                card.type == CardType.imageOcclusion
-                    ? 'Open the deck to see this picture card.'
-                    : card.front,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w400,
-                  height: 1.25,
-                  color: NauwooColors.ink,
-                ),
-              ),
-              if (revealed && card.type != CardType.imageOcclusion) ...[
-                const SizedBox(height: Space.md),
-                Text(
-                  card.back,
-                  style: const TextStyle(
-                    fontSize: Type.bodyLarge + 2,
-                    color: NauwooColors.accentDeep,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-              const SizedBox(height: Space.lg),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                runSpacing: Space.sm,
-                children: [
-                  FilledButton.icon(
-                    onPressed: () => openStudy(context, materialId: deck.id),
-                    iconAlignment: IconAlignment.end,
-                    icon: const Icon(Icons.arrow_forward, size: 18),
-                    label: const Text('Study flashcards'),
-                  ),
-                  if (card.type != CardType.imageOcclusion)
-                    TextButton(
-                      onPressed: onReveal,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(revealed ? 'Hide answer' : 'Reveal answer'),
-                          const SizedBox(width: Space.compact),
-                          Text('SPACE', style: label),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          );
-        }
-      case _Recall.quiz:
-        final best = results.isEmpty
-            ? null
-            : (results.map((r) => r.score).reduce((a, b) => a > b ? a : b) *
-                      100)
-                  .round();
-        body = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              deck.quiz.isEmpty
-                  ? 'NO QUIZ YET'
-                  : '${deck.quiz.length} QUESTIONS',
-              style: label,
-            ),
-            const SizedBox(height: Space.lg),
-            Text(
-              deck.quiz.isEmpty
-                  ? 'Make a quiz from this deck\'s flashcards.'
-                  : best == null
-                  ? 'You have not taken this quiz yet.'
-                  : 'Your best score is $best%.',
-              style: const TextStyle(fontSize: 24, height: 1.25),
-            ),
-            const SizedBox(height: Space.lg),
-            _QuizButton(deck: deck, canGenerate: all.isNotEmpty),
-          ],
-        );
-      case _Recall.notes:
-        final plain = deck.notes
-            .replaceAll(RegExp(r'^#+\s*', multiLine: true), '')
-            .replaceAll(RegExp(r'^[-*]\s*', multiLine: true), '')
-            .replaceAll('**', '')
-            .trim();
-        body = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('NOTES', style: label),
-            const SizedBox(height: Space.lg),
-            Text(
-              plain.isEmpty ? 'No notes yet.' : plain,
-              maxLines: 6,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: Type.bodyLarge + 1, height: 1.5),
-            ),
-            const SizedBox(height: Space.lg),
-            OutlinedButton.icon(
-              onPressed: () => openDeck(context, deck.id),
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward, size: 18),
-              label: const Text('Open notes'),
-            ),
-          ],
-        );
-    }
-    return Container(
-      decoration: BoxDecoration(
-        color: NauwooColors.card,
-        border: Border.all(color: NauwooColors.line),
-        borderRadius: BorderRadius.circular(Radii.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              color: NauwooColors.panel,
-              border: Border(bottom: BorderSide(color: NauwooColors.line)),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(Radii.card),
-              ),
-            ),
-            child: Wrap(
-              children: [
-                tabButton(_Recall.cards, Icons.layers_outlined, 'Flashcards'),
-                tabButton(_Recall.quiz, Icons.checklist, 'Take a quiz'),
-                tabButton(
-                  _Recall.notes,
-                  Icons.description_outlined,
-                  'View notes',
-                ),
-              ],
-            ),
-          ),
-          Padding(padding: const EdgeInsets.all(Space.lg), child: body),
-        ],
-      ),
-    );
-  }
-}
-
-/// Takes the quiz, or makes one first: it shows it is working meanwhile.
-class _QuizButton extends StatefulWidget {
-  const _QuizButton({required this.deck, required this.canGenerate});
-  final StudyMaterial deck;
-  final bool canGenerate;
-
-  @override
-  State<_QuizButton> createState() => _QuizButtonState();
-}
-
-class _QuizButtonState extends State<_QuizButton> {
-  bool _busy = false;
-
-  Future<void> _go() async {
-    final deck = widget.deck;
-    if (deck.quiz.isNotEmpty) {
-      await openQuiz(context, materialId: deck.id);
-      return;
-    }
-    if (!widget.canGenerate) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Add flashcards to this deck first.')),
-        );
-      return;
-    }
-    setState(() => _busy = true);
-    await context.read<AppState>().generateQuiz(deck.id);
-    if (mounted) setState(() => _busy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) => FilledButton.icon(
-    onPressed: _busy ? null : _go,
-    iconAlignment: IconAlignment.end,
-    icon: _busy
-        ? const SizedBox(
-            width: Space.md,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : const Icon(Icons.arrow_forward, size: 18),
-    label: Text(
-      _busy
-          ? 'Making the quiz…'
-          : widget.deck.quiz.isEmpty
-          ? 'Generate quiz'
-          : 'Take quiz',
-    ),
-  );
-}
-
-class _ActionCard extends StatelessWidget {
-  const _ActionCard({
-    required this.icon,
-    required this.title,
-    required this.note,
-    required this.action,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String title;
-  final String note;
-  final String action;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(Radii.card),
-    child: Container(
-      padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(
-        color: NauwooColors.card,
-        border: Border.all(color: NauwooColors.line),
-        borderRadius: BorderRadius.circular(Radii.card),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 24, color: NauwooColors.ink),
-          const SizedBox(width: Space.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: Type.bodyLarge + 2,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  note,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: NauwooColors.muted),
-                ),
-              ],
-            ),
-          ),
-          Text(action, style: mono(color: NauwooColors.muted)),
-        ],
-      ),
-    ),
-  );
 }

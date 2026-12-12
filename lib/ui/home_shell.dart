@@ -176,7 +176,7 @@ class _HomeShellState extends State<HomeShell> {
       _select(NavItem.podcasts);
     } else if (tab == 1) {
       _select(NavItem.folders);
-    } else if (_item == NavItem.folders) {
+    } else {
       _select(NavItem.dashboard);
     }
   }
