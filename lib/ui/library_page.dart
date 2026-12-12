@@ -806,15 +806,22 @@ class _Monogram extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Container(
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      border: Border.all(color: context.colors.outlineVariant),
-      borderRadius: BorderRadius.circular(Radii.xs),
-      color: context.colors.surfaceContainerLowest,
+      borderRadius: AppShape.mediumBorder,
+      color: context.colors.primaryContainer,
     ),
-    child: child,
+    child: DefaultTextStyle.merge(
+      style: context.text.labelLarge!.copyWith(
+        color: context.colors.onPrimaryContainer,
+      ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: context.colors.onPrimaryContainer),
+        child: child,
+      ),
+    ),
   );
 }
 
