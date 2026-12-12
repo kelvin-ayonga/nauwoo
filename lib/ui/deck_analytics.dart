@@ -18,8 +18,12 @@ enum _Range { week, month, all }
 
 /// Deck analytics tab: readiness, consistency, accuracy, weak cards, totals.
 class DeckAnalytics extends StatefulWidget {
-  const DeckAnalytics({super.key, required this.deck});
+  const DeckAnalytics({super.key, required this.deck, this.embedded = false});
   final StudyMaterial deck;
+
+  /// Inside the Library's detail pane: the pane already has a title and its
+  /// own one action, so there is no headline and no Study button here.
+  final bool embedded;
 
   @override
   State<DeckAnalytics> createState() => _DeckAnalyticsState();
@@ -104,29 +108,47 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Headline(
-          title: st.reviewed == 0 && results.isEmpty
-              ? 'A starting point, not a score.'
-              : exam == null
-              ? 'Your progress'
-              : 'Progress toward exam day',
-          sub: st.reviewed == 0 && results.isEmpty
-              ? 'Your progress will take shape as you study this deck.'
-              : 'Daily workload, performance trends, and the topics that '
-                    'need attention.',
-          actions: [
-            for (final r in _Range.values)
-              FilterChipButton(
-                label: switch (r) {
-                  _Range.week => '7 days',
-                  _Range.month => '30 days',
-                  _Range.all => 'All time',
-                },
-                selected: _range == r,
-                onTap: () => setState(() => _range = r),
-              ),
-          ],
-        ),
+        if (widget.embedded)
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              for (final r in _Range.values)
+                FilterChipButton(
+                  label: switch (r) {
+                    _Range.week => '7 days',
+                    _Range.month => '30 days',
+                    _Range.all => 'All time',
+                  },
+                  selected: _range == r,
+                  onTap: () => setState(() => _range = r),
+                ),
+            ],
+          )
+        else
+          Headline(
+            title: st.reviewed == 0 && results.isEmpty
+                ? 'A starting point, not a score.'
+                : exam == null
+                ? 'Your progress'
+                : 'Progress toward exam day',
+            sub: st.reviewed == 0 && results.isEmpty
+                ? 'Your progress will take shape as you study this deck.'
+                : 'Daily workload, performance trends, and the topics that '
+                      'need attention.',
+            actions: [
+              for (final r in _Range.values)
+                FilterChipButton(
+                  label: switch (r) {
+                    _Range.week => '7 days',
+                    _Range.month => '30 days',
+                    _Range.all => 'All time',
+                  },
+                  selected: _range == r,
+                  onTap: () => setState(() => _range = r),
+                ),
+            ],
+          ),
         const SizedBox(height: Space.lg),
         StatStrip([
           Stat(
@@ -333,7 +355,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
               'discover what needs more attention.',
               style: TextStyle(height: 1.45, fontSize: 15),
             ),
-            if (due > 0) ...[
+            if (due > 0 && !widget.embedded) ...[
               const SizedBox(height: Space.md),
               DeskButton(
                 label: 'Study $due due ${due == 1 ? 'card' : 'cards'}',

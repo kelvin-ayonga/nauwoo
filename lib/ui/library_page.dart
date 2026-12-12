@@ -15,6 +15,7 @@ import 'context_menu.dart';
 import 'create_material_sheet.dart';
 import 'dashboard_screen.dart';
 import 'deck_actions.dart';
+import 'deck_analytics.dart';
 import 'deck_cover.dart';
 import 'deck_dialogs.dart';
 import 'desk.dart' show DeskButton;
@@ -1162,7 +1163,6 @@ class _DetailPane extends StatelessWidget {
     }
     final stats = s.statsFor(deck.id);
     final due = s.dueCards(materialId: deck.id);
-    final all = s.cardsFor(deck.id);
     final podcasts = s.podcastsFor(deck.id);
     final folder = s.foldersOf(deck.id).firstOrNull;
     final summary = deck.summary.trim();
@@ -1177,46 +1177,12 @@ class _DetailPane extends StatelessWidget {
         : due.isEmpty
         ? 'CAUGHT UP'
         : 'READY TO STUDY';
-    final card = due.firstOrNull ?? all.firstOrNull;
 
-    Widget stat(String value, String name) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.end,
-        spacing: 10,
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w300,
-              color: NauwooColors.ink,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.sm),
-            child: Text(name, style: label),
-          ),
-        ],
-      ),
-    );
-
-    // The one action. With no cards yet it takes you to the deck to add some.
-    final String actionLabel;
-    final VoidCallback? onAction;
-    if (making) {
-      actionLabel = 'Making cards…';
-      onAction = null;
-    } else if (stats.total == 0) {
-      actionLabel = 'Add cards';
-      onAction = () => openDeck(context, deck.id);
-    } else if (due.isEmpty) {
-      actionLabel = 'Review ahead';
-      onAction = () => openStudy(context, materialId: deck.id);
-    } else {
-      actionLabel = 'Study ${due.length} due';
-      onAction = () => openStudy(context, materialId: deck.id);
-    }
+    // The one action: the deck's own page, where notes, flashcards, the
+    // quiz, the tutor, the podcast and the analytics live.
+    final VoidCallback? onAction = making
+        ? null
+        : () => openDeck(context, deck.id);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 24),
@@ -1263,7 +1229,7 @@ class _DetailPane extends StatelessWidget {
               onPressed: onAction,
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward, size: 18),
-              label: Text(actionLabel),
+              label: Text(making ? 'Making cards…' : 'Open deck'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, Control.tall),
               ),
@@ -1290,93 +1256,23 @@ class _DetailPane extends StatelessWidget {
         const SizedBox(height: Space.xl),
         DeckCover(
           seed: deck.id,
+          height: 96,
           tag:
               '${kindLabel(deck.kind).toUpperCase()} / '
               '${(folder?.name ?? 'Unsorted').toUpperCase()}',
         ),
-        const SizedBox(height: Space.lg),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: stat(
-                  stats.total.toString().padLeft(2, '0'),
-                  _count(stats.total, 'FLASHCARD', 'FLASHCARDS'),
-                ),
-              ),
-              const VerticalDivider(width: 1, color: NauwooColors.line),
-              Expanded(
-                child: stat(
-                  deck.quiz.length.toString().padLeft(2, '0'),
-                  _count(deck.quiz.length, 'QUESTION', 'QUESTIONS'),
-                ),
-              ),
-              const VerticalDivider(width: 1, color: NauwooColors.line),
-              Expanded(
-                child: stat(
-                  podcasts.length.toString().padLeft(2, '0'),
-                  _count(podcasts.length, 'PODCAST', 'PODCASTS'),
-                ),
-              ),
-              const VerticalDivider(width: 1, color: NauwooColors.line),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: Space.md),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${stats.masteryPercent}% MASTERED', style: label),
-                      const SizedBox(height: Space.sm),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: stats.mastery,
-                          minHeight: 3,
-                          color: NauwooColors.accent,
-                          backgroundColor: NauwooColors.line,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+        const SizedBox(height: Space.md),
+        Text(
+          '${stats.total} ${_count(stats.total, 'flashcard', 'flashcards')}'
+          '  ·  ${deck.quiz.length} '
+          '${_count(deck.quiz.length, 'question', 'questions')}'
+          '  ·  ${podcasts.length} '
+          '${_count(podcasts.length, 'podcast', 'podcasts')}'
+          '  ·  ${due.length} due',
+          style: const TextStyle(color: NauwooColors.muted),
         ),
-        if (card != null) ...[
-          const SizedBox(height: Space.lg),
-          // A look at what is next. Nothing to press here.
-          Container(
-            padding: const EdgeInsets.all(Space.lg),
-            decoration: BoxDecoration(
-              color: NauwooColors.card,
-              border: Border.all(color: NauwooColors.line),
-              borderRadius: BorderRadius.circular(Radii.card),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(due.isEmpty ? 'REVIEW AHEAD' : 'NEXT CARD', style: label),
-                const SizedBox(height: Space.md),
-                Text(
-                  card.type == CardType.imageOcclusion
-                      ? 'A picture card. Study it to see it.'
-                      : card.front,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w400,
-                    height: 1.25,
-                    color: NauwooColors.ink,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        const SizedBox(height: Space.lg),
+        DeckAnalytics(deck: deck, embedded: true),
         const SizedBox(height: Space.lg),
         Text(
           'LAST STUDIED / ${_lastStudied(s.lastStudied(deck.id), s.now)}',
