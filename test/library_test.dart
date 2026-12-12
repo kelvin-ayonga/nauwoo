@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'nav_helpers.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nauwoo/ai/ai_service.dart';
@@ -61,7 +64,7 @@ void main() {
       (tester) async {
         await _pumpApp(tester);
         expect(find.text('LIBRARY'), findsOneWidget);
-        expect(find.text('A place for your thinking.'), findsOneWidget);
+        expect(find.text('All decks'), findsOneWidget);
         expect(find.text('Selected deck'), findsOneWidget);
         expect(find.text('Open deck'), findsOneWidget);
       },
@@ -71,7 +74,7 @@ void main() {
       tester,
     ) async {
       await _pumpApp(tester, size: const Size(760, 900));
-      expect(find.text('A place for your thinking.'), findsNothing);
+      expect(find.text('All decks'), findsNothing);
       expect(find.text('Selected deck'), findsNothing);
       expect(find.text('Library'), findsWidgets);
     });
@@ -90,11 +93,11 @@ void main() {
       await _pumpApp(tester, prefs: prefs);
       await tester.tap(find.byTooltip('Hide the list'));
       await tester.pumpAndSettle();
-      expect(find.text('A place for your thinking.'), findsNothing);
+      expect(find.text('All decks'), findsNothing);
       expect(prefs['listPane'], false);
       await tester.tap(find.byTooltip('Show the list'));
       await tester.pumpAndSettle();
-      expect(find.text('A place for your thinking.'), findsOneWidget);
+      expect(find.text('All decks'), findsOneWidget);
     });
 
     testWidgets('Ctrl+B folds the list too', (tester) async {
@@ -109,14 +112,13 @@ void main() {
     testWidgets('Decks, Folders and Audio keep the same frame', (tester) async {
       await _pumpApp(tester);
       Offset? pos(Finder f) => tester.getTopLeft(f);
-      final head = pos(find.text('A place for your thinking.'));
+      final head = pos(find.text('All decks'));
       final search = pos(find.byType(TextField).first);
       final listEdge = tester.getTopRight(
         find.byKey(const ValueKey('library-list-pane')),
       );
       for (final tab in ['Folders', 'Audio', 'All decks']) {
-        await tester.tap(find.text(tab).first);
-        await tester.pumpAndSettle();
+        await openLibraryView(tester, tab);
         expect(find.text('LIBRARY'), findsOneWidget, reason: tab);
         expect(
           find.text(switch (tab) {
@@ -127,7 +129,16 @@ void main() {
           findsOneWidget,
           reason: 'the $tab tab is showing',
         );
-        expect(pos(find.text('A place for your thinking.')), head, reason: tab);
+        expect(
+          pos(
+            find.descendant(
+              of: find.byKey(const ValueKey('library-list-pane')),
+              matching: find.text(tab),
+            ),
+          ),
+          head,
+          reason: tab,
+        );
         expect(pos(find.byType(TextField).first), search, reason: tab);
         expect(
           tester.getTopRight(find.byKey(const ValueKey('library-list-pane'))),
@@ -136,8 +147,7 @@ void main() {
         );
         expect(tester.takeException(), isNull, reason: tab);
       }
-      await tester.tap(find.text('Audio').first);
-      await tester.pumpAndSettle();
+      await openLibraryView(tester, 'Audio');
       expect(find.text('Create your first podcast'), findsOneWidget);
       expect(find.text('New podcast'), findsOneWidget);
     });
@@ -148,8 +158,7 @@ void main() {
       final s = await _pumpApp(tester);
       await tester.runAsync(() => s.generatePodcast(s.materials.first.id));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Audio').first);
-      await tester.pumpAndSettle();
+      await openLibraryView(tester, 'Audio');
       final ed = find.byType(EpisodeDetail);
       // The player is the pane itself: no extra "open" step, no modal.
       expect(find.byType(PodcastPlayer), findsOneWidget);
@@ -171,8 +180,7 @@ void main() {
       final s = await _pumpApp(tester, size: const Size(1440, 700));
       await tester.runAsync(() => s.generatePodcast(s.materials.first.id));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Audio').first);
-      await tester.pumpAndSettle();
+      await openLibraryView(tester, 'Audio');
       final play = find.byTooltip('Play');
       final before = tester.getTopLeft(play);
       final scrolls = find.descendant(
@@ -192,6 +200,40 @@ void main() {
     });
   });
 
+  group('navigation', () {
+    testWidgets('the open drawer lists the Library views and switches them', (
+      tester,
+    ) async {
+      await _pumpApp(tester);
+      await tester.tap(find.byTooltip('Main menu'));
+      await tester.pumpAndSettle();
+      for (final v in ['All decks', 'Folders', 'Audio']) {
+        expect(
+          find.descendant(
+            of: find.byType(NavigationDrawer),
+            matching: find.text(v),
+          ),
+          findsOneWidget,
+          reason: v,
+        );
+      }
+      await tester.tap(find.byKey(const ValueKey('nav-folders')));
+      await tester.pumpAndSettle();
+      expect(find.text('Search folders'), findsOneWidget);
+      // Tapping Library folds its views away; tapping again brings them back.
+      final library = find.descendant(
+        of: find.byType(NavigationDrawer),
+        matching: find.text('Library'),
+      );
+      await tester.tap(library);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('nav-podcasts')), findsNothing);
+      await tester.tap(library);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('nav-podcasts')), findsOneWidget);
+    });
+  });
+
   group('list', () {
     testWidgets('lists every deck with its source, folder and counts', (
       tester,
@@ -201,11 +243,6 @@ void main() {
       expect(_row('Deck 2 Marsh'), findsOneWidget);
       expect(find.text('Text note · Unsorted'), findsWidgets);
       expect(find.text('All decks'), findsOneWidget);
-      expect(
-        find.text('03'),
-        findsWidgets,
-        reason: 'the deck count on the tab',
-      );
     });
 
     testWidgets('clicking a row selects it and the detail follows', (
@@ -258,8 +295,7 @@ void main() {
       final s = await _pumpApp(tester);
       await tester.runAsync(() => s.addFolder('Ecology'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Folders').first);
-      await tester.pumpAndSettle();
+      await openLibraryView(tester, 'Folders');
       expect(find.text('Ecology'), findsWidgets);
       expect(find.text('0 decks'), findsWidgets);
       expect(find.text('Create folder'), findsOneWidget);

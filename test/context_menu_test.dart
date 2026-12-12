@@ -1,4 +1,7 @@
 import 'package:flutter/gestures.dart';
+
+import 'nav_helpers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nauwoo/ai/ai_service.dart';
@@ -158,8 +161,7 @@ void main() {
 
   group('folder tile', () {
     Future<void> openFolders(WidgetTester tester) async {
-      await tester.tap(find.text('Folders').first);
-      await tester.pumpAndSettle();
+      await openLibraryView(tester, 'Folders');
     }
 
     testWidgets('right-click Open shows the folder', (tester) async {

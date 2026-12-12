@@ -381,7 +381,11 @@ class _ListPane extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'A place for your thinking.',
+                  switch (tab) {
+                    1 => 'Folders',
+                    2 => 'Audio',
+                    _ => 'All decks',
+                  },
                   style: context.text.headlineMedium!.copyWith(
                     color: context.colors.onSurface,
                   ),
@@ -428,17 +432,6 @@ class _ListPane extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Space.md),
-                PillTabs(
-                  labels: const ['All decks', 'Folders', 'Audio'],
-                  counts: [
-                    s.materials.length,
-                    folders.length,
-                    s.podcasts.length,
-                  ],
-                  scrollable: false,
-                  selected: tab,
-                  onSelected: onTab,
-                ),
               ],
             ),
           ),

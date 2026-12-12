@@ -18,7 +18,7 @@ enum NavItem {
     dashboard => 'Library',
     flashcards => 'Flashcards',
     quizzes => 'Quizzes',
-    podcasts => 'Podcasts',
+    podcasts => 'Audio',
     focus => 'Focus timer',
     folders => 'Folders',
     myDecks => 'My Decks',

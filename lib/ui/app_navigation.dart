@@ -137,9 +137,21 @@ class NavBar extends StatelessWidget {
   }
 }
 
+/// The views inside the Library, shown under it in the drawer and in the
+/// rail's Library menu.
+const _libraryViews = <({NavItem item, String label, IconData icon})>[
+  (item: NavItem.dashboard, label: 'All decks', icon: Icons.style_outlined),
+  (item: NavItem.folders, label: 'Folders', icon: Icons.folder_outlined),
+  (item: NavItem.podcasts, label: 'Audio', icon: Icons.headphones_outlined),
+];
+
+bool _inLibrary(NavItem i) => _libraryViews.any((v) => v.item == i);
+
 /// The side navigation, collapsed to an icon rail by default and opened to a
 /// Material 3 navigation drawer from the top bar's menu button (as in Gmail).
-class NavRail extends StatelessWidget {
+/// Library holds All decks, Folders and Audio: an expandable list in the
+/// drawer, a small menu on the rail.
+class NavRail extends StatefulWidget {
   const NavRail({
     super.key,
     required this.selected,
@@ -158,30 +170,52 @@ class NavRail extends StatelessWidget {
   final bool expanded;
 
   @override
+  State<NavRail> createState() => _NavRailState();
+}
+
+class _NavRailState extends State<NavRail> {
+  final _menu = MenuController();
+  late bool _libraryOpen = true;
+
+  NavItem get _selected => widget.selected;
+
+  Widget _icon(BuildContext context, _Dest d, {bool filled = false}) {
+    final icon = Icon(filled ? d.filled : d.icon);
+    return d.item == NavItem.flashcards
+        ? _cardsIcon(context, icon, widget.dueBadge)
+        : icon;
+  }
+
+  @override
   Widget build(BuildContext context) =>
-      expanded ? _drawer(context) : _rail(context);
+      widget.expanded ? _drawer(context) : _rail(context);
 
   Widget _rail(BuildContext context) {
     final list = _mediumDestinations;
-    final index = _indexOf(list, selected);
+    final index = _indexOf(list, _selected);
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(right: BorderSide(color: context.colors.outlineVariant)),
       ),
       child: NavigationRail(
         selectedIndex: index,
-        onDestinationSelected: (i) => onSelect(list[i].item),
+        onDestinationSelected: (i) {
+          final d = list[i];
+          if (d.item != NavItem.dashboard) return widget.onSelect(d.item);
+          if (!_inLibrary(_selected)) widget.onSelect(NavItem.dashboard);
+          _menu.open();
+        },
         groupAlignment: -1,
         labelType: NavigationRailLabelType.none,
         destinations: [
           for (final d in list)
             NavigationRailDestination(
-              icon: d.item == NavItem.flashcards
-                  ? _cardsIcon(context, Icon(d.icon), dueBadge)
-                  : Icon(d.icon),
-              selectedIcon: d.item == NavItem.flashcards
-                  ? _cardsIcon(context, Icon(d.filled), dueBadge)
-                  : Icon(d.filled),
+              icon: d.item == NavItem.dashboard
+                  ? _libraryMenu(context, d, filled: false)
+                  : _icon(context, d),
+              selectedIcon: d.item == NavItem.dashboard
+                  ? _libraryMenu(context, d, filled: true)
+                  : _icon(context, d, filled: true),
               label: Text(d.label),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             ),
@@ -190,27 +224,96 @@ class NavRail extends StatelessWidget {
     );
   }
 
+  /// The Library icon, anchoring the menu of its views.
+  Widget _libraryMenu(BuildContext context, _Dest d, {required bool filled}) =>
+      MenuAnchor(
+        controller: _menu,
+        alignmentOffset: const Offset(AppSpacing.xl, -AppSpacing.xl),
+        menuChildren: [
+          for (final v in _libraryViews)
+            MenuItemButton(
+              leadingIcon: Icon(v.icon),
+              style: _selected == v.item
+                  ? MenuItemButton.styleFrom(
+                      backgroundColor: context.colors.secondaryContainer,
+                    )
+                  : null,
+              onPressed: () => widget.onSelect(v.item),
+              child: Text(v.label),
+            ),
+        ],
+        child: Icon(filled ? d.filled : d.icon),
+      );
+
   Widget _drawer(BuildContext context) {
     final list = _expandedDestinations;
-    final index = _indexOf(list, selected);
+    final inLibrary = _inLibrary(_selected);
+    // With the Library open its views carry the highlight, not the parent.
+    final index = inLibrary && _libraryOpen ? null : _indexOf(list, _selected);
     return SizedBox(
       width: 304,
       child: NavigationDrawer(
         selectedIndex: index,
-        onDestinationSelected: (i) => onSelect(list[i].item),
+        onDestinationSelected: (i) {
+          final d = list[i];
+          if (d.item != NavItem.dashboard) return widget.onSelect(d.item);
+          if (!inLibrary) {
+            setState(() => _libraryOpen = true);
+            widget.onSelect(NavItem.dashboard);
+          } else {
+            setState(() => _libraryOpen = !_libraryOpen);
+          }
+        },
         children: [
           const SizedBox(height: AppSpacing.sm),
-          for (final d in list)
+          for (final d in list) ...[
             NavigationDrawerDestination(
-              icon: d.item == NavItem.flashcards
-                  ? _cardsIcon(context, Icon(d.icon), dueBadge)
-                  : Icon(d.icon),
-              selectedIcon: d.item == NavItem.flashcards
-                  ? _cardsIcon(context, Icon(d.filled), dueBadge)
-                  : Icon(d.filled),
-              label: Text(d.label),
+              icon: _icon(context, d),
+              selectedIcon: _icon(context, d, filled: true),
+              label: d.item == NavItem.dashboard
+                  ? SizedBox(
+                      width: 184,
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(d.label)),
+                          Icon(
+                            _libraryOpen
+                                ? Icons.expand_less
+                                : Icons.expand_more,
+                          ),
+                        ],
+                      ),
+                    )
+                  : Text(d.label),
             ),
+            if (d.item == NavItem.dashboard && _libraryOpen)
+              for (final v in _libraryViews) _viewTile(context, v),
+          ],
         ],
+      ),
+    );
+  }
+
+  Widget _viewTile(
+    BuildContext context,
+    ({NavItem item, String label, IconData icon}) v,
+  ) {
+    final on = _selected == v.item;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: ListTile(
+        key: ValueKey('nav-${v.item.name}'),
+        selected: on,
+        selectedTileColor: context.colors.secondaryContainer,
+        selectedColor: context.colors.onSecondaryContainer,
+        shape: const StadiumBorder(),
+        minTileHeight: 48,
+        contentPadding: const EdgeInsets.only(
+          left: AppSpacing.xl * 2,
+          right: AppSpacing.md,
+        ),
+        title: Text(v.label, style: context.text.labelLarge),
+        onTap: () => widget.onSelect(v.item),
       ),
     );
   }

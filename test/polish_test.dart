@@ -96,7 +96,7 @@ void main() {
       tester,
     ) async {
       await _pumpApp(tester, prefs: MemoryPrefs()..['listPane'] = false);
-      expect(find.text('A place for your thinking.'), findsNothing);
+      expect(find.text('All decks'), findsNothing);
       expect(find.byTooltip('Show the list'), findsOneWidget);
     });
 

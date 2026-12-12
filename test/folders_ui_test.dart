@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'nav_helpers.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nauwoo/ai/ai_service.dart';
 import 'package:nauwoo/data/store.dart';
@@ -40,8 +43,7 @@ Future<void> _pump(WidgetTester tester, AppState s, Widget home) async {
 }
 
 Future<void> _openFoldersTab(WidgetTester tester) async {
-  await tester.tap(find.text('Folders').first);
-  await tester.pumpAndSettle();
+  await openLibraryView(tester, 'Folders');
 }
 
 void main() {
