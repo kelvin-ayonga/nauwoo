@@ -113,10 +113,19 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('840dp and up gets a navigation drawer', (tester) async {
+    testWidgets('starts collapsed; the menu button opens the drawer', (
+      tester,
+    ) async {
       await _pumpApp(tester, const Size(1000, 800));
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationDrawer), findsNothing);
+      await tester.tap(find.byTooltip('Main menu'));
+      await tester.pumpAndSettle();
       expect(find.byType(NavigationDrawer), findsOneWidget);
       expect(find.byType(NavigationRail), findsNothing);
+      await tester.tap(find.byTooltip('Main menu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationRail), findsOneWidget);
     });
 
     testWidgets('under 600dp gets a bottom navigation bar', (tester) async {

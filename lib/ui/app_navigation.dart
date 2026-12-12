@@ -137,14 +137,15 @@ class NavBar extends StatelessWidget {
   }
 }
 
-/// The side navigation: a Material 3 navigation rail on medium windows
-/// (600 to 839dp) and a navigation drawer on expanded ones (840dp and up).
+/// The side navigation, collapsed to an icon rail by default and opened to a
+/// Material 3 navigation drawer from the top bar's menu button (as in Gmail).
 class NavRail extends StatelessWidget {
   const NavRail({
     super.key,
     required this.selected,
     required this.onSelect,
     required this.dueBadge,
+    this.expanded = false,
   });
   final NavItem selected;
   final ValueChanged<NavItem> onSelect;
@@ -152,11 +153,13 @@ class NavRail extends StatelessWidget {
   /// Cards due, shown as a badge on Cards when above zero.
   final int dueBadge;
 
+  /// False: an icon-only rail, out of the way. True: the full drawer with
+  /// every name. The hamburger in the top bar switches between them.
+  final bool expanded;
+
   @override
-  Widget build(BuildContext context) {
-    final size = WindowSize.ofContext(context);
-    return size == WindowSize.expanded ? _drawer(context) : _rail(context);
-  }
+  Widget build(BuildContext context) =>
+      expanded ? _drawer(context) : _rail(context);
 
   Widget _rail(BuildContext context) {
     final list = _mediumDestinations;
@@ -169,6 +172,7 @@ class NavRail extends StatelessWidget {
         selectedIndex: index,
         onDestinationSelected: (i) => onSelect(list[i].item),
         groupAlignment: -1,
+        labelType: NavigationRailLabelType.none,
         destinations: [
           for (final d in list)
             NavigationRailDestination(
@@ -221,6 +225,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     required this.where,
     required this.streak,
     this.onSearch,
+    this.onMenu,
     required this.onStreak,
     required this.onProfile,
   });
@@ -231,6 +236,9 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Null hides the search: it only belongs on the Library.
   final VoidCallback? onSearch;
+
+  /// Collapses or expands the side navigation; null when there is none.
+  final VoidCallback? onMenu;
 
   /// Opens the progress page.
   final VoidCallback onStreak;
@@ -250,7 +258,14 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     };
     return AppBar(
       automaticallyImplyLeading: false,
-      titleSpacing: AppSpacing.lg,
+      leading: onMenu == null
+          ? null
+          : IconButton(
+              tooltip: 'Main menu',
+              icon: const Icon(Icons.menu),
+              onPressed: onMenu,
+            ),
+      titleSpacing: onMenu == null ? AppSpacing.lg : AppSpacing.sm,
       title: Row(
         children: [
           const NauwooWordmark(size: 28),

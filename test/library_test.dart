@@ -70,7 +70,7 @@ void main() {
     testWidgets('a narrow window falls back to the plain deck list', (
       tester,
     ) async {
-      await _pumpApp(tester, size: const Size(800, 900));
+      await _pumpApp(tester, size: const Size(760, 900));
       expect(find.text('A place for your thinking.'), findsNothing);
       expect(find.text('Selected deck'), findsNothing);
       expect(find.text('Library'), findsWidgets);

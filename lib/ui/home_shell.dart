@@ -69,6 +69,14 @@ class _HomeShellState extends State<HomeShell> {
   final _library = GlobalKey<LibraryPageState>();
   late final AppCommands _commands = widget.commands ?? AppCommands();
   bool _sheetOpen = false;
+
+  /// The side navigation starts collapsed to icons; the menu button opens it.
+  late bool _navOpen = _prefs['navOpen'] == 'true';
+
+  void _toggleNav() => setState(() {
+    _navOpen = !_navOpen;
+    _prefs['navOpen'] = '$_navOpen';
+  });
   StreamSubscription<String>? _notices;
 
   @override
@@ -278,12 +286,14 @@ class _HomeShellState extends State<HomeShell> {
                     _item == NavItem.podcasts
                 ? _openPalette
                 : null,
+            onMenu: _toggleNav,
             onStreak: () => _select(NavItem.analytics),
             onProfile: () => _select(NavItem.settings),
           ),
           body: Row(
             children: [
               NavRail(
+                expanded: _navOpen,
                 selected: _item,
                 onSelect: _select,
                 dueBadge: app.dueCards().length,
