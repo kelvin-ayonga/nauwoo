@@ -341,7 +341,7 @@ void main() {
         await _pumpApp(tester);
         await tester.tap(find.byTooltip('Profile and settings'));
         await tester.pumpAndSettle();
-        expect(find.text('Preferences for this device.'), findsOneWidget);
+        expect(find.text('General'), findsOneWidget);
         await tester.tap(
           find.descendant(
             of: find.byType(NavRail),
@@ -356,7 +356,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Preferences for this device.'), findsOneWidget);
+        expect(find.text('General'), findsOneWidget);
         await tester.tap(
           find.descendant(
             of: find.byType(NavRail),
@@ -365,7 +365,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         await _ctrl(tester, LogicalKeyboardKey.comma);
-        expect(find.text('Preferences for this device.'), findsOneWidget);
+        expect(find.text('General'), findsOneWidget);
       },
     );
 
@@ -455,7 +455,7 @@ void main() {
       await tester.pump();
       await tester.testTextInput.receiveAction(TextInputAction.go);
       await tester.pumpAndSettle();
-      expect(find.text('Preferences for this device.'), findsOneWidget);
+      expect(find.text('General'), findsOneWidget);
     });
   });
 

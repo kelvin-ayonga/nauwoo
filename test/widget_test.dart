@@ -71,7 +71,7 @@ void main() {
       await _pumpApp(tester, phone);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      expect(find.text('Preferences for this device.'), findsOneWidget);
+      expect(find.text('General'), findsOneWidget);
     });
 
     testWidgets('floating Create deck button is shown on phones', (

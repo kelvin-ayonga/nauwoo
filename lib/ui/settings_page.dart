@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../core/appearance.dart';
 import '../core/dark_mode.dart';
-import '../core/layout.dart';
 import '../core/tokens.dart';
 import '../data/prefs.dart';
 import '../state/app_state.dart';
@@ -12,7 +11,7 @@ import 'ai_settings_view.dart';
 import 'list_detail.dart';
 import 'common.dart';
 import '../ai/llm_settings.dart';
-import 'desk.dart' show DeskButton, Eyebrow, FilterChipButton, Headline;
+import 'desk.dart' show DeskButton, FilterChipButton;
 import 'toast.dart';
 import 'shortcuts_reference.dart';
 import '../theme/app_color_scheme.dart';
@@ -81,34 +80,35 @@ class _SettingsPageState extends State<SettingsPage> {
       _SettingsTab.models => _models(ai),
       _SettingsTab.prompts => _prompts(ai),
     };
+    // Like the Library: the panes start at the top, the title and the tabs
+    // sit at the head of the list pane.
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        pageGutter(context),
-        Space.lg,
-        pageGutter(context),
+      padding: const EdgeInsets.fromLTRB(
+        Gutter.page,
+        Space.sm,
+        Gutter.page,
         Space.lg,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Eyebrow('Settings / This device'),
-          const SizedBox(height: Space.sm),
-          const Headline(
-            title: 'Make Nauwoo yours.',
-            sub: 'Preferences for this device.',
-            size: 36,
+      child: ListDetail(
+        key: ValueKey(_tab),
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Settings', style: context.text.headlineMedium),
+              const SizedBox(height: Space.md),
+              PillTabs(
+                scrollable: false,
+                labels: [for (final t in _SettingsTab.values) t.label],
+                selected: _SettingsTab.values.indexOf(_tab),
+                onSelected: (i) =>
+                    setState(() => _tab = _SettingsTab.values[i]),
+              ),
+            ],
           ),
-          const SizedBox(height: Space.md),
-          PillTabs(
-            labels: [for (final t in _SettingsTab.values) t.label],
-            selected: _SettingsTab.values.indexOf(_tab),
-            onSelected: (i) => setState(() => _tab = _SettingsTab.values[i]),
-          ),
-          const SizedBox(height: Space.md),
-          Expanded(
-            child: ListDetail(key: ValueKey(_tab), items: items),
-          ),
-        ],
+        ),
+        items: items,
       ),
     );
   }
@@ -124,7 +124,6 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: p == LlmProvider.custom
                   ? Icons.dns_outlined
                   : Icons.smart_toy_outlined,
-              detailSubtitle: p.blurb,
               trailing: ai.isConnected(p)
                   ? Icon(Icons.check_circle, color: context.colors.primary)
                   : null,
@@ -152,9 +151,6 @@ class _SettingsPageState extends State<SettingsPage> {
               id: k.name,
               title: k.label,
               subtitle: k.blurb,
-              detailSubtitle:
-                  'The exact instructions Nauwoo sends to the model. Edit '
-                  'them to change the tone, depth or format of what it makes.',
               icon: Icons.description_outlined,
               trailing: ai.isEdited(k)
                   ? Text('Edited', style: context.text.labelSmall)
@@ -168,7 +164,6 @@ class _SettingsPageState extends State<SettingsPage> {
       id: 'appearance',
       title: 'Appearance',
       subtitle: 'Theme, density and text size',
-      detailSubtitle: 'How Nauwoo looks. Changes apply at once.',
       icon: Icons.palette_outlined,
       builder: (_) => _appearance(),
     ),

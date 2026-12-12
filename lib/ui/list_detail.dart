@@ -19,7 +19,7 @@ class ListDetailItem {
   final String title;
   final String? subtitle;
 
-  /// A line under the title of the detail page; defaults to [subtitle].
+  /// An optional line under the title of the detail page.
   final String? detailSubtitle;
   final IconData icon;
   final Widget? trailing;
@@ -35,7 +35,7 @@ class ListDetail extends StatefulWidget {
   const ListDetail({super.key, required this.items, this.header});
   final List<ListDetailItem> items;
 
-  /// Shown above the rows of the list.
+  /// Pinned above the rows of the list.
   final Widget? header;
 
   @override
@@ -56,11 +56,11 @@ class _ListDetailState extends State<ListDetail> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(item.title, style: context.text.headlineSmall),
-      if ((item.detailSubtitle ?? item.subtitle) != null)
+      if (item.detailSubtitle?.isNotEmpty ?? false)
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xs),
           child: Text(
-            (item.detailSubtitle ?? item.subtitle)!,
+            item.detailSubtitle!,
             style: context.text.bodyMedium!.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
@@ -93,10 +93,9 @@ class _ListDetailState extends State<ListDetail> {
 
   Widget _list(BuildContext context, bool twoPane) {
     final current = twoPane ? _current() : null;
-    return ListView(
+    final rows = ListView(
       padding: const EdgeInsets.all(AppSpacing.sm),
       children: [
-        if (widget.header != null) widget.header!,
         for (final item in widget.items)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -117,6 +116,14 @@ class _ListDetailState extends State<ListDetail> {
               onTap: () => _open(context, item, twoPane),
             ),
           ),
+      ],
+    );
+    if (widget.header == null) return rows;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        widget.header!,
+        Expanded(child: rows),
       ],
     );
   }
