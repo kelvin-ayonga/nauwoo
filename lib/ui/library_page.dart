@@ -8,6 +8,7 @@ import '../core/appearance.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../data/prefs.dart';
+import '../services/speech.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import 'common.dart';
@@ -39,13 +40,17 @@ class LibraryPage extends StatefulWidget {
     this.tab = 0,
     this.onTabChanged,
     this.showCreateButton = true,
+    this.speech,
   });
   final Prefs prefs;
+
+  /// Replaces the device voice for podcasts (tests).
+  final SpeechService? speech;
 
   /// Jump to another page (the focus timer, the audio page…).
   final ValueChanged<NavItem> go;
 
-  /// 0 = All decks, 1 = Folders.
+  /// 0 = All decks, 1 = Folders, 2 = Audio.
   final int tab;
   final ValueChanged<int>? onTabChanged;
   final bool showCreateButton;
@@ -64,6 +69,23 @@ class LibraryPageState extends State<LibraryPage> {
   final _reveal = ValueNotifier<int>(0);
   String? _selected;
   String? _selectedFolder;
+  String? _selectedPodcast;
+  bool _generating = false;
+
+  Future<void> _newPodcast() async {
+    setState(() => _generating = true);
+    Podcast? p;
+    try {
+      p = await startNewPodcast(context);
+    } finally {
+      if (mounted) setState(() => _generating = false);
+    }
+    if (p == null || !mounted) return;
+    setState(() => _selectedPodcast = p!.id);
+    await openPodcast(context, p.id, speech: widget.speech);
+  }
+
+  void _play(Podcast p) => openPodcast(context, p.id, speech: widget.speech);
 
   @override
   void dispose() {
@@ -131,6 +153,7 @@ class LibraryPageState extends State<LibraryPage> {
     final s = context.watch<AppState>();
     final width = MediaQuery.sizeOf(context).width;
     if (width < kLibrarySplitWidth) {
+      if (widget.tab == 2) return PodcastsPage(speech: widget.speech);
       return DashboardScreen(
         key: _plain,
         tab: widget.tab,
@@ -148,11 +171,24 @@ class LibraryPageState extends State<LibraryPage> {
     final folder =
         folders.where((f) => f.id == _selectedFolder).firstOrNull ??
         folders.firstOrNull;
+    final podcasts = [
+      for (final p in s.podcasts)
+        if (q.isEmpty ||
+            p.title.toLowerCase().contains(q) ||
+            (s.materialById(p.materialId)?.title ?? '').toLowerCase().contains(
+              q,
+            ))
+          p,
+    ];
+    final podcast =
+        podcasts.where((p) => p.id == _selectedPodcast).firstOrNull ??
+        podcasts.firstOrNull;
     return ValueListenableBuilder<bool>(
       valueListenable: libraryListOpen,
       builder: (context, open, _) {
         final listWidth = (width * 0.36).clamp(360.0, 520.0);
         return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (open) ...[
               SizedBox(
@@ -169,6 +205,13 @@ class LibraryPageState extends State<LibraryPage> {
                   onSelect: (id) => setState(() => _selected = id),
                   selectedFolder: folder?.id,
                   onSelectFolder: (id) => setState(() => _selectedFolder = id),
+                  podcasts: podcasts,
+                  selectedPodcast: podcast?.id,
+                  onSelectPodcast: (id) =>
+                      setState(() => _selectedPodcast = id),
+                  onPlayPodcast: _play,
+                  onNewPodcast: _newPodcast,
+                  generating: _generating,
                   onKey: (e) => _onKey(s, decks, e),
                   onHide: () => setListOpen(widget.prefs, false),
                 ),
@@ -176,7 +219,13 @@ class LibraryPageState extends State<LibraryPage> {
               const VerticalDivider(width: 1, color: NauwooColors.line),
             ],
             Expanded(
-              child: widget.tab == 1
+              child: widget.tab == 2
+                  ? _AudioPane(
+                      podcast: podcast,
+                      onPlay: podcast == null ? null : () => _play(podcast),
+                      onNew: _newPodcast,
+                    )
+                  : widget.tab == 1
                   ? _FolderPane(
                       folder: folder,
                       listOpen: open,
@@ -199,6 +248,21 @@ class LibraryPageState extends State<LibraryPage> {
 
 // ---- List pane ----------------------------------------------------------------
 
+double _boldWidth(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style
+          .copyWith(fontWeight: FontWeight.w700),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final width = painter.width.ceilToDouble() + 1;
+  painter.dispose();
+  return width;
+}
+
 class _ListPane extends StatelessWidget {
   const _ListPane({
     required this.decks,
@@ -214,6 +278,12 @@ class _ListPane extends StatelessWidget {
     required this.onSelectFolder,
     required this.onKey,
     required this.onHide,
+    required this.podcasts,
+    required this.selectedPodcast,
+    required this.onSelectPodcast,
+    required this.onPlayPodcast,
+    required this.onNewPodcast,
+    required this.generating,
   });
   final List<StudyMaterial> decks;
   final String? selected;
@@ -228,6 +298,12 @@ class _ListPane extends StatelessWidget {
   final ValueChanged<String> onSelectFolder;
   final KeyEventResult Function(KeyEvent) onKey;
   final VoidCallback onHide;
+  final List<Podcast> podcasts;
+  final String? selectedPodcast;
+  final ValueChanged<String> onSelectPodcast;
+  final ValueChanged<Podcast> onPlayPodcast;
+  final VoidCallback onNewPodcast;
+  final bool generating;
 
   @override
   Widget build(BuildContext context) {
@@ -262,11 +338,18 @@ class _ListPane extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                text,
-                style: TextStyle(
-                  fontWeight: tab == index ? FontWeight.w700 : FontWeight.w500,
-                  color: tab == index ? NauwooColors.ink : NauwooColors.muted,
+              // The bold width is reserved, so choosing a tab never nudges
+              // its neighbours sideways.
+              SizedBox(
+                width: _boldWidth(context, text),
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontWeight: tab == index
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: tab == index ? NauwooColors.ink : NauwooColors.muted,
+                  ),
                 ),
               ),
               const SizedBox(width: Space.sm),
@@ -285,9 +368,7 @@ class _ListPane extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Gutter.pane, 24, 20, 0),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(tab == 1 ? 'FOLDERS' : 'LIBRARY', style: label),
-                ),
+                Expanded(child: Text('LIBRARY', style: label)),
                 IconButton(
                   tooltip: 'Hide the list',
                   onPressed: onHide,
@@ -302,11 +383,9 @@ class _ListPane extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  tab == 1
-                      ? 'Keep related decks together.'
-                      : 'A place for your thinking.',
-                  style: const TextStyle(
+                const Text(
+                  'A place for your thinking.',
+                  style: TextStyle(
                     fontSize: 34,
                     fontWeight: FontWeight.w400,
                     height: 1.15,
@@ -315,11 +394,9 @@ class _ListPane extends StatelessWidget {
                 ),
                 if (!short) ...[
                   const SizedBox(height: Space.md),
-                  Text(
-                    tab == 1
-                        ? 'A folder is a course or a subject. Open one to see its decks.'
-                        : 'Collect notes and recordings. Make something you can return to.',
-                    style: const TextStyle(
+                  const Text(
+                    'Collect notes and recordings. Make something you can return to.',
+                    style: TextStyle(
                       fontSize: Type.bodyLarge,
                       color: NauwooColors.muted,
                       height: 1.4,
@@ -345,7 +422,11 @@ class _ListPane extends StatelessWidget {
                     focusNode: searchFocus,
                     onChanged: (_) => onQuery(),
                     decoration: InputDecoration(
-                      hintText: 'Search decks and folders',
+                      hintText: switch (tab) {
+                        1 => 'Search folders',
+                        2 => 'Search audio',
+                        _ => 'Search decks',
+                      },
                       prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: search.text.isEmpty
                           ? Padding(
@@ -386,6 +467,8 @@ class _ListPane extends StatelessWidget {
                 ? const Center(child: CircularProgressIndicator())
                 : tab == 1
                 ? _folderRows(context, shownFolders, q)
+                : tab == 2
+                ? _audioRows(context, q)
                 : s.materials.isEmpty
                 ? const _ListEmpty('No decks yet. Create one below.')
                 : decks.isEmpty
@@ -416,27 +499,101 @@ class _ListPane extends StatelessWidget {
               Gutter.pane,
               0,
             ),
-            child: tab == 1
-                ? SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => createFolderFlow(context),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Create folder'),
-                    ),
-                  )
-                : SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => showCreateMaterialSheet(context),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Create deck from notes'),
-                    ),
-                  ),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: switch (tab) {
+                  1 => () => createFolderFlow(context),
+                  2 => generating ? null : onNewPodcast,
+                  _ => () => showCreateMaterialSheet(context),
+                },
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(switch (tab) {
+                  1 => 'Create folder',
+                  2 => generating ? 'Writing your podcast…' : 'New podcast',
+                  _ => 'Create deck from notes',
+                }),
+              ),
+            ),
           ),
           SizedBox(height: short ? Space.compact : Space.md),
         ],
       ),
+    );
+  }
+
+  Widget _audioRows(BuildContext context, String q) {
+    final s = context.read<AppState>();
+    if (s.podcasts.isEmpty) {
+      return const _ListEmpty('No podcasts yet. Turn a deck into one below.');
+    }
+    if (podcasts.isEmpty) return _ListEmpty('No episodes match "$q".');
+    return ListView.separated(
+      itemCount: podcasts.length,
+      separatorBuilder: (_, _) =>
+          const Divider(height: 1, color: NauwooColors.line),
+      itemBuilder: (_, i) {
+        final p = podcasts[i];
+        final on = p.id == selectedPodcast;
+        final deck = s.materialById(p.materialId);
+        return InkWell(
+          onTap: () => onSelectPodcast(p.id),
+          onDoubleTap: () => onPlayPodcast(p),
+          child: Container(
+            decoration: BoxDecoration(
+              color: on ? NauwooColors.tint : Colors.transparent,
+              border: Border(
+                left: BorderSide(
+                  color: on ? NauwooColors.accent : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(
+              Gutter.pane - 3,
+              Space.md,
+              Space.sm,
+              Space.md,
+            ),
+            child: Row(
+              children: [
+                const _Monogram(
+                  child: Icon(
+                    Icons.headphones,
+                    size: 20,
+                    color: NauwooColors.accentDeep,
+                  ),
+                ),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        'From ${deck?.title ?? 'a deleted deck'} · '
+                        '${clock(p.seconds)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: NauwooColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                EpisodeMenu(podcast: p, onPlay: () => onPlayPodcast(p)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -529,6 +686,58 @@ class _ListPane extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The selected episode, in the pane beside the list.
+class _AudioPane extends StatelessWidget {
+  const _AudioPane({
+    required this.podcast,
+    required this.onPlay,
+    required this.onNew,
+  });
+  final Podcast? podcast;
+  final VoidCallback? onPlay;
+  final VoidCallback onNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = podcast;
+    if (p == null) {
+      final none = context.watch<AppState>().podcasts.isEmpty;
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.headphones,
+              size: 40,
+              color: NauwooColors.mintDeep,
+            ),
+            const SizedBox(height: Space.md),
+            Text(
+              none
+                  ? 'Turn any deck into a study podcast you can listen to anywhere.'
+                  : 'Pick an episode to listen.',
+              style: const TextStyle(color: NauwooColors.muted),
+            ),
+            if (none) ...[
+              const SizedBox(height: Space.md),
+              DeskButton(
+                label: 'Create your first podcast',
+                icon: Icons.add,
+                onPressed: onNew,
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+    return EpisodeDetail(
+      key: ValueKey(p.id),
+      podcast: p,
+      onPlay: onPlay ?? () {},
     );
   }
 }

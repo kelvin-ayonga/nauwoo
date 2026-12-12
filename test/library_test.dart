@@ -11,6 +11,7 @@ import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/deck_cover.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:nauwoo/ui/material_detail_screen.dart';
+import 'package:nauwoo/ui/podcasts_page.dart';
 import 'package:provider/provider.dart';
 
 const _prose =
@@ -101,6 +102,53 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
       expect(libraryListOpen.value, isFalse);
+    });
+
+    testWidgets('Decks, Folders and Audio keep the same frame', (tester) async {
+      await _pumpApp(tester);
+      Offset? pos(Finder f) => tester.getTopLeft(f);
+      final head = pos(find.text('A place for your thinking.'));
+      final search = pos(find.byType(TextField).first);
+      final listEdge = tester.getTopLeft(find.byType(VerticalDivider).first);
+      for (final tab in ['Folders', 'Audio', 'All decks']) {
+        await tester.tap(find.text(tab).first);
+        await tester.pumpAndSettle();
+        expect(find.text('LIBRARY'), findsOneWidget, reason: tab);
+        expect(pos(find.text('A place for your thinking.')), head, reason: tab);
+        expect(pos(find.byType(TextField).first), search, reason: tab);
+        expect(
+          tester.getTopLeft(find.byType(VerticalDivider).first),
+          listEdge,
+          reason: tab,
+        );
+        expect(tester.takeException(), isNull, reason: tab);
+      }
+      await tester.tap(find.text('Audio').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Create your first podcast'), findsOneWidget);
+      expect(find.text('New podcast'), findsOneWidget);
+    });
+
+    testWidgets('the audio detail starts at the top of its pane', (
+      tester,
+    ) async {
+      final s = await _pumpApp(tester);
+      await tester.runAsync(() => s.generatePodcast(s.materials.first.id));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Audio').first);
+      await tester.pumpAndSettle();
+      final ed = find.byType(EpisodeDetail);
+      final card = find.byKey(const ValueKey('episode-card'));
+      // The pane fills the height beside the list, and the card starts at
+      // its top, like a deck's detail does.
+      expect(
+        tester.getTopLeft(ed).dy,
+        tester.getTopLeft(find.byType(VerticalDivider).first).dy,
+      );
+      expect(
+        tester.getTopLeft(card).dy - tester.getTopLeft(ed).dy,
+        lessThan(48),
+      );
     });
 
     testWidgets('long titles and many decks do not overflow', (tester) async {

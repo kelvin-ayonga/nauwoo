@@ -555,7 +555,7 @@ class _EpisodeRow extends StatelessWidget {
                 clock(podcast.seconds),
                 style: const TextStyle(color: NauwooColors.muted),
               ),
-              _EpisodeMenu(podcast: podcast, onPlay: onPlay),
+              EpisodeMenu(podcast: podcast, onPlay: onPlay),
             ],
           ),
         ),
@@ -564,8 +564,8 @@ class _EpisodeRow extends StatelessWidget {
   }
 }
 
-class _EpisodeMenu extends StatelessWidget {
-  const _EpisodeMenu({required this.podcast, required this.onPlay});
+class EpisodeMenu extends StatelessWidget {
+  const EpisodeMenu({super.key, required this.podcast, required this.onPlay});
   final Podcast podcast;
   final VoidCallback onPlay;
 
@@ -719,6 +719,46 @@ class _SelectedRail extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The selected episode in the Library's detail pane: the same card and
+/// actions the Audio page shows, in a pane of the same width as a deck.
+class EpisodeDetail extends StatelessWidget {
+  const EpisodeDetail({super.key, required this.podcast, required this.onPlay});
+  final Podcast podcast;
+  final VoidCallback onPlay;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(Gutter.page, Space.lg, Gutter.page, 40),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: _SelectedRail(podcast: podcast, onPlay: onPlay),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Asks which deck, writes the podcast, and returns it (null if cancelled or
+/// there is no deck to start from).
+Future<Podcast?> startNewPodcast(BuildContext context) async {
+  final s = context.read<AppState>();
+  if (s.materials.isEmpty) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Create a deck first.')));
+    return null;
+  }
+  final id = await showDialog<String>(
+    context: context,
+    builder: (_) => const _NewPodcastDialog(),
+  );
+  if (id == null || !context.mounted) return null;
+  return generatePodcastFlow(context, materialId: id);
 }
 
 /// Decorative bars; the same episode always draws the same shape.

@@ -30,7 +30,6 @@ import 'analytics_page.dart';
 import 'flashcards_page.dart';
 import 'focus_screen.dart';
 import 'my_decks_page.dart';
-import 'podcasts_page.dart';
 import 'quizzes_page.dart';
 import 'folders_tab.dart';
 import 'nav_menu.dart';
@@ -147,14 +146,13 @@ class _HomeShellState extends State<HomeShell> {
   /// Which page in the stack each menu item shows. Dashboard and Folders
   /// share one page (Folders opens its second tab).
   int get _page => switch (_item) {
-    NavItem.dashboard || NavItem.folders => 0,
+    NavItem.dashboard || NavItem.folders || NavItem.podcasts => 0,
     NavItem.flashcards => 1,
     NavItem.focus => 2,
     NavItem.quizzes => 3,
-    NavItem.podcasts => 4,
-    NavItem.analytics => 5,
-    NavItem.myDecks => 6,
-    NavItem.settings => 7,
+    NavItem.analytics => 4,
+    NavItem.myDecks => 5,
+    NavItem.settings => 6,
   };
 
   void _select(NavItem item) {
@@ -244,14 +242,18 @@ class _HomeShellState extends State<HomeShell> {
           key: _library,
           prefs: _prefs,
           go: _select,
-          tab: _item == NavItem.folders ? 1 : 0,
+          tab: switch (_item) {
+            NavItem.folders => 1,
+            NavItem.podcasts => 2,
+            _ => 0,
+          },
+          speech: widget.speech,
           onTabChanged: _onDashboardTab,
           showCreateButton: !wide,
         ),
         const FlashcardsPage(),
         const FocusScreen(),
         const QuizzesPage(),
-        PodcastsPage(speech: widget.speech),
         const AnalyticsPage(),
         const MyDecksPage(),
         SettingsPage(prefs: _prefs),
@@ -289,7 +291,9 @@ class _HomeShellState extends State<HomeShell> {
                   streak: app.streak,
                   // Search belongs to the Library; elsewhere it only distracts.
                   onSearch:
-                      _item == NavItem.dashboard || _item == NavItem.folders
+                      _item == NavItem.dashboard ||
+                          _item == NavItem.folders ||
+                          _item == NavItem.podcasts
                       ? _openPalette
                       : null,
                   onStreak: () => _select(NavItem.analytics),
