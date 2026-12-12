@@ -100,46 +100,10 @@ class ToolbarChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
+  Widget build(BuildContext context) => FilterChip(
+    label: Text(label),
     selected: selected,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.md),
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: AppControl.minTarget),
-        padding: const EdgeInsets.symmetric(horizontal: Space.compact),
-        decoration: BoxDecoration(
-          color: selected
-              ? context.colors.secondaryContainer
-              : context.colors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(Radii.md),
-          border: Border.all(
-            color: selected
-                ? context.colors.primary
-                : context.colors.outlineVariant,
-          ),
-        ),
-        child: Center(
-          widthFactor: 1,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (selected) ...[
-                Icon(Icons.check, size: 14, color: context.colors.primary),
-                const SizedBox(width: Space.sm),
-              ],
-              Text(
-                label,
-                style: context.text.titleSmall!.copyWith(
-                  color: context.colors.onSurface,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
+    onSelected: (_) => onTap(),
   );
 }
 
@@ -156,51 +120,41 @@ class DeckListPanel extends StatelessWidget {
   final List<Widget> rows;
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: context.colors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: context.colors.outlineVariant),
-    ),
+  Widget build(BuildContext context) => Card.outlined(
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
+        Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: Space.lg - 4,
+            horizontal: Space.md,
             vertical: Space.compact,
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: context.colors.outlineVariant),
-            ),
           ),
           child: Row(
             children: [
               Expanded(
                 child: Text(
-                  left.toUpperCase(),
+                  left,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.text.labelSmall!.copyWith(
+                  style: context.text.labelLarge!.copyWith(
                     color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ),
               if (right != null)
                 Text(
-                  right!.toUpperCase(),
-                  style: context.text.labelSmall!.copyWith(
+                  right!,
+                  style: context.text.labelLarge!.copyWith(
                     color: context.colors.onSurfaceVariant,
                   ),
                 ),
             ],
           ),
         ),
-        for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0) Divider(height: 1, color: context.colors.outlineVariant),
-          rows[i],
+        for (final row in rows) ...[
+          Divider(height: 1, color: context.colors.outlineVariant),
+          row,
         ],
       ],
     ),
@@ -233,25 +187,24 @@ class DeckRow extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: Space.lg - 4,
+        horizontal: Space.md,
         vertical: Space.md,
       ),
       child: LayoutBuilder(
         builder: (context, box) {
           final info = [
             Container(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: context.colors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(Radii.sm),
-                border: Border.all(color: context.colors.outlineVariant),
+                color: context.colors.primaryContainer,
+                borderRadius: AppShape.mediumBorder,
               ),
               child: Text(
                 deckInitials(title),
-                style: context.text.labelSmall!.copyWith(
-                  color: context.colors.onSurface,
+                style: context.text.labelLarge!.copyWith(
+                  color: context.colors.onPrimaryContainer,
                 ),
               ),
             ),
@@ -264,7 +217,7 @@ class DeckRow extends StatelessWidget {
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.text.titleLarge!.copyWith(
+                    style: context.text.titleMedium!.copyWith(
                       color: context.colors.onSurface,
                     ),
                   ),
@@ -333,7 +286,7 @@ class RailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Panel(
-    padding: const EdgeInsets.all(Space.lg - 4),
+    padding: const EdgeInsets.all(Space.md),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -363,7 +316,7 @@ class DeckSearch extends StatelessWidget {
     onChanged: onChanged,
     decoration: InputDecoration(
       hintText: hint,
-      prefixIcon: const Icon(Icons.search, size: 20),
+      prefixIcon: const Icon(Icons.search),
       suffixIcon: controller.text.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(Space.compact),
@@ -376,25 +329,12 @@ class DeckSearch extends StatelessWidget {
             )
           : IconButton(
               tooltip: 'Clear search',
-              icon: const Icon(Icons.close, size: 18),
+              icon: const Icon(Icons.close),
               onPressed: () {
                 controller.clear();
                 onChanged('');
               },
             ),
-      filled: true,
-      fillColor: context.colors.surfaceContainerLowest,
-      isDense: true,
-      constraints: const BoxConstraints(minHeight: Control.height),
-      prefixIconConstraints: const BoxConstraints(
-        minWidth: 48,
-        minHeight: Control.height,
-      ),
-      suffixIconConstraints: const BoxConstraints(
-        minWidth: 48,
-        minHeight: Control.height,
-      ),
-      contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),
     ),
   );
 }

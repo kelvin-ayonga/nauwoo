@@ -137,7 +137,9 @@ class _FocusScreenState extends State<FocusScreen> {
             const SizedBox(height: Space.lg),
             Text(
               'Sessions completed today: $_completed',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.md),
             _Stepper(
@@ -168,7 +170,7 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      SizedBox(width: 56, child: Text(label)),
+      SizedBox(width: 64, child: Text(label, style: context.text.labelLarge)),
       IconButton(
         tooltip: 'Decrease $label',
         onPressed: dec,
@@ -176,7 +178,11 @@ class _Stepper extends StatelessWidget {
       ),
       SizedBox(
         width: 56,
-        child: Text('$value min', textAlign: TextAlign.center),
+        child: Text(
+          '$value min',
+          textAlign: TextAlign.center,
+          style: context.text.bodyLarge,
+        ),
       ),
       IconButton(
         tooltip: 'Increase $label',

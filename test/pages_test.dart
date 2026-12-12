@@ -83,7 +83,7 @@ void main() {
         reason: 'a short list needs no filters',
       );
       expect(find.text('Study'), findsNWidgets(2));
-      expect(find.text('DECK / ORIGINAL ORDER'), findsOneWidget);
+      expect(find.text('Deck / original order'), findsOneWidget);
       expect(find.text('Unsorted · 0 questions'), findsNothing);
       expect(find.text('Generate flashcards'), findsOneWidget);
       expect(find.text('YOUR NEXT SESSION'), findsNothing);

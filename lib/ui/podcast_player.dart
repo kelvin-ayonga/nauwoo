@@ -251,10 +251,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               children: [
                 Icon(Icons.headphones, size: 16, color: context.colors.primary),
                 const SizedBox(width: Space.sm),
-                const Text(
-                  'AI Study Podcast',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
+                Text('AI Study Podcast', style: context.text.titleSmall),
                 const Spacer(),
                 IconButton(
                   tooltip: 'Close',
@@ -404,7 +401,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                       ' · JILL + JACK',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: soft),
+                      style: context.text.bodyMedium!.copyWith(color: soft),
                     ),
                   ],
                 ),
@@ -488,7 +485,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               const SizedBox(height: Space.sm),
               Text(
                 'From ${s.materialById(p.materialId)?.title ?? 'a deleted deck'}',
-                style: TextStyle(
+                style: context.text.bodyMedium!.copyWith(
                   color: context.colors.onPrimary.withValues(alpha: 0.85),
                 ),
               ),
@@ -521,7 +518,6 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
         ),
         const SizedBox(height: Space.md),
         Panel(
-          padding: const EdgeInsets.all(Space.lg),
           child: Column(
             children: [
               Row(
@@ -676,7 +672,6 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
     ];
     if (!scrolls) {
       return Panel(
-        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

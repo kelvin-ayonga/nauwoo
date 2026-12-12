@@ -67,8 +67,17 @@ Future<void> _tab(WidgetTester tester, String label) async {
       )
       .first;
   final tab = find.byWidget(outside.widget);
-  await tester.ensureVisible(tab);
+  await _vis(tester, tab);
   await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls [f] to the middle of the view: the deck page's pinned app bar and
+/// tab bar would otherwise cover anything left at the very top.
+Future<void> _vis(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  final ctx = tester.element(f.first);
+  await Scrollable.ensureVisible(ctx, alignment: 0.5);
   await tester.pumpAndSettle();
 }
 
@@ -81,15 +90,15 @@ void main() {
     ) async {
       final (s, id) = await _state(tester);
       await _pump(tester, s, id);
-      expect(find.text('Plants'), findsOneWidget);
+      expect(find.text('Plants'), findsWidgets);
       expect(
         find.textContaining('Text · Created May 10, 2026'),
         findsOneWidget,
       );
-      expect(find.text('UNSORTED / SELECTED DECK'), findsOneWidget);
+      expect(find.text('Unsorted'), findsOneWidget);
       expect(find.text('Set exam date'), findsOneWidget);
       expect(find.textContaining('Last studied —'), findsOneWidget);
-      expect(find.text('NOT STARTED'), findsOneWidget);
+      expect(find.text('Not started'), findsOneWidget);
       expect(find.text('0 / 3 mastered · 0 reviewed'), findsOneWidget);
     });
 
@@ -101,7 +110,7 @@ void main() {
         await s.rate(cards[1], Rating.unfamiliar);
       });
       await _pump(tester, s, id);
-      expect(find.text('LEARNING'), findsOneWidget, reason: '22% mastery');
+      expect(find.text('Learning'), findsOneWidget, reason: '22% mastery');
       expect(find.text('0 / 3 mastered · 2 reviewed'), findsOneWidget);
       expect(find.textContaining('Last studied Today'), findsOneWidget);
     });
@@ -205,13 +214,13 @@ void main() {
       final (s, id) = await _state(tester);
       await tester.runAsync(() => s.addFolder('Biology'));
       await _pump(tester, s, id);
-      await tester.tap(find.text('UNSORTED / SELECTED DECK'));
+      await tester.tap(find.text('Unsorted'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Biology'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('UNSORTED'), findsNothing);
-      expect(find.text('BIOLOGY / SELECTED DECK'), findsOneWidget);
+      expect(find.text('Unsorted'), findsNothing);
+      expect(find.text('Biology'), findsOneWidget);
     });
 
     testWidgets('Delete asks first; Cancel keeps the deck', (tester) async {
@@ -289,7 +298,7 @@ void main() {
     testWidgets('a link in the notes jumps to the tutor', (tester) async {
       final (s, id) = await _state(tester);
       await _pump(tester, s, id);
-      await tester.ensureVisible(find.text('Explore with AI Tutor ↗'));
+      await _vis(tester, find.text('Explore with AI Tutor ↗'));
       await tester.tap(find.text('Explore with AI Tutor ↗'));
       await tester.pumpAndSettle();
       expect(find.text('Think it through, together.'), findsOneWidget);
@@ -529,7 +538,7 @@ void main() {
       });
       await _pump(tester, s, id, tab: DeckTab.quiz);
       expect(find.textContaining('Best 67%'), findsOneWidget);
-      await tester.ensureVisible(find.text('Start quiz'));
+      await _vis(tester, find.text('Start quiz'));
       await tester.tap(find.text('Start quiz'));
       await tester.pumpAndSettle();
       expect(find.text('QUESTION 01 / 03'), findsOneWidget);

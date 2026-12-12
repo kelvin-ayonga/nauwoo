@@ -46,6 +46,15 @@ Future<void> _show(WidgetTester tester, AppState s, Widget home) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls [f] to the middle of the view: the deck page's pinned app bar and
+/// tab bar would otherwise cover anything left at the very top.
+Future<void> _vis(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  final ctx = tester.element(f.first);
+  await Scrollable.ensureVisible(ctx, alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   test('a monogram is the first letters of the first two real words', () {
     expect(monogram('The Code Nobody Reads'), 'CN');
@@ -125,7 +134,7 @@ void main() {
         MaterialDetailScreen(materialId: id, initialTab: DeckTab.flashcards),
       );
       expect(find.text('CARDS 01–10 OF 25'), findsOneWidget);
-      await tester.ensureVisible(find.text('Next'));
+      await _vis(tester, find.text('Next'));
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(find.text('CARDS 11–20 OF 25'), findsOneWidget);

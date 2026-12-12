@@ -116,15 +116,13 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                 : 'Your workspace, in perspective. Small steps count.',
             size: 34,
             actions: [
-              _ViewChip(
-                label: 'Dashboard',
-                selected: !garden,
-                onTap: () => setState(() => _view = 0),
-              ),
-              _ViewChip(
-                label: 'Garden',
-                selected: garden,
-                onTap: () => setState(() => _view = 1),
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 0, label: Text('Dashboard')),
+                  ButtonSegment(value: 1, label: Text('Garden')),
+                ],
+                selected: {_view},
+                onSelectionChanged: (v) => setState(() => _view = v.first),
               ),
             ],
           ),
@@ -206,7 +204,9 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       if (decks.isEmpty)
         Text(
           'Decks will appear here.',
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         )
       else
         Panel(
@@ -348,31 +348,17 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               SizedBox(height: Space.xs),
               Text(
                 'Achievements earned through study.',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.compact,
-              vertical: Space.sm,
-            ),
-            decoration: BoxDecoration(
-              color: context.colors.secondaryContainer,
-              borderRadius: BorderRadius.circular(Radii.md),
-              border: Border.all(color: context.colors.primary),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.check, size: 14, color: context.colors.primary),
-                const SizedBox(width: Space.sm),
-                Text(
-                  '$unlocked/${badges.length} earned',
-                  style: context.text.titleSmall!,
-                ),
-              ],
-            ),
+          Chip(
+            avatar: const Icon(Icons.check),
+            label: Text('$unlocked/${badges.length} earned'),
+            backgroundColor: context.colors.secondaryContainer,
+            side: BorderSide.none,
           ),
         ],
       ),
@@ -589,60 +575,6 @@ class _Achievement {
 }
 
 // ---- shared pieces ------------------------------------------------------------
-
-/// Dashboard / Garden switch in the page header.
-class _ViewChip extends StatelessWidget {
-  const _ViewChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.md),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.compact,
-          vertical: 14,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? context.colors.secondaryContainer
-              : context.colors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(Radii.md),
-          border: Border.all(
-            color: selected
-                ? context.colors.primary
-                : context.colors.outlineVariant,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected) ...[
-              Icon(Icons.check, size: 14, color: context.colors.primary),
-              const SizedBox(width: Space.sm),
-            ],
-            Text(
-              label,
-              style: context.text.titleSmall!.copyWith(
-                color: context.colors.onSurface,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
 
 /// Lays [children] out in a grid whose column count follows the width. Rows
 /// are top-aligned unless [equalHeight].
@@ -1156,7 +1088,9 @@ class _LevelPanel extends StatelessWidget {
           reviewsToday == 0
               ? 'No activity yet today — start studying to grow your tree.'
               : '${_plural(reviewsToday, 'card')} reviewed today.',
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: Space.md),
         Row(
@@ -1164,12 +1098,16 @@ class _LevelPanel extends StatelessWidget {
             Expanded(
               child: Text(
                 '$into/1000 XP to $next',
-                style: const TextStyle(fontWeight: FontWeight.w500),
+                style: context.text.bodyMedium!.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             Text(
               '${(into / 10).round()}%',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -1192,29 +1130,29 @@ class _LevelPanel extends StatelessWidget {
         ),
       ],
     );
-    return Container(
-      padding: const EdgeInsets.all(Space.xl),
-      decoration: BoxDecoration(
-        color: context.colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: context.colors.outlineVariant),
+    return Card(
+      color: context.colors.secondaryContainer,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.xl),
+        child: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(flex: 2, child: Center(child: tree)),
+                  Expanded(flex: 5, child: text),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(child: tree),
+                  const SizedBox(height: Space.lg),
+                  text,
+                ],
+              ),
       ),
-      child: wide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(flex: 2, child: Center(child: tree)),
-                Expanded(flex: 5, child: text),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(child: tree),
-                const SizedBox(height: Space.lg),
-                text,
-              ],
-            ),
     );
   }
 }
@@ -1501,90 +1439,85 @@ class _Milestone extends StatelessWidget {
     final small = context.text.bodySmall!.copyWith(
       color: context.colors.onSurfaceVariant,
     );
-    return Container(
-      padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(
-        color: a.done
-            ? context.colors.secondaryContainer
-            : context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(
-          color: a.done
-              ? context.colors.primary
-              : context.colors.outlineVariant,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(a.icon, size: 20, color: context.colors.primary),
-                  const SizedBox(width: Space.compact),
-                  Expanded(
-                    child: Text(
-                      a.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.titleMedium!,
-                    ),
-                  ),
-                  if (a.done)
-                    Icon(
-                      Icons.check_circle_outline,
-                      size: 18,
-                      color: context.colors.primary,
-                    ),
-                ],
-              ),
-              const SizedBox(height: Space.md),
-              Text(
-                a.desc,
-                style: context.text.bodyMedium!.copyWith(
-                  color: context.colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.md),
-          if (a.done)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '+${a.xp} XP earned',
-                    style: context.text.titleSmall!,
-                  ),
-                ),
-                const Eyebrow('Earned'),
-              ],
-            )
-          else
+    return Card.outlined(
+      color: a.done ? context.colors.secondaryContainer : null,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
             Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Radii.xs),
-                  child: LinearProgressIndicator(
-                    value: a.fraction,
-                    minHeight: 3,
-                    color: context.colors.primary,
-                    backgroundColor: context.colors.outlineVariant,
-                  ),
-                ),
-                const SizedBox(height: Space.sm),
                 Row(
                   children: [
-                    Expanded(child: Text('${a.have}/${a.goal}', style: small)),
-                    Text('${(a.fraction * 100).round()}%', style: small),
+                    Icon(a.icon, size: 20, color: context.colors.primary),
+                    const SizedBox(width: Space.compact),
+                    Expanded(
+                      child: Text(
+                        a.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.titleMedium!,
+                      ),
+                    ),
+                    if (a.done)
+                      Icon(
+                        Icons.check_circle_outline,
+                        size: 18,
+                        color: context.colors.primary,
+                      ),
                   ],
+                ),
+                const SizedBox(height: Space.md),
+                Text(
+                  a.desc,
+                  style: context.text.bodyMedium!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
-        ],
+            const SizedBox(height: Space.md),
+            if (a.done)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '+${a.xp} XP earned',
+                      style: context.text.titleSmall!,
+                    ),
+                  ),
+                  const Eyebrow('Earned'),
+                ],
+              )
+            else
+              Column(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(Radii.xs),
+                    child: LinearProgressIndicator(
+                      value: a.fraction,
+                      minHeight: 3,
+                      color: context.colors.primary,
+                      backgroundColor: context.colors.outlineVariant,
+                    ),
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('${a.have}/${a.goal}', style: small),
+                      ),
+                      Text('${(a.fraction * 100).round()}%', style: small),
+                    ],
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

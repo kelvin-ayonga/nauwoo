@@ -83,7 +83,9 @@ class PageHeader extends StatelessWidget {
               const SizedBox(height: Space.xs),
               Text(
                 subtitle!,
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ],
@@ -94,58 +96,79 @@ class PageHeader extends StatelessWidget {
   );
 }
 
-/// Text tabs with an underline under the current one, e.g. "All decks | Folders".
-class PillTabs extends StatelessWidget {
+/// In-page tabs, e.g. "All decks | Folders": an M3 secondary [TabBar].
+class PillTabs extends StatefulWidget {
   const PillTabs({
     super.key,
     required this.labels,
     required this.selected,
     required this.onSelected,
+    this.counts,
+    this.scrollable = true,
   });
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelected;
 
+  /// A count shown beside each label.
+  final List<int>? counts;
+
+  /// False shares the width between the tabs (for narrow panes).
+  final bool scrollable;
+
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: Alignment.centerLeft,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Semantics(
-            button: true,
-            selected: i == selected,
-            child: InkWell(
-              onTap: () => onSelected(i),
-              child: AnimatedContainer(
-                duration: Motion.fast,
-                margin: const EdgeInsets.only(right: 20),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: i == selected
-                          ? context.colors.primary
-                          : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                ),
-                child: Text(
-                  labels[i],
-                  style: context.text.titleSmall!.copyWith(
-                    color: i == selected
-                        ? context.colors.onSurface
-                        : context.colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
+  State<PillTabs> createState() => _PillTabsState();
+}
+
+class _PillTabsState extends State<PillTabs>
+    with SingleTickerProviderStateMixin {
+  late final TabController _c = TabController(
+    length: widget.labels.length,
+    vsync: this,
+    initialIndex: widget.selected.clamp(0, widget.labels.length - 1),
+  );
+
+  @override
+  void didUpdateWidget(PillTabs old) {
+    super.didUpdateWidget(old);
+    if (_c.index != widget.selected && widget.selected < _c.length) {
+      _c.animateTo(widget.selected);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TabBar.secondary(
+    controller: _c,
+    isScrollable: widget.scrollable,
+    tabAlignment: widget.scrollable ? TabAlignment.start : null,
+    onTap: widget.onSelected,
+    labelPadding: widget.scrollable
+        ? null
+        : const EdgeInsets.symmetric(horizontal: Space.xs),
+    tabs: [
+      for (var i = 0; i < widget.labels.length; i++)
+        Tab(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(widget.labels[i]),
+                if (widget.counts != null) ...[
+                  const SizedBox(width: Space.sm),
+                  Text(widget.counts![i].toString().padLeft(2, '0')),
+                ],
+              ],
             ),
           ),
-      ],
-    ),
+        ),
+    ],
   );
 }
 
@@ -227,23 +250,13 @@ class FilterDropdown<T> extends StatelessWidget {
           child: _row(labelOf(options[i]), options[i] == value),
         ),
     ],
-    child: Container(
-      constraints: const BoxConstraints(minHeight: Control.height),
-      padding: const EdgeInsets.symmetric(horizontal: Space.compact),
-      decoration: BoxDecoration(
-        color: context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.md),
-        border: Border.all(color: context.colors.outlineVariant),
-      ),
-      child: Row(
+    child: Chip(
+      label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            value == null ? allLabel : labelOf(value as T),
-            style: context.text.bodyMedium!,
-          ),
-          const SizedBox(width: Space.sm),
-          const Icon(Icons.keyboard_arrow_down, size: 18),
+          Text(value == null ? allLabel : labelOf(value as T)),
+          const SizedBox(width: Space.xs),
+          const Icon(Icons.arrow_drop_down, size: 18),
         ],
       ),
     ),

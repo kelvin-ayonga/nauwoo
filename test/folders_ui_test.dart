@@ -84,7 +84,7 @@ void main() {
       expect(find.textContaining('Removing a deck from this folder'), findsOne);
       expect(find.text('Edit folder'), findsOneWidget);
       expect(find.text('Add decks'), findsOneWidget);
-      expect(find.text('More'), findsOneWidget);
+      expect(find.byTooltip('More'), findsOneWidget);
     });
 
     testWidgets('Remove from folder asks first and keeps the deck', (
@@ -113,7 +113,7 @@ void main() {
 
     testWidgets('More deletes the folder after confirming', (tester) async {
       final (s, _, fid) = await openFolder(tester);
-      await tester.tap(find.text('More'));
+      await tester.tap(find.byTooltip('More'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete folder'));
       await tester.pumpAndSettle();
@@ -201,7 +201,7 @@ void main() {
         find.text('Choose the decks that belong in Biology.'),
         findsOneWidget,
       );
-      expect(find.text('IN FOLDER'), findsOneWidget);
+      expect(find.text('In folder'), findsOneWidget);
       expect(find.text('1 OF 2 DECKS SELECTED'), findsOneWidget);
       await tester.enterText(
         find

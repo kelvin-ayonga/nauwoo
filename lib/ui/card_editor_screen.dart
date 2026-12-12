@@ -2,6 +2,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 
 import 'package:provider/provider.dart';
 
@@ -275,7 +276,9 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
               padding: const EdgeInsets.only(bottom: Space.compact),
               child: Text(
                 _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: context.text.bodyMedium!.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             ),
           switch (_type) {
@@ -295,7 +298,12 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
 
   Widget _hint(String text) => Padding(
     padding: const EdgeInsets.only(bottom: Space.compact),
-    child: Text(text, style: TextStyle(color: context.colors.onSurfaceVariant)),
+    child: Text(
+      text,
+      style: context.text.bodyMedium!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
+    ),
   );
 
   Widget _basicForm() => Column(
@@ -377,12 +385,14 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         if (nums.isEmpty)
           Text(
             'No hidden words yet.',
-            style: TextStyle(color: context.colors.onSurfaceVariant),
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           )
         else ...[
           Text(
             '${nums.length} ${nums.length == 1 ? 'card' : 'cards'} will be created',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: context.text.titleSmall,
           ),
           const SizedBox(height: Space.sm),
           for (final n in nums)
@@ -425,10 +435,12 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
               ? context.colors.secondaryContainer.withValues(alpha: 0.3)
               : null,
           border: Border.all(
-            color: _dropping ? context.colors.secondary : Colors.transparent,
+            color: _dropping
+                ? context.colors.secondary
+                : context.colors.secondary.withValues(alpha: 0),
             width: 2,
           ),
-          borderRadius: BorderRadius.circular(Radii.xl),
+          borderRadius: AppShape.largeBorder,
         ),
         child: body,
       ),
@@ -467,7 +479,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
           children: [
             Text(
               '${_masks.length} hidden ${_masks.length == 1 ? 'area' : 'areas'}',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: context.text.titleSmall,
             ),
             const Spacer(),
             TextButton.icon(
@@ -499,10 +511,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         ),
         if (_masks.isNotEmpty) ...[
           const SizedBox(height: Space.md),
-          const Text(
-            'Questions for hidden areas',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
+          Text('Questions for hidden areas', style: context.text.titleSmall),
           const SizedBox(height: Space.sm),
           for (var i = 0; i < _masks.length; i++)
             Padding(
@@ -533,7 +542,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
                             : _masks[i].question.trim(),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: _masks[i].question.trim().isEmpty
                               ? context.colors.onSurfaceVariant
                               : context.colors.onSurface,
@@ -605,7 +614,9 @@ class _MaskSheetState extends State<_MaskSheet> {
             Text(
               'The question is shown on the card instead of a number. '
               'The answer is optional; the image itself is revealed either way.',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.md),
             TextField(
@@ -660,7 +671,9 @@ class _MaskSheetState extends State<_MaskSheet> {
               ),
               label: Text(
                 'Delete this area',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: context.text.bodyMedium!.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             ),
           ],

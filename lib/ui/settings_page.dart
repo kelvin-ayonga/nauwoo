@@ -49,7 +49,9 @@ class _SettingsPageState extends State<SettingsPage> {
             padding: const EdgeInsets.only(top: Space.xs),
             child: Text(
               sub,
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
         const SizedBox(height: Space.md),
@@ -71,7 +73,7 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(label, style: context.text.titleSmall),
               if (hint != null)
                 Text(
                   hint,

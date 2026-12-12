@@ -474,15 +474,26 @@ class _QuizScreenState extends State<QuizScreen> {
               const SizedBox(height: Space.lg),
               for (var o = 0; o < q.options.length; o++) _option(o),
               if (_hint != null)
-                _note(Icons.lightbulb_outline, _hint!, context.status.warning),
+                _note(
+                  Icons.lightbulb_outline,
+                  _hint!,
+                  context.status.warningContainer,
+                  context.status.onWarningContainer,
+                ),
               if (_explanation != null)
                 _note(
                   Icons.auto_awesome,
                   _explanation!,
-                  context.colors.secondary,
+                  context.colors.secondaryContainer,
+                  context.colors.onSecondaryContainer,
                 ),
               if (_revealed && _state == _Answer.right)
-                _note(Icons.check_circle, 'Correct!', context.status.success),
+                _note(
+                  Icons.check_circle,
+                  'Correct!',
+                  context.status.successContainer,
+                  context.status.onSuccessContainer,
+                ),
               const SizedBox(height: Space.md),
               Wrap(
                 spacing: Space.sm,
@@ -590,7 +601,9 @@ class _QuizScreenState extends State<QuizScreen> {
               const SizedBox(height: Space.md),
               Text(
                 '$answered answered · ${_qs.length - answered} remaining',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
               const Divider(height: Space.xl),
               Text(
@@ -610,7 +623,7 @@ class _QuizScreenState extends State<QuizScreen> {
         Text(
           'Use a hint to get unstuck, reveal the answer, or ask for an '
           'explanation. Take a moment to understand the reasoning.',
-          style: TextStyle(
+          style: context.text.bodyMedium!.copyWith(
             color: context.colors.onSurfaceVariant,
             height: 1.45,
           ),
@@ -633,55 +646,39 @@ class _QuizScreenState extends State<QuizScreen> {
         ? context.colors.error
         : null;
     return Semantics(
-      button: true,
-      selected: current,
       label: 'Question ${n + 1}',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.sm),
-        onTap: () => _go(n),
-        child: Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: current
-                ? context.colors.secondaryContainer
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(Radii.sm),
-            border: Border.all(
-              color: current
-                  ? context.colors.primary
-                  : (color ?? context.colors.outlineVariant),
-              width: current ? 1.5 : 1,
-            ),
-          ),
-          child: Text(
-            (n + 1).toString().padLeft(2, '0'),
-            style: context.text.labelSmall!.copyWith(
-              color: color ?? context.colors.onSurfaceVariant,
-            ),
-          ),
-        ),
+      child: ChoiceChip(
+        label: Text((n + 1).toString().padLeft(2, '0')),
+        selected: current,
+        showCheckmark: false,
+        side: color == null || current ? null : BorderSide(color: color),
+        labelStyle: color == null
+            ? null
+            : context.text.labelLarge!.copyWith(color: color),
+        onSelected: (_) => _go(n),
       ),
     );
   }
 
-  Widget _note(IconData icon, String text, Color color) => Container(
+  Widget _note(IconData icon, String text, Color bg, Color fg) => Card(
+    color: bg,
+    elevation: 0,
     margin: const EdgeInsets.only(top: Space.sm),
-    padding: const EdgeInsets.all(Space.compact),
-    width: double.infinity,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: color.withValues(alpha: 0.4)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: Space.sm),
-        Expanded(child: Text(text)),
-      ],
+    child: Padding(
+      padding: const EdgeInsets.all(Space.compact),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: fg),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Text(
+              text,
+              style: context.text.bodyMedium!.copyWith(color: fg),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -691,67 +688,52 @@ class _QuizScreenState extends State<QuizScreen> {
     final chosenWrong = _tried.contains(o);
     final showRight = _revealed && isCorrect;
     final picked = _picked == o;
-    final color = showRight
-        ? context.status.success
+    final scheme = context.colors;
+    final st = context.status;
+    final Color? fill = showRight
+        ? st.successContainer
         : chosenWrong
-        ? context.colors.error
+        ? scheme.errorContainer
+        : picked
+        ? scheme.secondaryContainer
         : null;
+    final Color onFill = showRight
+        ? st.onSuccessContainer
+        : chosenWrong
+        ? scheme.onErrorContainer
+        : picked
+        ? scheme.onSecondaryContainer
+        : scheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.compact),
+      padding: const EdgeInsets.only(bottom: Space.sm),
       child: Semantics(
-        button: true,
         selected: picked,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.card),
-          onTap: chosenWrong || _revealed ? null : () => _select(o),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.compact,
-              vertical: Space.compact,
-            ),
-            decoration: BoxDecoration(
-              color: color != null
-                  ? color.withValues(alpha: 0.08)
-                  : picked
-                  ? context.colors.secondaryContainer
-                  : context.colors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(
-                color:
-                    color ??
-                    (picked
-                        ? context.colors.primary
-                        : context.colors.outlineVariant),
-                width: color != null || picked ? 1.5 : 1,
+        child: Card.outlined(
+          color: fill,
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            minVerticalPadding: Space.compact,
+            onTap: chosenWrong || _revealed ? null : () => _select(o),
+            textColor: onFill,
+            iconColor: onFill,
+            leading: CircleAvatar(
+              radius: 14,
+              backgroundColor: fill == null
+                  ? scheme.surfaceContainerHighest
+                  : onFill.withValues(alpha: 0.12),
+              foregroundColor: onFill,
+              child: Text(
+                String.fromCharCode(65 + o),
+                style: context.text.labelMedium,
               ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: color ?? context.colors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(Radii.sm),
-                  ),
-                  child: Text(
-                    String.fromCharCode(65 + o),
-                    style: context.text.labelMedium!.copyWith(
-                      color: color == null
-                          ? context.colors.onSurfaceVariant
-                          : context.colors.onPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Text(q.options[o], style: context.text.bodyLarge!),
-                ),
-                if (showRight) Icon(Icons.check_circle, size: 18, color: color),
-                if (chosenWrong) Icon(Icons.cancel, size: 18, color: color),
-              ],
-            ),
+            title: Text(q.options[o], style: context.text.bodyLarge),
+            trailing: showRight
+                ? const Icon(Icons.check_circle)
+                : chosenWrong
+                ? const Icon(Icons.cancel)
+                : null,
           ),
         ),
       ),
@@ -784,7 +766,9 @@ class _QuizScreenState extends State<QuizScreen> {
               const SizedBox(height: Space.xs),
               Text(
                 'Finished in ${clock(_seconds)}',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: Space.lg),
               Wrap(
@@ -905,7 +889,9 @@ class _QuestionEditDialogState extends State<_QuestionEditDialog> {
                 padding: const EdgeInsets.only(top: Space.sm),
                 child: Text(
                   _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  style: context.text.bodyMedium!.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                 ),
               ),
           ],

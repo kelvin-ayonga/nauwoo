@@ -133,12 +133,15 @@ void main() {
       (tester) async {
         final s = await _state(tester);
         await _pump(tester, s);
-        expect(find.text('Socratic guidance · Off'), findsOneWidget);
-        await tester.tap(find.text('Socratic guidance · Off'));
+        FilterChip chip() => tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'Socratic guidance'),
+        );
+        expect(chip().selected, isFalse);
+        await tester.tap(find.text('Socratic guidance'));
         await tester.pumpAndSettle();
         expect(s.socratic, isTrue);
-        expect(find.text('Socratic guidance · On'), findsOneWidget);
-        await tester.tap(find.text('Socratic guidance · On'));
+        expect(chip().selected, isTrue);
+        await tester.tap(find.text('Socratic guidance'));
         await tester.pumpAndSettle();
         expect(s.socratic, isFalse);
       },
@@ -504,7 +507,7 @@ void main() {
         await _pump(tester, s);
         await tester.tap(find.text('Next card'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Shuffle · Off'));
+        await tester.tap(find.text('Shuffle'));
         await tester.pumpAndSettle();
         expect(find.textContaining('CARD 01 / 08'), findsOneWidget);
         final seen = <String>{};

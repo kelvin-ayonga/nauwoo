@@ -62,7 +62,7 @@ void main() {
         await _pumpApp(tester);
         expect(find.text('LIBRARY'), findsOneWidget);
         expect(find.text('A place for your thinking.'), findsOneWidget);
-        expect(find.text('SELECTED DECK'), findsOneWidget);
+        expect(find.text('Selected deck'), findsOneWidget);
         expect(find.text('Open deck'), findsOneWidget);
       },
     );
@@ -72,7 +72,7 @@ void main() {
     ) async {
       await _pumpApp(tester, size: const Size(800, 900));
       expect(find.text('A place for your thinking.'), findsNothing);
-      expect(find.text('SELECTED DECK'), findsNothing);
+      expect(find.text('Selected deck'), findsNothing);
       expect(find.text('Library'), findsWidgets);
     });
 
@@ -213,7 +213,7 @@ void main() {
       await tester.tap(_row('Deck 2 Marsh'));
       await tester.pumpAndSettle();
       final big = find.byWidgetPredicate(
-        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 45,
+        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 32,
       );
       expect(big, findsOneWidget);
     });
@@ -228,7 +228,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
       final big = find.byWidgetPredicate(
-        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 45,
+        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 32,
       );
       expect(big, findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -301,7 +301,7 @@ void main() {
         expect(empty.title, 'Deck 1 Marsh');
       });
       final big = find.byWidgetPredicate(
-        (w) => w is Text && w.style?.fontSize == 45,
+        (w) => w is Text && w.maxLines == 2 && w.style?.fontSize == 32,
       );
       final shown = tester.widget<Text>(big).data;
       final due = s
@@ -362,7 +362,7 @@ void main() {
         s.materials.first.status = MaterialStatus.processing;
         s.notifyListeners();
         await tester.pump();
-        expect(find.text('MAKING CARDS'), findsOneWidget);
+        expect(find.text('Making cards'), findsOneWidget);
       },
     );
   });

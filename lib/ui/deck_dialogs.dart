@@ -231,40 +231,22 @@ class _ExportDialogState extends State<_ExportDialog> {
 
   Widget _option(IconData icon, String title, String sub, _Format format) =>
       Expanded(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.card),
+        child: _ChoiceCard(
+          selected: _format == format,
           onTap: () => setState(() => _format = format),
-          child: Container(
-            padding: const EdgeInsets.all(Space.compact),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.card),
-              color: _format == format
-                  ? context.colors.secondaryContainer.withValues(alpha: 0.5)
-                  : context.colors.onPrimary,
-              border: Border.all(
-                color: _format == format
-                    ? context.colors.primary
-                    : context.colors.onSurface.withValues(alpha: 0.1),
-                width: _format == format ? 1.5 : 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 24, color: context.colors.primary),
+              const SizedBox(height: Space.sm),
+              Text(title, style: context.text.titleSmall),
+              Text(
+                sub,
+                style: context.text.bodySmall!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 18, color: context.colors.primary),
-                const SizedBox(height: Space.sm),
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  sub,
-                  style: context.text.bodySmall!.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
         ),
       );
@@ -314,7 +296,6 @@ class _ExportDialogState extends State<_ExportDialog> {
           dense: true,
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
-          activeColor: context.colors.primary,
           title: Text(label, style: context.text.bodyMedium!),
           value: v,
           onChanged: (x) => setState(() => on(x ?? false)),
@@ -365,7 +346,9 @@ class _ExportDialogState extends State<_ExportDialog> {
                 'Everything in the deck: cards, notes, quiz and podcast scripts. '
                 'Anyone can open the file in Nauwoo. Your study progress is not '
                 'included.',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
             if (_format == _Format.guide) ...[
@@ -533,7 +516,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
     padding: const EdgeInsets.only(top: Space.md, bottom: Space.sm),
     child: Row(
       children: [
-        Text(t, style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(t, style: context.text.titleSmall),
         if (trailing != null) const SizedBox(width: Space.compact),
         if (trailing == null) const Spacer(),
         if (trailing != null)
@@ -568,43 +551,28 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
     bool selected,
     VoidCallback onTap,
   ) => Expanded(
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.card),
+    child: _ChoiceCard(
+      selected: selected,
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(Space.compact),
-        constraints: const BoxConstraints(minHeight: 96),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          color: selected
-              ? context.colors.secondaryContainer.withValues(alpha: 0.5)
-              : context.colors.onPrimary,
-          border: Border.all(
-            color: selected
-                ? context.colors.primary
-                : context.colors.onSurface.withValues(alpha: 0.1),
-            width: selected ? 1.5 : 1,
+      minHeight: 96,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: context.colors.primary),
+              const SizedBox(width: Space.sm),
+              Flexible(child: Text(title, style: context.text.titleSmall!)),
+            ],
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: context.colors.primary),
-                const SizedBox(width: Space.sm),
-                Flexible(child: Text(title, style: context.text.titleSmall!)),
-              ],
+          const SizedBox(height: Space.sm),
+          Text(
+            sub,
+            style: context.text.bodySmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
             ),
-            const SizedBox(height: Space.sm),
-            Text(
-              sub,
-              style: context.text.bodySmall!.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -627,7 +595,6 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
         value: v.clamp(min, max),
         min: min,
         max: max,
-        activeColor: context.colors.primary,
         onChanged: (x) => setState(() => on(x)),
       ),
       _hint(hint),
@@ -864,4 +831,42 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
       ],
     );
   }
+}
+
+/// A selectable outlined card: the chosen one fills with secondaryContainer.
+class _ChoiceCard extends StatelessWidget {
+  const _ChoiceCard({
+    required this.selected,
+    required this.onTap,
+    required this.child,
+    this.minHeight = 0,
+  });
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) => Card.outlined(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    color: selected ? context.colors.secondaryContainer : null,
+    shape: RoundedRectangleBorder(
+      borderRadius: AppShape.mediumBorder,
+      side: BorderSide(
+        color: selected
+            ? context.colors.primary
+            : context.colors.outlineVariant,
+        width: selected ? 2 : 1,
+      ),
+    ),
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: minHeight),
+        padding: const EdgeInsets.all(Space.md),
+        child: child,
+      ),
+    ),
+  );
 }

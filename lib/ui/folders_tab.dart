@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/layout.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import 'common.dart';
@@ -64,7 +65,7 @@ class FolderBadge extends StatelessWidget {
     height: size,
     decoration: BoxDecoration(
       color: folderColor(folder).withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(size * 0.28),
+      borderRadius: AppShape.mediumBorder,
     ),
     child: Icon(
       folderIcon(folder),
@@ -130,7 +131,9 @@ class _EmptyFolders extends StatelessWidget {
         Text(
           'Folders group decks together, like a course or a subject.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     ),
@@ -207,7 +210,7 @@ class _FolderTile extends StatelessWidget {
                       value: 'delete',
                       child: Text(
                         'Delete',
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: Theme.of(context).colorScheme.error,
                         ),
                       ),
@@ -352,11 +355,13 @@ class FolderView extends StatelessWidget {
                   value: 'delete',
                   child: Text(
                     'Delete folder',
-                    style: TextStyle(color: context.colors.error),
+                    style: context.text.bodyMedium!.copyWith(
+                      color: context.colors.error,
+                    ),
                   ),
                 ),
               ],
-              child: const _MoreLabel(),
+              icon: const Icon(Icons.more_horiz),
             ),
           ],
         ),
@@ -364,7 +369,9 @@ class FolderView extends StatelessWidget {
           const SizedBox(height: Space.compact),
           Text(
             folder.description,
-            style: TextStyle(color: context.colors.onSurfaceVariant),
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ],
         const SizedBox(height: Space.lg),
@@ -422,7 +429,7 @@ class FolderView extends StatelessWidget {
                         SizedBox(height: Space.xs),
                         Text(
                           'Tap "Add decks" to put decks in it.',
-                          style: TextStyle(
+                          style: context.text.bodyMedium!.copyWith(
                             color: context.colors.onSurfaceVariant,
                           ),
                         ),
@@ -447,34 +454,13 @@ class FolderView extends StatelessWidget {
         Text(
           'Removing a deck from this folder keeps it in your library. '
           "Delete deck is available in the deck's More menu.",
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     );
   }
-}
-
-/// The "More" button: looks like [DeskButton], opens a menu.
-class _MoreLabel extends StatelessWidget {
-  const _MoreLabel();
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 40,
-    padding: const EdgeInsets.symmetric(horizontal: Space.md),
-    decoration: BoxDecoration(
-      color: context.colors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(Radii.md),
-      border: Border.all(color: context.colors.outlineVariant),
-    ),
-    child: const Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.more_horiz, size: 18),
-        SizedBox(width: Space.sm),
-        Text('More', style: TextStyle(fontWeight: FontWeight.w500)),
-      ],
-    ),
-  );
 }
 
 /// Flashcards, questions and cards due across the folder, between hairlines.
@@ -583,15 +569,19 @@ class _FolderDeckRow extends StatelessWidget {
     final head = Row(
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: context.colors.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(Radii.sm),
-            border: Border.all(color: context.colors.outlineVariant),
+            color: context.colors.primaryContainer,
+            borderRadius: AppShape.mediumBorder,
           ),
-          child: Text(_initials(deck.title), style: context.text.labelSmall!),
+          child: Text(
+            _initials(deck.title),
+            style: context.text.labelLarge!.copyWith(
+              color: context.colors.onPrimaryContainer,
+            ),
+          ),
         ),
         const SizedBox(width: Space.md),
         Expanded(
@@ -619,7 +609,9 @@ class _FolderDeckRow extends StatelessWidget {
     );
     final statusText = Text(
       status,
-      style: TextStyle(color: context.colors.onSurfaceVariant),
+      style: context.text.bodyMedium!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
     );
     return Padding(
       padding: const EdgeInsets.all(Space.md + 4),
@@ -752,12 +744,8 @@ class _DeskDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: context.colors.surface,
     insetPadding: const EdgeInsets.all(Space.md),
     clipBehavior: Clip.antiAlias,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(Radii.xl),
-    ),
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Column(
@@ -777,7 +765,7 @@ class _DeskDialog extends StatelessWidget {
                       const SizedBox(height: Space.sm),
                       Text(
                         subtitle,
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: context.colors.onSurfaceVariant,
                         ),
                       ),
@@ -915,7 +903,10 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
   Widget _label(String text, [String? caption]) => Row(
     children: [
       Expanded(
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+        child: Text(
+          text,
+          style: context.text.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
+        ),
       ),
       if (caption != null)
         Text(
@@ -936,7 +927,9 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
       horizontal: Space.compact,
       vertical: Space.compact,
     ),
-    hintStyle: TextStyle(color: context.colors.onSurfaceVariant),
+    hintStyle: context.text.bodyMedium!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    ),
   );
 
   @override
@@ -1135,7 +1128,9 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
             padding: EdgeInsets.symmetric(vertical: Space.md),
             child: Text(
               'You have no folders yet.',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
         for (final f in folders)
@@ -1214,7 +1209,9 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'Search your decks',
-              hintStyle: TextStyle(color: context.colors.onSurfaceVariant),
+              hintStyle: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _search.text.isEmpty
                   ? Padding(
@@ -1247,7 +1244,9 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
               padding: EdgeInsets.symmetric(vertical: Space.md),
               child: Text(
                 'Create a deck first, then add it here.',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             )
           else if (decks.isEmpty)
@@ -1255,7 +1254,9 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
               padding: const EdgeInsets.symmetric(vertical: Space.md),
               child: Text(
                 'No decks match "${_search.text.trim()}".',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             )
           else
@@ -1297,64 +1298,26 @@ class _DeckPickRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: Space.sm),
-    child: Material(
-      color: selected
-          ? context.colors.secondaryContainer
-          : context.colors.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.card),
-        side: BorderSide(
-          color: selected
-              ? context.colors.primary.withValues(alpha: 0.35)
-              : context.colors.outlineVariant,
+    child: Card.outlined(
+      color: selected ? context.colors.secondaryContainer : null,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: CheckboxListTile(
+        value: selected,
+        onChanged: (v) => onChanged(v == true),
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(deck.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          '${kindLabel(deck.kind)} · ${_count(cards, 'card', 'cards')}',
         ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.card),
-        onTap: () => onChanged(!selected),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.md,
-            vertical: Space.compact,
-          ),
-          child: Row(
-            children: [
-              Checkbox(
-                value: selected,
-                onChanged: (v) => onChanged(v == true),
-                activeColor: context.colors.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Radii.xs),
+        secondary: inFolder
+            ? Text(
+                'In folder',
+                style: context.text.labelMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
-              ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      deck.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.titleMedium!,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${kindLabel(deck.kind)} · ${_count(cards, 'card', 'cards')}',
-                      style: context.text.bodyMedium!.copyWith(
-                        color: context.colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (inFolder) ...[
-                const SizedBox(width: Space.sm),
-                Eyebrow('In folder', color: context.colors.onSurfaceVariant),
-              ],
-            ],
-          ),
-        ),
+              )
+            : null,
       ),
     ),
   );
@@ -1388,7 +1351,9 @@ class _PickerFrame extends StatelessWidget {
             const SizedBox(height: Space.xs),
             Text(
               subtitle,
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.sm),
             Flexible(child: ListView(shrinkWrap: true, children: children)),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 
 import 'package:provider/provider.dart';
 
@@ -271,23 +272,27 @@ class _CreateSheetState extends State<_CreateSheet> {
 
   Widget _problemBox() => _problem == null
       ? const SizedBox()
-      : Container(
+      : Card(
           margin: const EdgeInsets.only(top: Space.compact),
-          padding: const EdgeInsets.all(Space.compact),
-          decoration: BoxDecoration(
-            color: context.status.warning.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color: context.status.warning.withValues(alpha: 0.5),
+          elevation: 0,
+          color: context.status.warningContainer,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline, size: 18),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Text(
+                    _problem!,
+                    style: context.text.bodyMedium!.copyWith(
+                      color: context.status.onWarningContainer,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.info_outline, size: 18),
-              const SizedBox(width: Space.sm),
-              Expanded(child: Text(_problem!)),
-            ],
           ),
         );
 
@@ -321,7 +326,9 @@ class _CreateSheetState extends State<_CreateSheet> {
           child: Text(
             'Pick where your material comes from. Cards, quizzes, notes and '
             'podcasts are made from it.',
-            style: TextStyle(color: context.colors.onSurfaceVariant),
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         _problemBox(),
@@ -388,14 +395,6 @@ class _CreateSheetState extends State<_CreateSheet> {
         const SizedBox(width: Space.compact),
         OutlinedButton(
           onPressed: () => Navigator.pop(context),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: context.colors.onSurface,
-            backgroundColor: context.colors.onPrimary.withValues(alpha: 0.7),
-            side: BorderSide(color: context.colors.outlineVariant),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Radii.md),
-            ),
-          ),
           child: const Text('Cancel'),
         ),
       ],
@@ -484,26 +483,28 @@ class _CreateSheetState extends State<_CreateSheet> {
       Center(
         child: Text(
           _listening ? 'Listening… tap to stop' : 'Tap the microphone and talk',
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ),
       _problemBox(),
       const SizedBox(height: Space.compact),
-      Container(
-        constraints: const BoxConstraints(minHeight: 120, maxHeight: 220),
-        padding: const EdgeInsets.all(Space.compact),
-        decoration: BoxDecoration(
-          color: context.colors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: context.colors.outlineVariant),
-        ),
-        child: SingleChildScrollView(
-          child: Text(
-            _heard.isEmpty ? 'What you say shows up here.' : _heard,
-            style: TextStyle(
-              color: _heard.isEmpty
-                  ? context.colors.onSurfaceVariant
-                  : context.colors.onSurface,
+      Card.outlined(
+        margin: EdgeInsets.zero,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 120, maxHeight: 220),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.md),
+            child: SingleChildScrollView(
+              child: Text(
+                _heard.isEmpty ? 'What you say shows up here.' : _heard,
+                style: context.text.bodyMedium!.copyWith(
+                  color: _heard.isEmpty
+                      ? context.colors.onSurfaceVariant
+                      : context.colors.onSurface,
+                ),
+              ),
             ),
           ),
         ),
@@ -645,22 +646,21 @@ class _SourceTileState extends State<_SourceTile> {
   Widget build(BuildContext context) {
     final s = widget.source;
     final lit = _focused || _hover;
-    return Material(
-      color: _hover
-          ? context.colors.surfaceContainer
-          : context.colors.surfaceContainerLowest,
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      color: _hover ? context.colors.surfaceContainerHigh : null,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
+        borderRadius: AppShape.mediumBorder,
         side: BorderSide(
           color: _focused
               ? context.colors.primary
               : context.colors.outlineVariant,
-          width: _focused ? 1.5 : 1,
+          width: _focused ? 2 : 1,
         ),
       ),
       child: InkWell(
         autofocus: widget.autofocus,
-        borderRadius: BorderRadius.circular(Radii.md),
         onTap: s.onTap,
         onFocusChange: (v) => setState(() => _focused = v),
         onHover: (v) => setState(() => _hover = v),

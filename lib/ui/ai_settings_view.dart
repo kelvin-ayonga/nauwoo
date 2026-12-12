@@ -7,6 +7,7 @@ import '../ai/llm_settings.dart';
 import '../ai/prompts.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'desk.dart';
@@ -34,18 +35,18 @@ class _Block extends StatelessWidget {
   final bool highlight;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(Space.md),
-    decoration: BoxDecoration(
-      color: context.colors.surfaceContainerLowest,
-      border: Border.all(
+  Widget build(BuildContext context) => Card.outlined(
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(
+      borderRadius: AppShape.mediumBorder,
+      side: BorderSide(
         color: highlight
             ? context.colors.primary
             : context.colors.outlineVariant,
+        width: highlight ? 2 : 1,
       ),
-      borderRadius: BorderRadius.circular(Radii.card),
     ),
-    child: child,
+    child: Padding(padding: const EdgeInsets.all(Space.md), child: child),
   );
 }
 
@@ -54,7 +55,12 @@ Widget _title(BuildContext context, String t, String sub) => Column(
   children: [
     Text(t, style: context.text.titleMedium!),
     const SizedBox(height: Space.xs),
-    Text(sub, style: TextStyle(color: context.colors.onSurfaceVariant)),
+    Text(
+      sub,
+      style: context.text.bodyMedium!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
+    ),
   ],
 );
 
@@ -372,7 +378,9 @@ class _ProviderCardState extends State<_ProviderCard> {
                   children: [
                     Text(
                       p.label,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: context.text.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       p.blurb,
@@ -383,46 +391,17 @@ class _ProviderCardState extends State<_ProviderCard> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.compact,
-                  vertical: Space.xs,
-                ),
-                decoration: BoxDecoration(
+              Chip(
+                avatar: Icon(
+                  connected ? Icons.check_circle : Icons.circle_outlined,
                   color: connected
-                      ? context.colors.secondaryContainer
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: connected
-                        ? context.colors.primary
-                        : context.colors.outlineVariant,
-                  ),
-                  borderRadius: BorderRadius.circular(Radii.md),
+                      ? context.colors.primary
+                      : context.colors.onSurfaceVariant,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: connected
-                            ? context.colors.primary
-                            : context.colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(width: Space.sm - 2),
-                    Text(
-                      connected ? 'CONNECTED' : 'NOT CONNECTED',
-                      style: context.text.labelSmall!.copyWith(
-                        color: connected
-                            ? context.colors.primary
-                            : context.colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
+                label: Text(connected ? 'Connected' : 'Not connected'),
+                backgroundColor: connected
+                    ? context.colors.secondaryContainer
+                    : null,
               ),
             ],
           ),
@@ -502,35 +481,37 @@ class _ProviderCardState extends State<_ProviderCard> {
           ),
           if (_result != null) ...[
             const SizedBox(height: Space.compact),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(Space.compact),
-              decoration: BoxDecoration(
-                color: _ok
-                    ? context.colors.secondaryContainer
-                    : context.colors.error.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(Radii.md),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    _ok ? Icons.check_circle_outline : Icons.error_outline,
-                    size: 16,
-                    color: _ok ? context.colors.primary : context.colors.error,
-                  ),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      _result!,
-                      style: context.text.bodyMedium!.copyWith(
-                        color: _ok
-                            ? context.colors.primary
-                            : context.colors.error,
+            Card(
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              color: _ok
+                  ? context.colors.secondaryContainer
+                  : context.colors.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(Space.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      _ok ? Icons.check_circle_outline : Icons.error_outline,
+                      size: 16,
+                      color: _ok
+                          ? context.colors.onSecondaryContainer
+                          : context.colors.onErrorContainer,
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Text(
+                        _result!,
+                        style: context.text.bodyMedium!.copyWith(
+                          color: _ok
+                              ? context.colors.onSecondaryContainer
+                              : context.colors.onErrorContainer,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -683,7 +664,10 @@ class _RouteRowState extends State<_RouteRow> {
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(t.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        Text(
+          t.label,
+          style: context.text.bodyMedium!.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 4),
         Text(
           t.blurb,
@@ -908,7 +892,9 @@ class _PromptsViewState extends State<PromptsView> {
               const SizedBox(height: Space.md),
               Text(
                 _kind.blurb,
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: Space.sm),
               Wrap(
@@ -1040,7 +1026,9 @@ class _PromptsViewState extends State<PromptsView> {
                   else
                     Text(
                       'No decks yet, so this uses a sample.',
-                      style: TextStyle(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   Text(
                     '${preview.length} characters · about ${(preview.length / 4).ceil()} tokens',
@@ -1061,21 +1049,20 @@ class _PromptsViewState extends State<PromptsView> {
                 ],
               ),
               const SizedBox(height: Space.md),
-              Container(
+              Card.filled(
                 key: const ValueKey('prompt-preview'),
-                width: double.infinity,
-                padding: const EdgeInsets.all(Space.md),
-                constraints: const BoxConstraints(maxHeight: 420),
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceContainer,
-                  border: Border.all(color: context.colors.outlineVariant),
-                  borderRadius: BorderRadius.circular(Radii.md),
-                ),
-                child: SingleChildScrollView(
-                  child: SelectableText(
-                    preview,
-                    style: context.text.labelMedium!.copyWith(
-                      color: context.colors.onSurface,
+                margin: EdgeInsets.zero,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 420),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.md),
+                    child: SingleChildScrollView(
+                      child: SelectableText(
+                        preview,
+                        style: context.text.labelMedium!.copyWith(
+                          color: context.colors.onSurface,
+                        ),
+                      ),
                     ),
                   ),
                 ),

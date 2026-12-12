@@ -86,12 +86,16 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
         });
 
     Widget panel(String title, String sub, Widget child) => Panel(
-      padding: const EdgeInsets.all(Space.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: context.text.titleMedium!),
-          Text(sub, style: TextStyle(color: context.colors.onSurfaceVariant)),
+          Text(
+            sub,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: Space.md),
           child,
         ],
@@ -106,21 +110,18 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.embedded)
-          Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            children: [
-              for (final r in _Range.values)
-                FilterChipButton(
-                  label: switch (r) {
-                    _Range.week => '7 days',
-                    _Range.month => '30 days',
-                    _Range.all => 'All time',
-                  },
-                  selected: _range == r,
-                  onTap: () => setState(() => _range = r),
-                ),
-            ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SegmentedButton<_Range>(
+              showSelectedIcon: true,
+              segments: const [
+                ButtonSegment(value: _Range.week, label: Text('7 days')),
+                ButtonSegment(value: _Range.month, label: Text('30 days')),
+                ButtonSegment(value: _Range.all, label: Text('All time')),
+              ],
+              selected: {_range},
+              onSelectionChanged: (v) => setState(() => _range = v.first),
+            ),
           )
         else
           Headline(
@@ -134,16 +135,16 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                 : 'Daily workload, performance trends, and the topics that '
                       'need attention.',
             actions: [
-              for (final r in _Range.values)
-                FilterChipButton(
-                  label: switch (r) {
-                    _Range.week => '7 days',
-                    _Range.month => '30 days',
-                    _Range.all => 'All time',
-                  },
-                  selected: _range == r,
-                  onTap: () => setState(() => _range = r),
-                ),
+              SegmentedButton<_Range>(
+                showSelectedIcon: true,
+                segments: const [
+                  ButtonSegment(value: _Range.week, label: Text('7 days')),
+                  ButtonSegment(value: _Range.month, label: Text('30 days')),
+                  ButtonSegment(value: _Range.all, label: Text('All time')),
+                ],
+                selected: {_range},
+                onSelectionChanged: (v) => setState(() => _range = v.first),
+              ),
             ],
           ),
         const SizedBox(height: Space.lg),
@@ -203,7 +204,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                                   width: 44,
                                   child: Text(
                                     '${(r.score * 100).round()}%',
-                                    style: const TextStyle(
+                                    style: context.text.bodyMedium!.copyWith(
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -239,7 +240,6 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
         ),
         const SizedBox(height: Space.md),
         Panel(
-          padding: const EdgeInsets.all(Space.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -336,7 +336,6 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
     if (st.reviewed == 0) {
       final due = s.dueCards(materialId: deck.id).length;
       return Panel(
-        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -364,7 +363,6 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
       );
     }
     return Panel(
-      padding: const EdgeInsets.all(Space.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -398,12 +396,14 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                                 : c.front,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: context.text.bodyMedium!.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         Text(
                           c.misses == 0 ? c.level.label : '${c.misses} missed',
-                          style: TextStyle(
+                          style: context.text.bodyMedium!.copyWith(
                             color: context.colors.onSurfaceVariant,
                           ),
                         ),

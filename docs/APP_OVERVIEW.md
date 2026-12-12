@@ -129,10 +129,10 @@ swapped in. Per-deck `StudySettings`:
 ### 2.10 Desktop affordances
 - Command palette (`⌘K`): jump to a page, deck or folder, or start an action.
 - Native macOS menu bar; shortcuts for other platforms.
-  `⌘N` new deck, `⇧⌘N` new folder, `⌘F` find, `⌘O` import, `⌘B` sidebar,
+  `⌘N` new deck, `⇧⌘N` new folder, `⌘F` find, `⌘O` import, `⌘B` fold the Library list,
   `⌘,` settings, `⌘/` shortcut reference, `⌘1`–`⌘4` go to a page.
 - Right-click context menus, toasts with **Undo** for deletes.
-- Dark mode is a global colour filter over the same light theme.
+- Dark mode is a real Material 3 dark theme generated from the same seed.
 - Every delete or remove asks for confirmation (`confirmAction`) and can be
   undone from the toast, backed by `Removed` snapshots.
 
@@ -177,14 +177,17 @@ tests pass fakes. This is why most behaviour is testable without a device.
 ### 3.4 Navigation
 `HomeShell` keeps a stack of seven pages: Library (also Folders and
 Podcasts), Flashcards, Focus, Quizzes, Analytics, My Decks, Settings.
-`NavItem` names the destinations; a side rail on wide windows. Deck pages, study sessions, quizzes and editors are
+`NavItem` names the destinations; navigation adapts to the window class (see 3.5). Deck pages, study sessions, quizzes and editors are
 pushed routes on top.
 
 ### 3.5 Responsive layout
-- `kLibrarySplitWidth = 920`: list and detail below which the Library becomes
-  a dashboard.
-- Content widths and gutters in `core/layout.dart` (640 reading width, 1,120
-  for card grids, 48 px gutters from 700 px).
+- Window classes (`WindowSize`): compact under 600dp gets a bottom
+  `NavigationBar`, medium (600-839dp) a `NavigationRail`, expanded (840dp and
+  up) a `NavigationDrawer`. Margins are 16dp compact and 24dp otherwise.
+- `kLibrarySplitWidth = 720`: list and detail; below it the Library is the
+  plain list.
+- Content widths in `core/layout.dart` (640 reading width, 1,120 for card
+  grids); gutters from `pageGutter`.
 
 ### 3.6 Domain model notes
 Pure Dart in `domain/`, no Flutter imports: `Flashcard` (type, schedule
@@ -199,17 +202,22 @@ retention) from card levels.
 
 Documented in `DESIGN.md` and `docs/DESIGN_SYSTEM.md`. In short:
 
-- **Palette:** cool slate blue for low glare. Accent `#3A5F8A`, deep accent
-  `#2D4B70`, ink `#1E2A3A`, muted `#5A6778`, paper `#F4F6F8`, panel
-  `#EBEFF4`, line `#D5DCE5`, tint `#E3EAF2`. Status colours for success,
-  warning, danger and info.
-- **Type:** the system font; light large numerals; monospace small caps for
-  captions and labels.
-- **Surfaces:** hairline-bordered flat panels, 12 px control radii, no
-  shadows doing the heavy lifting.
-- **Tokens:** `Space`, `Radii`, `Control`, `Gutter`, `Type` in
-  `core/tokens.dart`; shared widgets (`Panel`, `Headline`, `Eyebrow`,
-  `DeskButton`, `StatStrip`) in `ui/desk.dart` and `ui/common.dart`.
+- **Standard:** Material Design 3, enforced by `CLAUDE.md`. The theme lives in
+  `lib/theme/` (`app_color_scheme`, `app_typography`, `app_tokens`,
+  `app_theme`).
+- **Colour:** one slate-blue seed, `#3A5F8A`, generates the light and dark
+  schemes (`ColorScheme.fromSeed`). Widgets read `context.colors`; success,
+  warning and info come from the `StatusColors` extension.
+- **Type:** the system font mapped to the 15 Material 3 roles
+  (`context.text`); no raw font sizes.
+- **Surfaces:** tonal surface-container tiers and 1dp outlines; shapes from the
+  7-level scale (cards 12, dialogs 28, buttons full); 4dp spacing grid; 48dp
+  minimum tap targets.
+- **Tokens:** `AppSpacing`, `AppShape`, `AppElevation`, `AppMotion`,
+  `AppControl`, `WindowSize` in `lib/theme/app_tokens.dart` (aliased as `Space`,
+  `Radii`, `Control` in `core/tokens.dart`); shared widgets (`Panel`,
+  `Headline`, `Eyebrow`, `DeskButton`, `StatStrip`) in `ui/desk.dart` and
+  `ui/common.dart`.
 - **Principle:** each screen has one clear primary action; secondary actions
   live in menus.
 

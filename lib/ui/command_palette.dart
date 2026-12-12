@@ -177,7 +177,7 @@ class _CommandPaletteState extends State<CommandPalette> {
                       padding: EdgeInsets.all(Space.lg),
                       child: Text(
                         'Nothing matches that.',
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: context.colors.onSurfaceVariant,
                         ),
                       ),

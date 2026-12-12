@@ -136,7 +136,7 @@ class Panel extends StatelessWidget {
   const Panel({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(Space.lg),
+    this.padding = const EdgeInsets.all(Space.md),
     this.tint = false,
     this.onTap,
   });
@@ -186,7 +186,12 @@ class Headline extends StatelessWidget {
         ),
         if (sub != null) ...[
           const SizedBox(height: Space.sm),
-          Text(sub!, style: TextStyle(color: context.colors.onSurfaceVariant)),
+          Text(
+            sub!,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
         ],
       ],
     );
@@ -447,7 +452,7 @@ class LibraryTabs extends StatelessWidget {
           ),
           child: Text(
             text,
-            style: TextStyle(
+            style: context.text.bodyMedium!.copyWith(
               fontWeight: selected == index ? FontWeight.w700 : FontWeight.w500,
               color: selected == index
                   ? context.colors.onSurface

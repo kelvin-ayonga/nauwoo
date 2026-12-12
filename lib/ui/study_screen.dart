@@ -439,11 +439,11 @@ class _StudyScreenState extends State<StudyScreen> {
       size: 26,
       sub: null,
       actions: [
-        DeskButton(
-          label: 'Shuffle · ${_shuffled ? 'On' : 'Off'}',
-          icon: Icons.shuffle,
+        FilterChip(
+          avatar: const Icon(Icons.shuffle),
+          label: const Text('Shuffle'),
           selected: _shuffled,
-          onPressed: () => setState(() {
+          onSelected: (_) => setState(() {
             _shuffled = !_shuffled;
             if (_shuffled) {
               _queue.shuffle(math.Random());
@@ -456,10 +456,10 @@ class _StudyScreenState extends State<StudyScreen> {
         ),
         Tooltip(
           message: 'Socratic guidance asks for your answer before showing the card back',
-          child: DeskButton(
-            label: 'Socratic guidance · ${s.socratic ? 'On' : 'Off'}',
+          child: FilterChip(
+            label: const Text('Socratic guidance'),
             selected: s.socratic,
-            onPressed: () => s.setSocratic(!s.socratic),
+            onSelected: (_) => s.setSocratic(!s.socratic),
           ),
         ),
       ],
@@ -471,44 +471,42 @@ class _StudyScreenState extends State<StudyScreen> {
           : (_revealed
                 ? 'Flashcard answer shown. Activate to hide.'
                 : 'Flashcard question. Activate to reveal the answer.'),
-      child: GestureDetector(
-        onTap: gated
-            ? null
-            : () => setState(() {
-                _revealed = !_revealed;
-                if (!_revealed) _grade = null;
-              }),
-        child: Container(
-          key: const ValueKey('study-card'),
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 300),
-          padding: const EdgeInsets.all(Space.xl),
-          decoration: BoxDecoration(
-            color: context.colors.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: context.colors.outlineVariant),
-          ),
-          alignment: Alignment.topLeft,
-          // A new card slides in; showing the answer flips it.
-          child: AnimatedSwitcher(
-            duration: Motion.slow,
-            transitionBuilder: (child, a) => FadeTransition(
-              opacity: a,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0.04, 0),
-                  end: Offset.zero,
-                ).animate(a),
-                child: child,
+      child: Card.outlined(
+        key: const ValueKey('study-card'),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: gated
+              ? null
+              : () => setState(() {
+                  _revealed = !_revealed;
+                  if (!_revealed) _grade = null;
+                }),
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 300),
+            padding: const EdgeInsets.all(Space.xl),
+            alignment: Alignment.topLeft,
+            // A new card slides in; showing the answer flips it.
+            child: AnimatedSwitcher(
+              duration: Motion.slow,
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0.04, 0),
+                    end: Offset.zero,
+                  ).animate(a),
+                  child: child,
+                ),
               ),
-            ),
-            child: KeyedSubtree(
-              key: ValueKey('face-${c.id}'),
-              child: AnimatedSwitcher(
-                duration: Motion.base,
-                child: KeyedSubtree(
-                  key: ValueKey('side-$_revealed'),
-                  child: CardFace(card: c, revealed: _revealed),
+              child: KeyedSubtree(
+                key: ValueKey('face-${c.id}'),
+                child: AnimatedSwitcher(
+                  duration: Motion.base,
+                  child: KeyedSubtree(
+                    key: ValueKey('side-$_revealed'),
+                    child: CardFace(card: c, revealed: _revealed),
+                  ),
                 ),
               ),
             ),
@@ -612,7 +610,7 @@ class _StudyScreenState extends State<StudyScreen> {
         Text(
           'Turn on Socratic guidance for a question that helps you reason '
           'toward the answer.',
-          style: TextStyle(
+          style: context.text.bodyMedium!.copyWith(
             color: context.colors.onSurfaceVariant,
             height: 1.45,
           ),
@@ -667,7 +665,9 @@ class _StudyScreenState extends State<StudyScreen> {
       Flexible(
         child: Text(
           text,
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ),
     ],
@@ -691,23 +691,8 @@ class _StudyScreenState extends State<StudyScreen> {
               textInputAction: TextInputAction.done,
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _check(s, c),
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Explain your answer or reasoning…',
-                isDense: true,
-                filled: true,
-                fillColor: context.colors.surfaceContainerLowest,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: Space.compact,
-                  vertical: Space.compact,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(Radii.md),
-                  borderSide: BorderSide(color: context.colors.outlineVariant),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(Radii.md),
-                  borderSide: BorderSide(color: context.colors.outlineVariant),
-                ),
               ),
             ),
           ),
@@ -775,26 +760,31 @@ class _StudyScreenState extends State<StudyScreen> {
   );
 
   Widget _feedback(AnswerGrade g) {
-    final color = g.correct ? context.status.success : context.status.warning;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Space.compact),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            g.correct ? Icons.check_circle : Icons.info_outline,
-            size: 18,
-            color: color,
-          ),
-          const SizedBox(width: Space.sm),
-          Expanded(child: Text(g.feedback)),
-        ],
+    final st = context.status;
+    final bg = g.correct ? st.successContainer : st.warningContainer;
+    final fg = g.correct ? st.onSuccessContainer : st.onWarningContainer;
+    return Card(
+      color: bg,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.compact),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              g.correct ? Icons.check_circle : Icons.info_outline,
+              color: fg,
+            ),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Text(
+                g.feedback,
+                style: context.text.bodyMedium!.copyWith(color: fg),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -803,15 +793,6 @@ class _StudyScreenState extends State<StudyScreen> {
     message: 'Next review in ${s.previewFor(c, r)}',
     child: OutlinedButton(
       onPressed: () => _rate(s, r),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, Control.height),
-        foregroundColor: context.colors.onSurface,
-        backgroundColor: context.colors.surfaceContainerLowest,
-        side: BorderSide(color: context.colors.outlineVariant),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.md),
-        ),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -843,7 +824,7 @@ class _StudyScreenState extends State<StudyScreen> {
     child: Padding(
       padding: const EdgeInsets.all(Space.xl),
       child: Panel(
-        padding: const EdgeInsets.all(Space.xl),
+        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -854,7 +835,9 @@ class _StudyScreenState extends State<StudyScreen> {
             Text(
               body,
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.lg),
             Wrap(
@@ -910,7 +893,12 @@ class _StudyScreenState extends State<StudyScreen> {
     Widget stat(String value, String label, {Color? color}) => Column(
       children: [
         Text(value, style: context.text.headlineSmall!.copyWith(color: color)),
-        Text(label, style: TextStyle(color: context.colors.onSurfaceVariant)),
+        Text(
+          label,
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
       ],
     );
     return _state(
@@ -936,7 +924,9 @@ class _StudyScreenState extends State<StudyScreen> {
               if (next != null) 'next review $next',
             ].join('  ·  '),
             textAlign: TextAlign.center,
-            style: TextStyle(color: context.colors.onSurfaceVariant),
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         DeskButton(

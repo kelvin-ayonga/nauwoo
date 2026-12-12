@@ -68,7 +68,9 @@ class _NewPodcastDialogState extends State<_NewPodcastDialog> {
           children: [
             Text(
               'Choose a study deck to generate a two-host study podcast.',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.md),
             DropdownButtonFormField<String>(
@@ -224,7 +226,9 @@ class _PodcastsPageState extends State<PodcastsPage> {
                   SizedBox(height: Space.xs),
                   Text(
                     'Tap "New podcast" to turn a deck into a conversation.',
-                    style: TextStyle(color: context.colors.onSurfaceVariant),
+                    style: context.text.bodyMedium!.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -440,38 +444,25 @@ class _DeckFilter extends StatelessWidget {
         const PopupMenuItem(value: '', child: Text('All decks')),
         for (final d in decks) PopupMenuItem(value: d.$1, child: Text(d.$2)),
       ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.compact,
-          vertical: Space.sm,
-        ),
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 240),
-        decoration: BoxDecoration(
-          color: current == null
-              ? context.colors.surfaceContainerLowest
+        child: Chip(
+          backgroundColor: current == null
+              ? null
               : context.colors.secondaryContainer,
-          borderRadius: BorderRadius.circular(Radii.md),
-          border: Border.all(
-            color: current == null
-                ? context.colors.outlineVariant
-                : context.colors.primary,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                current?.$2 ?? 'All decks',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.bodyMedium!.copyWith(
-                  color: context.colors.onSurface,
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  current?.$2 ?? 'All decks',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ),
-            const Icon(Icons.arrow_drop_down, size: 18),
-          ],
+              const Icon(Icons.arrow_drop_down, size: 18),
+            ],
+          ),
         ),
       ),
     );
@@ -520,12 +511,6 @@ class _EpisodeRow extends StatelessWidget {
               IconButton.outlined(
                 tooltip: 'Play ${podcast.title}',
                 onPressed: onPlay,
-                color: context.colors.primary,
-                style: IconButton.styleFrom(
-                  shape: const CircleBorder(),
-                  side: BorderSide(color: context.colors.outlineVariant),
-                  backgroundColor: context.colors.surfaceContainerLowest,
-                ),
                 icon: const Icon(Icons.play_arrow_outlined),
               ),
               const SizedBox(width: Space.sm),
@@ -554,7 +539,9 @@ class _EpisodeRow extends StatelessWidget {
               ),
               Text(
                 clock(podcast.seconds),
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
               EpisodeMenu(podcast: podcast, onPlay: onPlay),
             ],
@@ -603,7 +590,9 @@ class EpisodeMenu extends StatelessWidget {
           value: 'delete',
           child: Text(
             'Delete',
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+            style: context.text.bodyMedium!.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
           ),
         ),
       ],
@@ -865,7 +854,9 @@ class PodcastRow extends StatelessWidget {
                     podcast.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: context.text.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -917,7 +908,7 @@ class PodcastRow extends StatelessWidget {
                   value: 'delete',
                   child: Text(
                     'Delete',
-                    style: TextStyle(
+                    style: context.text.bodyMedium!.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/format.dart';
 import '../core/layout.dart';
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 import '../domain/models.dart';
 import '../domain/stats.dart';
 import '../state/app_state.dart';
@@ -46,8 +47,14 @@ class MaterialDetailScreen extends StatefulWidget {
   State<MaterialDetailScreen> createState() => _MaterialDetailScreenState();
 }
 
-class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
+class _MaterialDetailScreenState extends State<MaterialDetailScreen>
+    with SingleTickerProviderStateMixin {
   late DeckTab _tab = widget.initialTab;
+  late final TabController _tabs = TabController(
+    length: DeckTab.values.length,
+    vsync: this,
+    initialIndex: widget.initialTab.index,
+  );
 
   @override
   void initState() {
@@ -58,14 +65,21 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
   @override
   void dispose() {
     deckTabRequests.removeListener(_onTabRequest);
+    _tabs.dispose();
     super.dispose();
+  }
+
+  /// Shows [tab], moving the tab bar's indicator with it.
+  void _go(DeckTab tab) {
+    setState(() => _tab = tab);
+    if (_tabs.index != tab.index) _tabs.animateTo(tab.index);
   }
 
   void _onTabRequest() {
     final t = deckTabRequests.value;
     if (t == null || !mounted) return;
     deckTabRequests.value = null;
-    setState(() => _tab = t);
+    _go(t);
   }
 
   Future<void> _pickExamDate(AppState s, StudyMaterial m) async {
@@ -114,7 +128,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
             children: [
               Icon(icon, size: 18, color: c),
               const SizedBox(width: Space.compact),
-              Text(label, style: TextStyle(color: c)),
+              Text(label, style: context.text.bodyMedium!.copyWith(color: c)),
             ],
           ),
         );
@@ -149,34 +163,39 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       DeckTab.quiz => _QuizTab(deck: m),
       DeckTab.tutor => TutorChat(
         materialId: m.id,
-        onViewNotes: () => setState(() => _tab = DeckTab.notes),
+        onViewNotes: () => _go(DeckTab.notes),
       ),
       DeckTab.podcast => _PodcastTab(deck: m),
       DeckTab.analytics => DeckAnalytics(deck: m),
     };
     return DeskFrame(
       where: 'Learning workspace',
-      compactBar: AppBar(actions: [_optionsMenu(s, m)]),
-      panel: true,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Head(
-              deck: m,
-              stats: stats,
-              tab: _tab,
-              side: side,
-              onTab: (t) => setState(() => _tab = t),
-              onExam: () => _pickExamDate(s, m),
-              menu: deskWide(context) ? _optionsMenu(s, m) : null,
+      child: CustomScrollView(
+        slivers: [
+          _DeckAppBar(
+            deck: m,
+            stats: stats,
+            controller: _tabs,
+            onTab: _go,
+            menu: _optionsMenu(s, m),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(side, Space.md, side, 0),
+              child: _Summary(
+                deck: m,
+                stats: stats,
+                onExam: () => _pickExamDate(s, m),
+              ),
             ),
-            Padding(
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
               padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xl),
               child: body,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -201,189 +220,21 @@ String monogram(String title) {
   return '${words[0][0]}${words[1][0]}'.toUpperCase();
 }
 
-class _Head extends StatelessWidget {
-  const _Head({
+/// The deck page's large app bar: back, the title that collapses as the page
+/// scrolls, the options menu, and the primary tab bar pinned beneath it.
+class _DeckAppBar extends StatelessWidget {
+  const _DeckAppBar({
     required this.deck,
     required this.stats,
-    required this.tab,
-    required this.side,
+    required this.controller,
     required this.onTab,
-    required this.onExam,
     required this.menu,
   });
   final StudyMaterial deck;
   final DeckStats stats;
-  final DeckTab tab;
-  final double side;
+  final TabController controller;
   final ValueChanged<DeckTab> onTab;
-  final VoidCallback onExam;
-  final Widget? menu;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final folders = s.foldersOf(deck.id);
-    final lastStudied = s.lastStudied(deck.id);
-    final wide = deskWide(context);
-    final where = folders.isEmpty
-        ? 'Unsorted'
-        : folders.map((f) => f.name).join(', ');
-    final exam = deck.examDate;
-
-    final crumb = Row(
-      children: [
-        if (wide)
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back),
-            label: const Text('Library'),
-          ),
-        if (wide) const SizedBox(width: Space.md),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: InkWell(
-              onTap: () => showFolderPickerSheet(context, deck.id),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.md),
-                child: Text(
-                  wide
-                      ? '${where.toUpperCase()} / SELECTED DECK'
-                      : where.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.labelSmall!.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        TextButton(
-          onPressed: onExam,
-          child: Text(
-            exam == null
-                ? 'Set exam date'
-                : 'Exam ${shortDate(exam, year: true)}',
-          ),
-        ),
-        ?menu,
-      ],
-    );
-
-    final cover = Container(
-      width: 52,
-      height: 52,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: context.colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(Radii.sm),
-        border: Border.all(color: context.colors.primary),
-      ),
-      child: Text(
-        monogram(deck.title),
-        style: context.text.labelLarge!.copyWith(
-          color: context.colors.onSurface,
-        ),
-      ),
-    );
-
-    final title = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(deck.title, style: context.text.headlineLarge!),
-        const SizedBox(height: Space.sm),
-        Text(
-          '${deck.kind.source} · Created ${shortDate(deck.createdAt, year: true)}'
-          ' · Last studied '
-          '${lastStudied == null ? '—' : formatLastStudied(lastStudied, s.now)}',
-          style: TextStyle(color: context.colors.onSurfaceVariant),
-        ),
-      ],
-    );
-
-    final progress = Column(
-      crossAxisAlignment: wide
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
-      children: [
-        Text(
-          stats.masteryLabel.toUpperCase(),
-          style: context.text.labelSmall!.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: Space.sm),
-        Text(
-          '${stats.mastered} / ${stats.total} mastered · ${stats.reviewed} reviewed',
-          style: TextStyle(color: context.colors.onSurfaceVariant),
-        ),
-      ],
-    );
-
-    return Container(
-      color: context.colors.surface,
-      padding: EdgeInsets.fromLTRB(side, Space.md, side, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          crumb,
-          const SizedBox(height: Space.md),
-          LayoutBuilder(
-            builder: (context, box) {
-              final row = box.maxWidth >= 720;
-              return row
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        cover,
-                        const SizedBox(width: Space.md),
-                        Expanded(child: title),
-                        const SizedBox(width: Space.lg),
-                        progress,
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            cover,
-                            const SizedBox(width: Space.md),
-                            Expanded(child: title),
-                          ],
-                        ),
-                        const SizedBox(height: Space.md),
-                        Align(alignment: Alignment.centerLeft, child: progress),
-                      ],
-                    );
-            },
-          ),
-          const SizedBox(height: Space.lg),
-          _TabStrip(
-            tab: tab,
-            onTab: onTab,
-            cards: stats.total,
-            questions: deck.quiz.length,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TabStrip extends StatelessWidget {
-  const _TabStrip({
-    required this.tab,
-    required this.onTab,
-    required this.cards,
-    required this.questions,
-  });
-  final DeckTab tab;
-  final ValueChanged<DeckTab> onTab;
-  final int cards;
-  final int questions;
+  final Widget menu;
 
   static const _labels = {
     DeckTab.notes: ('Notes', Icons.description_outlined),
@@ -395,78 +246,159 @@ class _TabStrip extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: context.colors.outlineVariant)),
-    ),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
+  Widget build(BuildContext context) {
+    final counts = {
+      DeckTab.flashcards: stats.total,
+      DeckTab.quiz: deck.quiz.length,
+    };
+    return SliverAppBar.large(
+      // The window's own top bar (or the status bar) is already above.
+      primary: false,
+      pinned: true,
+      leading: IconButton(
+        tooltip: 'Back to Library',
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      title: Text(deck.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actions: [
+        menu,
+        const SizedBox(width: Space.xs),
+      ],
+      bottom: TabBar(
+        controller: controller,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        onTap: (i) => onTab(DeckTab.values[i]),
+        tabs: [
           for (final t in DeckTab.values)
-            Semantics(
-              button: true,
-              selected: t == tab,
-              child: InkWell(
-                onTap: () => onTab(t),
-                child: AnimatedContainer(
-                  duration: Motion.fast,
-                  margin: const EdgeInsets.only(right: Space.lg),
-                  padding: const EdgeInsets.symmetric(vertical: Space.md),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: t == tab
-                            ? context.colors.primary
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _labels[t]!.$2,
-                        size: 18,
-                        color: t == tab
-                            ? context.colors.onSurface
-                            : context.colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Text(
-                        _labels[t]!.$1,
-                        style: TextStyle(
-                          fontWeight: t == tab
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: t == tab
-                              ? context.colors.onSurface
-                              : context.colors.onSurfaceVariant,
-                        ),
-                      ),
-                      if (t == DeckTab.flashcards && cards > 0) ...[
-                        const SizedBox(width: Space.sm),
-                        Text('$cards', style: _count(context, t == tab)),
-                      ],
-                      if (t == DeckTab.quiz && questions > 0) ...[
-                        const SizedBox(width: Space.sm),
-                        Text('$questions', style: _count(context, t == tab)),
-                      ],
-                    ],
-                  ),
-                ),
+            Tab(
+              icon: Icon(_labels[t]!.$2),
+              iconMargin: const EdgeInsets.only(bottom: Space.xs),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_labels[t]!.$1),
+                  if ((counts[t] ?? 0) > 0) ...[
+                    const SizedBox(width: Space.sm),
+                    Text('${counts[t]}'),
+                  ],
+                ],
               ),
             ),
         ],
       ),
-    ),
-  );
+    );
+  }
+}
 
-  TextStyle _count(BuildContext context, bool on) => TextStyle(
-    color: on ? context.colors.onSurface : context.colors.onSurfaceVariant,
-    fontWeight: on ? FontWeight.w700 : FontWeight.w400,
-  );
+/// What the deck is: cover, where it came from, where it is filed, the exam
+/// date and how far along it is.
+class _Summary extends StatelessWidget {
+  const _Summary({
+    required this.deck,
+    required this.stats,
+    required this.onExam,
+  });
+  final StudyMaterial deck;
+  final DeckStats stats;
+  final VoidCallback onExam;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final folders = s.foldersOf(deck.id);
+    final lastStudied = s.lastStudied(deck.id);
+    final where = folders.isEmpty
+        ? 'Unsorted'
+        : folders.map((f) => f.name).join(', ');
+    final exam = deck.examDate;
+    final progress = stats.total == 0 ? 0.0 : stats.mastered / stats.total;
+    final scheme = context.colors;
+
+    final cover = Container(
+      width: 56,
+      height: 56,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: AppShape.largeBorder,
+      ),
+      child: Text(
+        monogram(deck.title),
+        style: context.text.titleMedium!.copyWith(
+          color: scheme.onPrimaryContainer,
+        ),
+      ),
+    );
+
+    return Card.filled(
+      child: Padding(
+        padding: const EdgeInsets.all(Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                cover,
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        stats.masteryLabel,
+                        style: context.text.titleMedium!,
+                      ),
+                      Text(
+                        '${deck.kind.source} · Created '
+                        '${shortDate(deck.createdAt, year: true)} · Last '
+                        'studied ${lastStudied == null ? '—' : formatLastStudied(lastStudied, s.now)}',
+                        style: context.text.bodyMedium!.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.md),
+            LinearProgressIndicator(value: progress),
+            const SizedBox(height: Space.sm),
+            Text(
+              '${stats.mastered} / ${stats.total} mastered · '
+              '${stats.reviewed} reviewed',
+              style: context.text.bodySmall!.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.folder_outlined),
+                  label: Text(where),
+                  onPressed: () => showFolderPickerSheet(context, deck.id),
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.event_outlined),
+                  label: Text(
+                    exam == null
+                        ? 'Set exam date'
+                        : 'Exam ${shortDate(exam, year: true)}',
+                  ),
+                  onPressed: onExam,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Main column and side column; stacks them when there is not room.
@@ -518,7 +450,12 @@ class _Empty extends StatelessWidget {
         const SizedBox(height: Space.compact),
         Text(title, style: context.text.titleMedium!),
         const SizedBox(height: Space.xs),
-        Text(body, style: TextStyle(color: context.colors.onSurfaceVariant)),
+        Text(
+          body,
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: Space.md),
         Wrap(
           spacing: Space.sm,
@@ -714,7 +651,7 @@ class _NotesTabState extends State<_NotesTab> {
                     if (headings.isEmpty)
                       Text(
                         'These notes have no headings yet.',
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: context.colors.onSurfaceVariant,
                         ),
                       )
@@ -744,7 +681,9 @@ class _NotesTabState extends State<_NotesTab> {
                       '${cards == 1 ? 'flashcard' : 'flashcards'} and '
                       '${deck.quiz.length} quiz '
                       '${deck.quiz.length == 1 ? 'question' : 'questions'}.',
-                      style: TextStyle(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -762,13 +701,17 @@ class _NotesTabState extends State<_NotesTab> {
                         deck.sourceRef,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
+                        style: context.text.bodyMedium!.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                     const SizedBox(height: Space.sm),
                     Text(
                       'Created ${shortDate(deck.createdAt, year: true)}',
-                      style: TextStyle(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -948,7 +891,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
             child: Center(
               child: Text(
                 'No flashcards yet.',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
           )
@@ -985,24 +930,9 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                     _query = v;
                     _page = 0;
                   }),
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     hintText: 'Search questions and answers',
-                    prefixIcon: const Icon(Icons.search, size: 18),
-                    isDense: true,
-                    filled: true,
-                    fillColor: context.colors.surfaceContainerLowest,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.md),
-                      borderSide: BorderSide(
-                        color: context.colors.outlineVariant,
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.md),
-                      borderSide: BorderSide(
-                        color: context.colors.outlineVariant,
-                      ),
-                    ),
+                    prefixIcon: Icon(Icons.search),
                   ),
                 ),
               );
@@ -1025,12 +955,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
             },
           ),
           const SizedBox(height: Space.md),
-          Container(
-            decoration: BoxDecoration(
-              color: context.colors.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: context.colors.outlineVariant),
-            ),
+          Card.outlined(
             clipBehavior: Clip.antiAlias,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1069,7 +994,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                     child: Center(
                       child: Text(
                         'No cards match.',
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: context.colors.onSurfaceVariant,
                         ),
                       ),
@@ -1214,7 +1139,9 @@ class _CardTile extends StatelessWidget {
                       card.back,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -1455,31 +1382,30 @@ class _QuizTabState extends State<_QuizTab> {
                     const SizedBox(height: Space.sm),
                     Text(
                       'Work through all ${quiz.length} questions at your own pace.',
-                      style: TextStyle(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                     const Divider(height: Space.xl),
-                    _SettingRow(
-                      label: 'Questions',
-                      child: Text(
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Questions'),
+                      trailing: Text(
                         '${quiz.length}',
-                        style: context.text.labelSmall!.copyWith(
-                          color: context.colors.onSurface,
-                        ),
+                        style: context.text.labelLarge!,
                       ),
                     ),
-                    _SettingRow(
-                      label: 'Shuffle',
-                      child: _Toggle(
-                        on: _shuffle,
-                        onTap: () => setState(() => _shuffle = !_shuffle),
-                      ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Shuffle'),
+                      value: _shuffle,
+                      onChanged: (v) => setState(() => _shuffle = v),
                     ),
-                    _SettingRow(
-                      label: 'Socratic guidance',
-                      child: _Toggle(
-                        on: s.socratic,
-                        onTap: () => s.setSocratic(!s.socratic),
-                      ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Socratic guidance'),
+                      value: s.socratic,
+                      onChanged: s.setSocratic,
                     ),
                     const SizedBox(height: Space.md),
                     Align(
@@ -1515,7 +1441,9 @@ class _QuizTabState extends State<_QuizTab> {
                           '${results.length == 1 ? 'attempt' : 'attempts'} · '
                           'last ${(results.last.score * 100).round()}% in '
                           '${clock(results.last.seconds)}',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -1523,63 +1451,6 @@ class _QuizTabState extends State<_QuizTab> {
       ],
     );
   }
-}
-
-class _SettingRow extends StatelessWidget {
-  const _SettingRow({required this.label, required this.child});
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.sm),
-    child: Row(
-      children: [
-        Expanded(child: Text(label)),
-        child,
-      ],
-    ),
-  );
-}
-
-/// A small On/Off button for session options.
-class _Toggle extends StatelessWidget {
-  const _Toggle({required this.on, required this.onTap});
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    toggled: on,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.sm),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.compact,
-          vertical: 14,
-        ),
-        decoration: BoxDecoration(
-          color: on
-              ? context.colors.secondaryContainer
-              : context.colors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(Radii.sm),
-          border: Border.all(
-            color: on ? context.colors.primary : context.colors.outlineVariant,
-          ),
-        ),
-        child: Text(
-          on ? 'On' : 'Off',
-          style: context.text.titleSmall!.copyWith(
-            color: on
-                ? context.colors.primary
-                : context.colors.onSurfaceVariant,
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _QuestionCard extends StatelessWidget {
@@ -1658,7 +1529,7 @@ class _QuestionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         q.options[o],
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           fontWeight: showKey && o == q.correctIndex
                               ? FontWeight.w600
                               : FontWeight.w400,

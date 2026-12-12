@@ -197,13 +197,13 @@ void main() {
           localPosition: Offset.zero,
           globalPosition: Offset.zero,
         );
-        expect(border(), Colors.transparent);
+        expect(border().a, 0);
         _target(tester).onDragEntered!(details);
         await tester.pumpAndSettle();
-        expect(border(), isNot(Colors.transparent));
+        expect(border().a, isNot(0));
         _target(tester).onDragExited!(details);
         await tester.pumpAndSettle();
-        expect(border(), Colors.transparent);
+        expect(border().a, 0);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }

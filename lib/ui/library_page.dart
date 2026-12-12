@@ -250,21 +250,6 @@ class LibraryPageState extends State<LibraryPage> {
 
 // ---- List pane ----------------------------------------------------------------
 
-double _boldWidth(BuildContext context, String text) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style
-          .copyWith(fontWeight: FontWeight.w700),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final width = painter.width.ceilToDouble() + 1;
-  painter.dispose();
-  return width;
-}
-
 class _ListPane extends StatelessWidget {
   const _ListPane({
     required this.decks,
@@ -323,50 +308,6 @@ class _ListPane extends StatelessWidget {
             for (final f in folders)
               if (f.name.toLowerCase().contains(q)) f,
           ];
-    Widget tabLabel(String text, int count, int index) => Semantics(
-      button: true,
-      selected: tab == index,
-      child: InkWell(
-        onTap: () => onTab(index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          margin: const EdgeInsets.only(right: Space.lg),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: tab == index
-                    ? context.colors.primary
-                    : Colors.transparent,
-                width: 2,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // The bold width is reserved, so choosing a tab never nudges
-              // its neighbours sideways.
-              SizedBox(
-                width: _boldWidth(context, text),
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontWeight: tab == index
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                    color: tab == index
-                        ? context.colors.onSurface
-                        : context.colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(width: Space.sm),
-              Text(count.toString().padLeft(2, '0'), style: label),
-            ],
-          ),
-        ),
-      ),
-    );
     return ColoredBox(
       color: context.colors.surfaceContainer,
       child: Column(
@@ -435,22 +376,20 @@ class _ListPane extends StatelessWidget {
                                 onQuery();
                               },
                             ),
-                      filled: true,
-                      fillColor: context.colors.surfaceContainerLowest,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: Space.compact,
-                      ),
                     ),
                   ),
                 ),
-                // The tabs carry 10px of their own hit area above the label.
-                const SizedBox(height: Space.lg - 10),
-                Wrap(
-                  children: [
-                    tabLabel('All decks', s.materials.length, 0),
-                    tabLabel('Folders', folders.length, 1),
-                    tabLabel('Audio', s.podcasts.length, 2),
+                const SizedBox(height: Space.md),
+                PillTabs(
+                  labels: const ['All decks', 'Folders', 'Audio'],
+                  counts: [
+                    s.materials.length,
+                    folders.length,
+                    s.podcasts.length,
                   ],
+                  scrollable: false,
+                  selected: tab,
+                  onSelected: onTab,
                 ),
               ],
             ),
@@ -578,7 +517,7 @@ class _ListPane extends StatelessWidget {
                         '${clock(p.seconds)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: context.colors.onSurfaceVariant,
                         ),
                       ),
@@ -669,7 +608,7 @@ class _ListPane extends StatelessWidget {
                         ),
                         Text(
                           '$n ${n == 1 ? 'deck' : 'decks'}',
-                          style: TextStyle(
+                          style: context.text.bodyMedium!.copyWith(
                             color: context.colors.onSurfaceVariant,
                           ),
                         ),
@@ -719,7 +658,9 @@ class _AudioPane extends StatelessWidget {
               none
                   ? 'Turn any deck into a study podcast you can listen to anywhere.'
                   : 'Pick an episode to listen.',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             if (none) ...[
               const SizedBox(height: Space.md),
@@ -768,7 +709,9 @@ class _FolderPane extends StatelessWidget {
               none
                   ? 'Folders group decks, like a course or a subject.'
                   : 'Pick a folder to see its decks.',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             if (none) ...[
               const SizedBox(height: Space.md),
@@ -801,7 +744,12 @@ class _ListEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(Gutter.pane),
-    child: Text(text, style: TextStyle(color: context.colors.onSurfaceVariant)),
+    child: Text(
+      text,
+      style: context.text.bodyMedium!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
+    ),
   );
 }
 
@@ -948,7 +896,7 @@ class _DeckRow extends StatelessWidget {
                               '${kindLabel(deck.kind)} · ${folder?.name ?? 'Unsorted'}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
+                              style: context.text.bodyMedium!.copyWith(
                                 color: context.colors.onSurfaceVariant,
                               ),
                             ),
@@ -1070,7 +1018,7 @@ class DeckMenu extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: c),
             const SizedBox(width: Space.compact),
-            Text(text, style: TextStyle(color: c)),
+            Text(text, style: context.text.bodyMedium!.copyWith(color: c)),
           ],
         ),
       );
@@ -1132,28 +1080,32 @@ class _DetailPane extends StatelessWidget {
     final deck = this.deck;
     final s = context.watch<AppState>();
     if (!s.loaded) return const SizedBox();
-    final label = context.text.labelSmall!.copyWith(
-      color: context.colors.onSurfaceVariant,
-    );
+    final scheme = context.colors;
     final showList = !listOpen
-        ? Padding(
-            padding: const EdgeInsets.only(right: Space.sm),
-            child: IconButton(
-              tooltip: 'Show the list',
-              onPressed: onShowList,
-              icon: const Icon(Icons.vertical_split_outlined, size: 20),
-              color: context.colors.onSurfaceVariant,
-            ),
+        ? IconButton(
+            tooltip: 'Show the list',
+            onPressed: onShowList,
+            icon: const Icon(Icons.vertical_split_outlined),
           )
         : const SizedBox.shrink();
     if (deck == null) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 40),
+        padding: const EdgeInsets.fromLTRB(
+          Gutter.page,
+          Space.md,
+          Gutter.page,
+          Space.xl,
+        ),
         children: [
           Row(
             children: [
               showList,
-              Text('SELECTED DECK', style: label),
+              Text(
+                'Selected deck',
+                style: context.text.labelLarge!.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: Space.lg),
@@ -1162,7 +1114,9 @@ class _DetailPane extends StatelessWidget {
           else
             Text(
               'Nothing matches your search.',
-              style: TextStyle(color: context.colors.onSurfaceVariant),
+              style: context.text.bodyLarge!.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
         ],
       );
@@ -1176,12 +1130,12 @@ class _DetailPane extends StatelessWidget {
         : summary.split(RegExp(r'(?<=[.!?])\s')).first;
     final making = deck.status == MaterialStatus.processing;
     final status = making
-        ? 'MAKING CARDS'
+        ? 'Making cards'
         : stats.total == 0
-        ? 'NO CARDS YET'
+        ? 'No cards yet'
         : due.isEmpty
-        ? 'CAUGHT UP'
-        : 'READY TO STUDY';
+        ? 'Caught up'
+        : 'Ready to study';
 
     // The one action: the deck's own page, where notes, flashcards, the
     // quiz, the tutor, the podcast and the analytics live.
@@ -1189,19 +1143,41 @@ class _DetailPane extends StatelessWidget {
         ? null
         : () => openDeck(context, deck.id);
 
+    Widget fact(IconData icon, String text) =>
+        Chip(avatar: Icon(icon), label: Text(text));
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Gutter.page, 24, Gutter.page, 24),
+      padding: const EdgeInsets.fromLTRB(
+        Gutter.page,
+        Space.md,
+        Gutter.page,
+        Space.lg,
+      ),
       children: [
         Row(
           children: [
             showList,
-            Expanded(child: Text('SELECTED DECK', style: label)),
-            Text(status, style: label),
-            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Text(
+                'Selected deck',
+                style: context.text.labelLarge!.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            Chip(
+              label: Text(status),
+              backgroundColor: scheme.secondaryContainer,
+              labelStyle: context.text.labelMedium!.copyWith(
+                color: scheme.onSecondaryContainer,
+              ),
+              side: BorderSide.none,
+            ),
+            const SizedBox(width: Space.xs),
             DeckMenu(deck: deck),
           ],
         ),
-        const SizedBox(height: Space.lg),
+        const SizedBox(height: Space.md),
         LayoutBuilder(
           builder: (context, box) {
             final title = Column(
@@ -1211,17 +1187,17 @@ class _DetailPane extends StatelessWidget {
                   deck.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: context.text.displayMedium!.copyWith(
-                    color: context.colors.onSurface,
+                  style: context.text.headlineLarge!.copyWith(
+                    color: scheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: Space.compact),
+                const SizedBox(height: Space.sm),
                 Text(
                   blurb,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: context.text.titleMedium!.copyWith(
-                    color: context.colors.onSurfaceVariant,
+                  style: context.text.bodyLarge!.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1229,9 +1205,8 @@ class _DetailPane extends StatelessWidget {
             final action = FilledButton.icon(
               onPressed: onAction,
               iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward, size: 18),
+              icon: const Icon(Icons.arrow_forward),
               label: Text(making ? 'Making cards…' : 'Open deck'),
-              style: FilledButton.styleFrom(),
             );
             return box.maxWidth >= 640
                 ? Row(
@@ -1253,28 +1228,42 @@ class _DetailPane extends StatelessWidget {
           },
         ),
         const SizedBox(height: Space.md),
-        Text(
-          '${stats.total} ${_count(stats.total, 'flashcard', 'flashcards')}'
-          '  ·  ${deck.quiz.length} '
-          '${_count(deck.quiz.length, 'question', 'questions')}'
-          '  ·  ${podcasts.length} '
-          '${_count(podcasts.length, 'podcast', 'podcasts')}'
-          '  ·  ${due.length} due',
-          style: TextStyle(color: context.colors.onSurfaceVariant),
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.sm,
+          children: [
+            fact(
+              Icons.layers_outlined,
+              '${stats.total} ${_count(stats.total, 'flashcard', 'flashcards')}',
+            ),
+            fact(
+              Icons.checklist,
+              '${deck.quiz.length} '
+              '${_count(deck.quiz.length, 'question', 'questions')}',
+            ),
+            fact(
+              Icons.headphones,
+              '${podcasts.length} '
+              '${_count(podcasts.length, 'podcast', 'podcasts')}',
+            ),
+            fact(Icons.schedule, '${due.length} due'),
+          ],
         ),
         const SizedBox(height: Space.lg),
         DeckAnalytics(deck: deck, embedded: true),
         const SizedBox(height: Space.lg),
         Text(
-          'LAST STUDIED / ${_lastStudied(s.lastStudied(deck.id), s.now)}',
-          style: label,
+          'Last studied: ${_lastStudied(s.lastStudied(deck.id), s.now)}',
+          style: context.text.labelMedium!.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
   }
 
   String _lastStudied(DateTime? t, DateTime now) {
-    if (t == null) return 'NEVER';
+    if (t == null) return 'never';
     final h = t.hour.toString().padLeft(2, '0');
     final m = t.minute.toString().padLeft(2, '0');
     final day = _dayWord(t, now);

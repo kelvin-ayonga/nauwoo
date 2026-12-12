@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 import '../state/app_state.dart';
 import 'desk.dart';
 import '../theme/app_color_scheme.dart';
@@ -53,7 +54,7 @@ class _TutorChatState extends State<TutorChat> {
 
     final conversation = messages.isNotEmpty || busy;
     final main = Panel(
-      padding: const EdgeInsets.all(Space.lg),
+      padding: const EdgeInsets.all(Space.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -64,12 +65,12 @@ class _TutorChatState extends State<TutorChat> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: context.colors.secondaryContainer,
-                    borderRadius: BorderRadius.circular(Radii.md),
+                    color: context.colors.primaryContainer,
+                    borderRadius: AppShape.mediumBorder,
                   ),
                   child: Icon(
                     Icons.auto_awesome,
-                    color: context.colors.primary,
+                    color: context.colors.onPrimaryContainer,
                   ),
                 ),
                 const SizedBox(width: Space.md),
@@ -85,7 +86,7 @@ class _TutorChatState extends State<TutorChat> {
                       Text(
                         'Explore a concept, try a scenario, or ask for a '
                         'gentler explanation.',
-                        style: TextStyle(
+                        style: context.text.bodyMedium!.copyWith(
                           color: context.colors.onSurfaceVariant,
                         ),
                       ),
@@ -134,11 +135,11 @@ class _TutorChatState extends State<TutorChat> {
               const SizedBox(height: Space.md),
               Text('Reasoning comes first.', style: context.text.titleLarge!),
               const SizedBox(height: Space.md),
-              const Text(
+              Text(
                 'With Socratic guidance on, the tutor asks focused questions '
                 'before offering a full explanation. You can switch it off at '
                 'any time.',
-                style: TextStyle(height: 1.45),
+                style: context.text.bodyMedium!.copyWith(height: 1.45),
               ),
               const Divider(height: Space.xl),
               Row(
@@ -167,7 +168,9 @@ class _TutorChatState extends State<TutorChat> {
                 'Deck notes · $cards ${cards == 1 ? 'flashcard' : 'flashcards'}'
                 ' · $questions quiz '
                 '${questions == 1 ? 'question' : 'questions'}',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
               if (widget.onViewNotes != null) ...[
                 const SizedBox(height: Space.md),
@@ -236,30 +239,28 @@ class _Suggestion extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: text,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.card),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 14),
-        decoration: BoxDecoration(
-          color: context.colors.surfaceContainer,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: context.colors.outlineVariant),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Eyebrow(label),
-                  const SizedBox(height: Space.xs),
-                  Text(text, style: context.text.bodyLarge!),
-                ],
+    child: Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.md),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Eyebrow(label),
+                    const SizedBox(height: Space.xs),
+                    Text(text, style: context.text.bodyLarge!),
+                  ],
+                ),
               ),
-            ),
-            Icon(Icons.north_east, size: 16, color: context.colors.onSurface),
-          ],
+              Icon(Icons.north_east, size: 20, color: context.colors.onSurface),
+            ],
+          ),
         ),
       ),
     ),
@@ -277,49 +278,47 @@ class _Composer extends StatelessWidget {
   final ValueChanged<String> onSend;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(Space.compact),
-    decoration: BoxDecoration(
-      color: context.colors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: context.colors.primary, width: 1.5),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          controller: controller,
-          minLines: 2,
-          maxLines: 5,
-          textInputAction: TextInputAction.send,
-          onSubmitted: onSend,
-          decoration: const InputDecoration(
-            hintText: 'Ask the AI tutor anything…',
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: false,
+  Widget build(BuildContext context) => Card.filled(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(Space.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: controller,
+            minLines: 2,
+            maxLines: 5,
+            textInputAction: TextInputAction.send,
+            onSubmitted: onSend,
+            decoration: const InputDecoration(
+              hintText: 'Ask the AI tutor anything…',
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
+            ),
           ),
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'ENTER / SEND',
-                style: context.text.labelSmall!.copyWith(
-                  color: context.colors.onSurfaceVariant,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'ENTER / SEND',
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-            DeskButton(
-              label: 'Send',
-              icon: Icons.arrow_upward,
-              primary: true,
-              onPressed: busy ? null : () => onSend(controller.text),
-            ),
-          ],
-        ),
-      ],
+              DeskButton(
+                label: 'Send',
+                icon: Icons.arrow_upward,
+                primary: true,
+                onPressed: busy ? null : () => onSend(controller.text),
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -332,27 +331,28 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: fromUser ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      margin: const EdgeInsets.only(bottom: Space.compact),
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.md,
-        vertical: Space.compact,
-      ),
+    child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
-      decoration: BoxDecoration(
+      child: Card(
+        elevation: 0,
+        margin: const EdgeInsets.only(bottom: Space.sm),
         color: fromUser
-            ? context.colors.primary
-            : context.colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(Radii.lg),
-        border: fromUser
-            ? null
-            : Border.all(color: context.colors.outlineVariant),
-      ),
-      child: SelectableText(
-        text,
-        style: TextStyle(
-          color: fromUser ? context.colors.onPrimary : context.colors.onSurface,
-          height: 1.4,
+            ? context.colors.primaryContainer
+            : context.colors.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(borderRadius: AppShape.largeBorder),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.md,
+            vertical: Space.compact,
+          ),
+          child: SelectableText(
+            text,
+            style: context.text.bodyLarge!.copyWith(
+              color: fromUser
+                  ? context.colors.onPrimaryContainer
+                  : context.colors.onSurface,
+            ),
+          ),
         ),
       ),
     ),

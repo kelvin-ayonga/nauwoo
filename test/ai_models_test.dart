@@ -838,7 +838,7 @@ void main() {
       final ai = await pump(tester);
       await tester.tap(find.text('AI models'));
       await tester.pumpAndSettle();
-      expect(find.text('NOT CONNECTED'), findsNWidgets(4));
+      expect(find.text('Not connected'), findsNWidgets(4));
       expect(
         find.text(
           'Connect a provider above to choose models.',
@@ -855,7 +855,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Connect').first);
       await tester.pumpAndSettle();
       expect(ai.isConnected(LlmProvider.anthropic), isTrue);
-      expect(find.text('CONNECTED'), findsOneWidget);
+      expect(find.text('Connected'), findsOneWidget);
       Finder picker() => find.byWidgetPredicate(
         (w) =>
             w.key is ValueKey &&

@@ -52,13 +52,6 @@ class _MyDecksPageState extends State<MyDecksPage> {
             onPressed: () => showCreateMaterialSheet(context),
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Create deck'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, Control.height),
-              backgroundColor: context.colors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Radii.card),
-              ),
-            ),
           ),
         ),
         const SizedBox(height: Space.md),
@@ -99,7 +92,9 @@ class _MyDecksPageState extends State<MyDecksPage> {
             child: Center(
               child: Text(
                 'You have no decks yet. Create one to get started.',
-                style: TextStyle(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
           )
@@ -121,28 +116,25 @@ class _MyDecksPageState extends State<MyDecksPage> {
     );
   }
 
-  Widget _viewToggle() => Container(
-    decoration: BoxDecoration(
-      color: context.colors.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(Radii.lg),
-      border: Border.all(color: context.colors.outlineVariant),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (grid, icon, tip) in [
-          (true, Icons.grid_view, 'Grid view'),
-          (false, Icons.view_list, 'List view'),
-        ])
-          IconButton(
-            tooltip: tip,
-            color: _grid == grid
-                ? context.colors.primary
-                : context.colors.onSurfaceVariant,
-            onPressed: () => setState(() => _grid = grid),
-            icon: Icon(icon, size: 20),
-          ),
-      ],
-    ),
+  Widget _viewToggle() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final (grid, icon, tip) in [
+        (true, Icons.grid_view, 'Grid view'),
+        (false, Icons.view_list, 'List view'),
+      ])
+        IconButton(
+          tooltip: tip,
+          isSelected: _grid == grid,
+          style: _grid == grid
+              ? IconButton.styleFrom(
+                  backgroundColor: context.colors.secondaryContainer,
+                  foregroundColor: context.colors.onSecondaryContainer,
+                )
+              : null,
+          onPressed: () => setState(() => _grid = grid),
+          icon: Icon(icon),
+        ),
+    ],
   );
 }

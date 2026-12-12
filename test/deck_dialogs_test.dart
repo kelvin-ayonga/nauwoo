@@ -119,7 +119,7 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(s.materialById(id)!.title, 'Botany');
-      expect(find.text('Botany'), findsOneWidget);
+      expect(find.text('Botany'), findsWidgets);
     });
 
     testWidgets('Move puts the deck in one folder, or back to Unsorted', (

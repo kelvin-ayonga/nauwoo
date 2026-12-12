@@ -5,69 +5,73 @@ that implements it is named next to each part.
 
 ## 1. Layout
 
+The layout follows the Material 3 window classes (`WindowSize` in
+`lib/theme/app_tokens.dart`).
+
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ nauwoo. │ PERSONAL / LIBRARY         ⌕ Search everywhere ⌘K  STREAK / 07  (G) │ Top bar, 64
-├────┬─────────────────────────┬───────────────────────────────────────────┤
-│ ▤  │ 01 / LIBRARY         ▯  │ 02 / SELECTED DECK      READY TO STUDY  …  │
-│Lib │ A place for your        │ Deck title (44, light)        [Open deck ↗]│
-│ ▥  │ thinking.               │ one-line summary                           │
-│Cards│ [ Search decks…   / ]  │ ┌───────────── cover drawing ────────────┐ │
-│ ☑  │ All decks 03  Folders   │ └────────────────────────────────────────┘ │
-│Quiz│ ┃ EC  Deck one       →  │ 28 FLASHCARDS │ 14 QUESTIONS │ 03 │ 68% ▬  │
-│ ♪  │   28 CARDS / 14 Q TODAY │ ┌ Flashcards │ Take a quiz │ View notes ──┐ │
-│Aud │ ─────────────────────── │ │ QUICK RECALL                  01 / 28  │ │
-│ ▭  │   BI  Deck two      …   │ │ The next due question…                 │ │
-│Fold│                         │ │ [Study flashcards →]    Reveal answer  │ │
-│ ▮  │ [+ Create deck from …]  │ └────────────────────────────────────────┘ │
-│Ins │ [🎙 Capture a recording]│ [🎧 Listen to this deck] [⏱ Make time…]    │
-│ ?  │ LOCAL WORKSPACE · SAVED │ BUILT FROM NOTES      LAST STUDIED / TODAY │
-│ ⚙  │                         │                                            │
-└────┴─────────────────────────┴───────────────────────────────────────────┘
- rail 80        list pane 36% (360–520, foldable)          detail pane
+compact < 600dp            medium 600-839dp           expanded >= 840dp
+┌──────────────────┐   ┌────┬─────────────────┐   ┌──────────┬───────────────┐
+│ nauwoo.   ⌕  ⚙   │   │ Top bar (AppBar)     │   │ Top bar (AppBar)         │
+├──────────────────┤   ├────┬─────────────────┤   ├──────────┬───────────────┤
+│                  │   │Rail│                 │   │ Drawer   │               │
+│   one pane       │   │    │  page           │   │ 304 wide │  page / list +│
+│                  │   │    │                 │   │          │  detail       │
+├──────────────────┤   └────┴─────────────────┘   └──────────┴───────────────┘
+│ NavigationBar 80 │
+└──────────────────┘
+ margins 16            margins 24                 margins 24
 ```
 
-- **Top bar** (`desktop_chrome.dart`, `TopBar`): wordmark, a mono line saying
-  where you are, search (opens the command palette), streak, profile.
-- **Rail** (`NavRail`): Library, Cards, Quizzes, Audio, Folders, Insights, and
-  Help and Settings at the bottom. The active item sits on a tinted square. A
-  dot on Cards means cards are due.
+- **Navigation** (`lib/ui/app_navigation.dart`): `NavBar` is a `NavigationBar`
+  (Library, Cards, Quizzes, Focus, Analytics) on compact windows, `NavRail` is
+  a `NavigationRail` on medium windows and a 304dp `NavigationDrawer` (with My
+  decks and Settings) on expanded ones. A badge on Cards means cards are due.
+  Folders and Audio are tabs of the Library.
+- **Top bar** (`TopBar`, an `AppBar`): wordmark, the page title, search (opens
+  the command palette), the streak and the profile menu. On compact windows
+  the home shell uses a plain `AppBar` with the wordmark, search and settings.
 - **Library** (`library_page.dart`): list on the left, selected deck on the
-  right. ⌘/Ctrl B folds the list so the deck gets the whole width. Below 920
-  wide it becomes the plain deck list (also on phones).
-- Other pages (Cards, Quizzes, Audio, Insights, Settings) fill the space
-  right of the rail; content is centred and capped at 1120.
+  right from 720dp. ⌘/Ctrl B folds the list so the deck gets the whole width.
+  Below 720 it is the plain deck list (also on phones).
+- Other pages fill the space beside the navigation; content is capped at 1120
+  (1400 for deck lists). Margins come from `pageGutter(context)`.
 - **Window controls** are the operating system's own.
 
-## 2. Tokens (`lib/core/tokens.dart`, `theme.dart`, `appearance.dart`)
+## 2. Tokens (`lib/theme/`, with aliases in `lib/core/tokens.dart`)
 
 ### Colour
-A quiet forest-and-paper palette. Structure comes from hairlines and tint, not
-shadows.
+One seed colour, `#3A5F8A`, generates the whole light and dark scheme through
+`ColorScheme.fromSeed`. Widgets read `context.colors` and never write a hex.
+Structure comes from tonal surfaces and outlines, not shadows.
 
-| Role | Token | Value |
-|---|---|---|
-| Text, darkest surfaces | `ink` | #1B3A31 |
-| Secondary text | `muted` | #5F7369 |
-| Accent (buttons, active tab, progress) | `accent` | #2F5D50 |
-| Accent text and outlines | `accentDeep` | #24493F |
-| Selected row, active rail item, chips | `tint` | #E2EAE0 |
-| Page | `paper` | #F6F7F1 |
-| List pane | `panel` | #EEF1E8 |
-| Hairlines | `line` | #D7DDD0 |
-| Cards, fields | `card` | #FBFCF8 |
-| Learned (secondary green) | `mintDeep` | #3E7566 |
-| Success / warning / danger / info | `Status.*` | #0C7F58 / #B45309 / #D92D20 / #2563EB |
+| Role | `ColorScheme` role |
+|---|---|
+| Text | `onSurface`; secondary `onSurfaceVariant` |
+| Accent (filled buttons, active tab, progress) | `primary` / `onPrimary` |
+| Selected row, active nav item, chips | `secondaryContainer` / `onSecondaryContainer` |
+| Page | `surface` |
+| List pane, rail, tab strips | `surfaceContainerLow` / `surfaceContainer` |
+| Cards, fields | `surfaceContainerLowest` |
+| Dialogs, menus | `surfaceContainerHigh` |
+| Borders | `outlineVariant` (strong: `outline`) |
+| Destructive and wrong | `error` / `errorContainer` |
+| Success, warning, info | `context.status.*` (a `ThemeExtension`: #0C7F58, #B45309, #2563EB in light, adjusted in dark) |
+
+Contrast for every text/background pair is tested for AA in both themes
+(`test/design_system_test.dart`).
 
 ### Typography
-System font for reading (SF Pro, Segoe UI). A monospace face (Menlo, Consolas)
-for small markers: counts, dates, key hints, "01 / LIBRARY". Big titles are
-light (400–500); labels and buttons are 500–600. Scale: 12, 14, 16, 18, 22, 28,
-with 32 and 44 for figures and deck titles.
+System font, nothing bundled. Only the 15 Material 3 roles are used
+(`context.text.displayLarge` … `labelSmall`): display 57/45/36, headline
+32/28/24, title 22/16/14, body 16/14/12, label 14/12/11, with the spec's line
+heights and weights. Small markers (counts, dates, key hints) are `labelSmall`
+in capitals. Text follows the system and in-app text scale.
 
 ### Spacing, radii, motion
-8pt grid (`Space`). Corners are small: 6 for buttons and fields, 8–10 for
-cards, 12 for dialogs. Motion: 150 / 220 / 300 ms, ease-out.
+4dp grid (`Space`: 4, 8, 12, 16, 24, 32, 48). Seven corner levels only: 0, 4,
+8, 12 (cards), 16, 28 (dialogs and sheets) and full (buttons). Elevation is
+tonal (0, 1, 3, 6, 8, 12dp). Motion: 150-500 ms with the emphasized curves.
+Every tap target is at least 48dp (`test/touch_target_test.dart`).
 
 ### Density and text size
 Comfortable or Compact, and 90–140% text size, both in Settings.
@@ -128,7 +132,7 @@ accessibility label.
 | New deck | ⌘ N |
 | New folder | Shift ⌘ N |
 | Find a deck | ⌘ F |
-| Show or hide sidebar | ⌘ B |
+| Fold the Library list pane | ⌘ B |
 | Settings | ⌘ , |
 | Keyboard shortcuts | ⌘ / |
 | Dashboard, Flashcards, Focus timer, Folders | ⌘ 1, 2, 3, 4 |
@@ -150,11 +154,10 @@ Tab and Shift Tab move through controls in reading order; Enter and Space
 activate the focused control; Esc closes dialogs, drawers and the palette.
 
 ## 6. Known gaps
-- **Dark mode** is a colour filter over the whole app (light surfaces invert,
-  hues are kept, photos are restored). It works everywhere, but a real dark
-  palette would give exact contrast control. That needs the hard-coded colours
-  moved into theme roles first.
+- **Dark mode** is a real Material 3 dark scheme from the same seed; the
+  status colours have dark variants.
 - **Skeleton loaders** are used for decks being made and their notes. Other
   lists load instantly from the device.
-- **Density** changes the theme's visual density; page gutters do not change.
+- **Density** changes the theme's visual density but never drops a control
+  under 48dp; page margins do not change.
 - Windows and Linux builds are not yet generated (macOS, iOS, Android exist).
