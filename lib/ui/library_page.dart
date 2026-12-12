@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../core/appearance.dart';
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 import '../data/prefs.dart';
 import '../services/speech.dart';
 import '../domain/models.dart';
@@ -27,6 +28,9 @@ import '../theme/app_color_scheme.dart';
 
 /// Width at which the Library becomes list and detail side by side.
 const double kLibrarySplitWidth = 720;
+
+/// The fixed list pane of the M3 list-detail layout.
+const double kLibraryListWidth = 360;
 
 /// Your decks. On a wide window: the list on the left and the selected deck
 /// on the right. On a narrow one: the plain deck list.
@@ -186,66 +190,110 @@ class LibraryPageState extends State<LibraryPage> {
     return ValueListenableBuilder<bool>(
       valueListenable: libraryListOpen,
       builder: (context, open, _) {
-        final listWidth = (width * 0.30).clamp(320.0, 400.0);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (open) ...[
-              SizedBox(
-                width: listWidth,
-                child: _ListPane(
-                  decks: decks,
-                  selected: current?.id,
-                  search: _search,
-                  searchFocus: _searchFocus,
-                  listFocus: _listFocus,
-                  tab: widget.tab,
-                  onTab: (i) => widget.onTabChanged?.call(i),
-                  onQuery: () => setState(() {}),
-                  onSelect: (id) => setState(() => _selected = id),
-                  selectedFolder: folder?.id,
-                  onSelectFolder: (id) => setState(() => _selectedFolder = id),
-                  podcasts: podcasts,
-                  selectedPodcast: podcast?.id,
-                  onSelectPodcast: (id) => setState(() {
-                    _selectedPodcast = id;
-                    _autoPlay = false;
-                  }),
-                  onPlayPodcast: _play,
-                  onNewPodcast: _newPodcast,
-                  generating: _generating,
-                  onKey: (e) => _onKey(s, decks, e),
-                  onHide: () => setListOpen(widget.prefs, false),
+        // M3 list-detail: a fixed 360dp list pane and a flexible detail pane,
+        // each a rounded container, 24dp from the edges and from each other.
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (open) ...[
+                SizedBox(
+                  key: const ValueKey('library-list-pane'),
+                  width: kLibraryListWidth,
+                  child: _PaneSurface(
+                    color: context.colors.surfaceContainerLow,
+                    child: _ListPane(
+                      decks: decks,
+                      selected: current?.id,
+                      search: _search,
+                      searchFocus: _searchFocus,
+                      listFocus: _listFocus,
+                      tab: widget.tab,
+                      onTab: (i) => widget.onTabChanged?.call(i),
+                      onQuery: () => setState(() {}),
+                      onSelect: (id) => setState(() => _selected = id),
+                      selectedFolder: folder?.id,
+                      onSelectFolder: (id) =>
+                          setState(() => _selectedFolder = id),
+                      podcasts: podcasts,
+                      selectedPodcast: podcast?.id,
+                      onSelectPodcast: (id) => setState(() {
+                        _selectedPodcast = id;
+                        _autoPlay = false;
+                      }),
+                      onPlayPodcast: _play,
+                      onNewPodcast: _newPodcast,
+                      generating: _generating,
+                      onKey: (e) => _onKey(s, decks, e),
+                      onHide: () => setListOpen(widget.prefs, false),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.lg),
+              ],
+              Expanded(
+                child: _PaneSurface(
+                  outlined: true,
+                  color: context.colors.surface,
+                  child: widget.tab == 2
+                      ? _AudioPane(
+                          podcast: podcast,
+                          speech: widget.speech,
+                          autoPlay: _autoPlay,
+                          nonce: _playNonce,
+                          onNew: _newPodcast,
+                        )
+                      : widget.tab == 1
+                      ? _FolderPane(
+                          folder: folder,
+                          listOpen: open,
+                          onShowList: () => setListOpen(widget.prefs, true),
+                        )
+                      : _DetailPane(
+                          deck: current,
+                          listOpen: open,
+                          onShowList: () => setListOpen(widget.prefs, true),
+                        ),
                 ),
               ),
-              VerticalDivider(width: 1, color: context.colors.outlineVariant),
             ],
-            Expanded(
-              child: widget.tab == 2
-                  ? _AudioPane(
-                      podcast: podcast,
-                      speech: widget.speech,
-                      autoPlay: _autoPlay,
-                      nonce: _playNonce,
-                      onNew: _newPodcast,
-                    )
-                  : widget.tab == 1
-                  ? _FolderPane(
-                      folder: folder,
-                      listOpen: open,
-                      onShowList: () => setListOpen(widget.prefs, true),
-                    )
-                  : _DetailPane(
-                      deck: current,
-                      listOpen: open,
-                      onShowList: () => setListOpen(widget.prefs, true),
-                    ),
-            ),
-          ],
+          ),
         );
       },
     );
   }
+}
+
+/// A pane of the list-detail layout: a large-shape container that clips its
+/// content.
+class _PaneSurface extends StatelessWidget {
+  const _PaneSurface({
+    required this.color,
+    required this.child,
+    this.outlined = false,
+  });
+  final Color color;
+  final bool outlined;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: color,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: AppShape.largeBorder,
+      side: outlined
+          ? BorderSide(color: context.colors.outlineVariant)
+          : BorderSide.none,
+    ),
+    child: child,
+  );
 }
 
 // ---- List pane ----------------------------------------------------------------
@@ -309,7 +357,7 @@ class _ListPane extends StatelessWidget {
               if (f.name.toLowerCase().contains(q)) f,
           ];
     return ColoredBox(
-      color: context.colors.surfaceContainer,
+      color: context.colors.surfaceContainerLow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

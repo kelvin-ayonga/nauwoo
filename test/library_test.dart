@@ -111,7 +111,9 @@ void main() {
       Offset? pos(Finder f) => tester.getTopLeft(f);
       final head = pos(find.text('A place for your thinking.'));
       final search = pos(find.byType(TextField).first);
-      final listEdge = tester.getTopLeft(find.byType(VerticalDivider).first);
+      final listEdge = tester.getTopRight(
+        find.byKey(const ValueKey('library-list-pane')),
+      );
       for (final tab in ['Folders', 'Audio', 'All decks']) {
         await tester.tap(find.text(tab).first);
         await tester.pumpAndSettle();
@@ -128,7 +130,7 @@ void main() {
         expect(pos(find.text('A place for your thinking.')), head, reason: tab);
         expect(pos(find.byType(TextField).first), search, reason: tab);
         expect(
-          tester.getTopLeft(find.byType(VerticalDivider).first),
+          tester.getTopRight(find.byKey(const ValueKey('library-list-pane'))),
           listEdge,
           reason: tab,
         );
@@ -158,7 +160,7 @@ void main() {
       // The pane fills the height beside the list and starts at its top.
       expect(
         tester.getTopLeft(ed).dy,
-        tester.getTopLeft(find.byType(VerticalDivider).first).dy,
+        tester.getTopRight(find.byKey(const ValueKey('library-list-pane'))).dy,
       );
       expect(tester.takeException(), isNull);
     });
