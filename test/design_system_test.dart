@@ -407,9 +407,9 @@ void main() {
       await _pumpApp(tester);
       await tester.tap(find.byTooltip('Profile and settings'));
       await tester.pumpAndSettle();
-      final sw = find.byType(Switch);
-      await tester.ensureVisible(sw);
+      await tester.tap(find.byKey(const ValueKey('list-detail-studying')));
       await tester.pumpAndSettle();
+      final sw = find.byType(Switch);
       expect(tester.widget<Switch>(sw).value, isTrue);
       await tester.tap(sw);
       await tester.pumpAndSettle();
@@ -422,16 +422,8 @@ void main() {
       await _pumpApp(tester);
       await tester.tap(find.byTooltip('Profile and settings'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Search and commands'),
-        300,
-        scrollable: find
-            .descendant(
-              of: find.byType(SettingsPage),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
+      await tester.tap(find.byKey(const ValueKey('list-detail-shortcuts')));
+      await tester.pumpAndSettle();
       expect(find.text('Keyboard shortcuts'), findsWidgets);
       expect(find.text('Search and commands'), findsOneWidget);
       expect(find.text('Ctrl'), findsWidgets);

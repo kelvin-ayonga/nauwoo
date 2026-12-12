@@ -838,14 +838,16 @@ void main() {
       final ai = await pump(tester);
       await tester.tap(find.text('AI models'));
       await tester.pumpAndSettle();
-      expect(find.text('Not connected'), findsNWidgets(4));
-      expect(
-        find.text(
-          'Connect a provider above to choose models.',
-          skipOffstage: false,
-        ),
-        findsNothing,
-      );
+      // Anthropic is selected first; the other providers are in the list.
+      expect(find.text('Not connected'), findsOneWidget);
+      for (final name in [
+        'Anthropic',
+        'OpenAI',
+        'Google Gemini',
+        'Custom endpoint',
+      ]) {
+        expect(find.text(name), findsWidgets, reason: name);
+      }
 
       await tester.enterText(
         find.byKey(const ValueKey('key-anthropic')),
@@ -856,6 +858,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(ai.isConnected(LlmProvider.anthropic), isTrue);
       expect(find.text('Connected'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('list-detail-routing')));
+      await tester.pumpAndSettle();
       Finder picker() => find.byWidgetPredicate(
         (w) =>
             w.key is ValueKey &&

@@ -64,9 +64,36 @@ Widget _title(BuildContext context, String t, String sub) => Column(
   ],
 );
 
-/// Connect model providers and choose which one does each job.
-class AiModelsView extends StatelessWidget {
-  const AiModelsView({super.key});
+/// Notice shown when the last model call failed and Nauwoo fell back.
+class _LastError extends StatelessWidget {
+  const _LastError(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.md),
+    child: _Block(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, size: 18, color: context.colors.primary),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Text(
+              'Last model call failed, so Nauwoo used the offline '
+              'fallback. $message',
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// One provider's connection: key, address, connect, test and disconnect.
+class ProviderDetail extends StatelessWidget {
+  const ProviderDetail({super.key, required this.provider});
+  final LlmProvider provider;
 
   @override
   Widget build(BuildContext context) {
@@ -74,136 +101,52 @@ class AiModelsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SoftCard(
-          padding: const EdgeInsets.all(Space.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _title(
-                context,
-                'Providers',
-                'Connect the models that will process what you upload. Keys '
-                    'stay on this device and are never part of a backup or a '
-                    '.woo file.',
-              ),
-              if (ai.lastError != null) ...[
-                const SizedBox(height: Space.md),
-                _Block(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 18,
-                        color: context.colors.primary,
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Expanded(
-                        child: Text(
-                          'Last model call failed, so Nauwoo used the offline '
-                          'fallback. ${ai.lastError}',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: Space.md),
-              _ProviderGrid(
-                children: [
-                  for (final p in LlmProvider.values)
-                    _ProviderCard(key: ValueKey(p), provider: p),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: Space.md),
-        SoftCard(
-          padding: const EdgeInsets.all(Space.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _title(
-                context,
-                'Model routing',
-                'Pick which model handles each kind of file. Mix providers '
-                    'freely, for example Gemini for video and Claude for decks.',
-              ),
-              const SizedBox(height: Space.md),
-              if (ai.connected.isEmpty)
-                _Block(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 18,
-                        color: context.colors.primary,
-                      ),
-                      SizedBox(width: Space.sm),
-                      Expanded(
-                        child: Text(
-                          'Connect a provider above to choose models. Until '
-                          'then Nauwoo uses its built-in offline generator.',
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                const _RouteHeader(),
-              for (final t in AiTask.values) ...[
-                _RouteRow(key: ValueKey(t), task: t),
-                if (t != AiTask.values.last)
-                  Divider(height: 1, color: context.colors.outlineVariant),
-              ],
-            ],
-          ),
-        ),
+        if (ai.lastError != null) _LastError(ai.lastError!),
+        _ProviderCard(key: ValueKey(provider), provider: provider),
       ],
     );
   }
 }
 
-/// Providers in two columns on a wide page, one on a narrow one.
-class _ProviderGrid extends StatelessWidget {
-  const _ProviderGrid({required this.children});
-  final List<Widget> children;
+/// Which connected model handles each kind of file.
+class RoutingDetail extends StatelessWidget {
+  const RoutingDetail({super.key});
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      if (box.maxWidth < 760) {
-        return Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(height: Space.md),
-              children[i],
-            ],
-          ],
-        );
-      }
-      return Column(
-        children: [
-          for (var i = 0; i < children.length; i += 2) ...[
-            if (i > 0) const SizedBox(height: Space.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final ai = context.watch<AiSettings>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ai.connected.isEmpty)
+          _Block(
+            child: Row(
               children: [
-                Expanded(child: children[i]),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: i + 1 < children.length
-                      ? children[i + 1]
-                      : const SizedBox.shrink(),
+                Icon(
+                  Icons.info_outline,
+                  size: 18,
+                  color: context.colors.primary,
+                ),
+                const SizedBox(width: Space.sm),
+                const Expanded(
+                  child: Text(
+                    'Connect a provider to choose models. Until then Nauwoo '
+                    'uses its built-in offline generator.',
+                  ),
                 ),
               ],
             ),
-          ],
+          )
+        else
+          const _RouteHeader(),
+        for (final t in AiTask.values) ...[
+          _RouteRow(key: ValueKey(t), task: t),
+          if (t != AiTask.values.last)
+            Divider(height: 1, color: context.colors.outlineVariant),
         ],
-      );
-    },
-  );
+      ],
+    );
+  }
 }
 
 /// Column captions above the routing rows (wide layout only).
@@ -770,21 +713,25 @@ class _RouteRowState extends State<_RouteRow> {
 }
 
 /// See, edit and preview the prompts sent to the model.
-class PromptsView extends StatefulWidget {
-  const PromptsView({super.key});
+/// Edit one prompt and preview exactly what is sent to the model.
+class PromptDetail extends StatefulWidget {
+  const PromptDetail({super.key, required this.kind});
+  final PromptKind kind;
 
   @override
-  State<PromptsView> createState() => _PromptsViewState();
+  State<PromptDetail> createState() => _PromptDetailState();
 }
 
-class _PromptsViewState extends State<PromptsView> {
-  PromptKind _kind = PromptKind.notes;
+class _PromptDetailState extends State<PromptDetail> {
+  PromptKind get _kind => widget.kind;
   String? _deckId;
   late final TextEditingController _text;
+  late final AiSettings _ai;
 
   @override
   void initState() {
     super.initState();
+    _ai = context.read<AiSettings>();
     _text = TextEditingController(
       text: context.read<AiSettings>().prompt(_kind),
     )..addListener(() => setState(() {}));
@@ -792,15 +739,13 @@ class _PromptsViewState extends State<PromptsView> {
 
   @override
   void dispose() {
+    // Keep what was typed for the prompt being left.
+    final kept = _text.text;
+    if (kept != _ai.prompt(_kind)) {
+      Future.microtask(() => _ai.setPrompt(_kind, kept));
+    }
     _text.dispose();
     super.dispose();
-  }
-
-  void _pick(PromptKind k) {
-    // Keep what was typed for the prompt being left.
-    context.read<AiSettings>().setPrompt(_kind, _text.text);
-    setState(() => _kind = k);
-    _text.text = context.read<AiSettings>().prompt(k);
   }
 
   void _insert(String name) {
@@ -865,120 +810,97 @@ class _PromptsViewState extends State<PromptsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SoftCard(
-          padding: const EdgeInsets.all(Space.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _title(
-                context,
-                'Prompts',
-                'The exact instructions Nauwoo sends to the model. Edit them '
-                    'to change the tone, depth or format of what it makes.',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _kind.blurb,
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
               ),
-              const SizedBox(height: Space.md),
-              Wrap(
-                spacing: Space.sm,
-                runSpacing: Space.sm,
-                children: [
-                  for (final k in PromptKind.values)
-                    FilterChipButton(
-                      label: ai.isEdited(k) ? '${k.label} ·' : k.label,
-                      selected: k == _kind,
-                      onTap: () => _pick(k),
-                    ),
-                ],
-              ),
-              const SizedBox(height: Space.md),
-              Text(
-                _kind.blurb,
-                style: context.text.bodyMedium!.copyWith(
-                  color: context.colors.onSurfaceVariant,
+            ),
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'INSERT',
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
+                for (final v in _kind.variables)
+                  ActionChip(
+                    label: Text('{{$v}}', style: context.text.labelMedium!),
+                    onPressed: () => _insert(v),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Space.sm),
+            TextField(
+              key: ValueKey('prompt-${_kind.name}'),
+              controller: _text,
+              minLines: 10,
+              maxLines: 22,
+              style: context.text.labelMedium!,
+              decoration: InputDecoration(
+                alignLabelWithHint: true,
+                helperText: unknown.isEmpty
+                    ? null
+                    : 'Unknown placeholder: ${unknown.map((u) => '{{$u}}').join(', ')}. It will be sent as written.',
               ),
-              const SizedBox(height: Space.sm),
-              Wrap(
-                spacing: Space.sm,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
+            ),
+            const SizedBox(height: Space.md),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                DeskButton(
+                  label: 'Save prompt',
+                  primary: true,
+                  onPressed: dirty
+                      ? () => ai.setPrompt(_kind, _text.text)
+                      : null,
+                ),
+                DeskButton(
+                  label: 'Reset to default',
+                  icon: Icons.restart_alt,
+                  onPressed: edited || _text.text != _kind.defaultTemplate
+                      ? () async {
+                          final ok = await confirmAction(
+                            context,
+                            title: 'Reset this prompt?',
+                            message:
+                                'Your edits to the ${_kind.label} prompt '
+                                'will be replaced with the default.',
+                            confirmLabel: 'Reset',
+                          );
+                          if (!ok) return;
+                          ai.resetPrompt(_kind);
+                          _text.text = _kind.defaultTemplate;
+                        }
+                      : null,
+                ),
+                if (dirty)
                   Text(
-                    'INSERT',
+                    'Unsaved changes',
                     style: context.text.labelSmall!.copyWith(
-                      color: context.colors.onSurfaceVariant,
+                      color: context.colors.primary,
+                    ),
+                  )
+                else if (edited)
+                  Text(
+                    'EDITED',
+                    style: context.text.labelSmall!.copyWith(
+                      color: context.colors.primary,
                     ),
                   ),
-                  for (final v in _kind.variables)
-                    ActionChip(
-                      label: Text('{{$v}}', style: context.text.labelMedium!),
-                      onPressed: () => _insert(v),
-                    ),
-                ],
-              ),
-              const SizedBox(height: Space.sm),
-              TextField(
-                key: ValueKey('prompt-${_kind.name}'),
-                controller: _text,
-                minLines: 10,
-                maxLines: 22,
-                style: context.text.labelMedium!,
-                decoration: InputDecoration(
-                  alignLabelWithHint: true,
-                  helperText: unknown.isEmpty
-                      ? null
-                      : 'Unknown placeholder: ${unknown.map((u) => '{{$u}}').join(', ')}. It will be sent as written.',
-                ),
-              ),
-              const SizedBox(height: Space.md),
-              Wrap(
-                spacing: Space.sm,
-                runSpacing: Space.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  DeskButton(
-                    label: 'Save prompt',
-                    primary: true,
-                    onPressed: dirty
-                        ? () => ai.setPrompt(_kind, _text.text)
-                        : null,
-                  ),
-                  DeskButton(
-                    label: 'Reset to default',
-                    icon: Icons.restart_alt,
-                    onPressed: edited || _text.text != _kind.defaultTemplate
-                        ? () async {
-                            final ok = await confirmAction(
-                              context,
-                              title: 'Reset this prompt?',
-                              message:
-                                  'Your edits to the ${_kind.label} prompt '
-                                  'will be replaced with the default.',
-                              confirmLabel: 'Reset',
-                            );
-                            if (!ok) return;
-                            ai.resetPrompt(_kind);
-                            _text.text = _kind.defaultTemplate;
-                          }
-                        : null,
-                  ),
-                  if (dirty)
-                    Text(
-                      'Unsaved changes',
-                      style: context.text.labelSmall!.copyWith(
-                        color: context.colors.primary,
-                      ),
-                    )
-                  else if (edited)
-                    Text(
-                      'EDITED',
-                      style: context.text.labelSmall!.copyWith(
-                        color: context.colors.primary,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
         const SizedBox(height: Space.md),
         SoftCard(
