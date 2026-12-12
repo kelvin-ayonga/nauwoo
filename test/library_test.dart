@@ -11,6 +11,7 @@ import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/deck_cover.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:nauwoo/ui/material_detail_screen.dart';
+import 'package:nauwoo/ui/podcast_player.dart';
 import 'package:nauwoo/ui/podcasts_page.dart';
 import 'package:provider/provider.dart';
 
@@ -129,7 +130,7 @@ void main() {
       expect(find.text('New podcast'), findsOneWidget);
     });
 
-    testWidgets('the audio detail starts at the top of its pane', (
+    testWidgets('the Audio tab shows the player, ready and not playing', (
       tester,
     ) async {
       final s = await _pumpApp(tester);
@@ -138,17 +139,18 @@ void main() {
       await tester.tap(find.text('Audio').first);
       await tester.pumpAndSettle();
       final ed = find.byType(EpisodeDetail);
-      final card = find.byKey(const ValueKey('episode-card'));
-      // The pane fills the height beside the list, and the card starts at
-      // its top, like a deck's detail does.
+      // The player is the pane itself: no extra "open" step, no modal.
+      expect(find.byType(PodcastPlayer), findsOneWidget);
+      expect(find.byTooltip('Play'), findsOneWidget);
+      expect(find.byTooltip('Pause'), findsNothing, reason: 'no autoplay');
+      expect(find.text('READY'), findsOneWidget);
+      expect(find.text('TRANSCRIPT'), findsOneWidget);
+      // The pane fills the height beside the list and starts at its top.
       expect(
         tester.getTopLeft(ed).dy,
         tester.getTopLeft(find.byType(VerticalDivider).first).dy,
       );
-      expect(
-        tester.getTopLeft(card).dy - tester.getTopLeft(ed).dy,
-        lessThan(48),
-      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('long titles and many decks do not overflow', (tester) async {

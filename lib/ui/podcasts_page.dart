@@ -721,26 +721,59 @@ class _SelectedRail extends StatelessWidget {
   }
 }
 
-/// The selected episode in the Library's detail pane: the same card and
-/// actions the Audio page shows, in a pane of the same width as a deck.
+/// The selected episode in the Library's detail pane: the player itself,
+/// ready to play, with the transcript beside it. It never starts by itself
+/// unless [autoPlay] is set (the list's Play action).
 class EpisodeDetail extends StatelessWidget {
-  const EpisodeDetail({super.key, required this.podcast, required this.onPlay});
+  const EpisodeDetail({
+    super.key,
+    required this.podcast,
+    this.speech,
+    this.autoPlay = false,
+  });
   final Podcast podcast;
-  final VoidCallback onPlay;
+  final SpeechService? speech;
+  final bool autoPlay;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(Gutter.page, Space.lg, Gutter.page, 40),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: _SelectedRail(podcast: podcast, onPlay: onPlay),
+  Widget build(BuildContext context) {
+    final why = podcast.offlineReason;
+    return LayoutBuilder(
+      builder: (context, box) => MediaQuery(
+        // The player lays out against this pane, not the whole window.
+        data: MediaQuery.of(context)
+            .copyWith(size: Size(box.maxWidth, box.maxHeight)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            Gutter.page,
+            Space.lg,
+            Gutter.page,
+            40,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (why != null) ...[
+                AiOriginBanner(
+                  what: 'This audio lesson',
+                  reason: why,
+                  onRetry: () =>
+                      context.read<AppState>().retryPodcast(podcast.id),
+                ),
+                const SizedBox(height: Space.md),
+              ],
+              PodcastPlayer(
+                podcastId: podcast.id,
+                speech: speech,
+                embedded: true,
+                autoPlay: autoPlay,
+              ),
+            ],
+          ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Asks which deck, writes the podcast, and returns it (null if cancelled or

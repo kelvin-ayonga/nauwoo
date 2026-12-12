@@ -70,6 +70,8 @@ class LibraryPageState extends State<LibraryPage> {
   String? _selected;
   String? _selectedFolder;
   String? _selectedPodcast;
+  bool _autoPlay = false;
+  int _playNonce = 0;
   bool _generating = false;
 
   Future<void> _newPodcast() async {
@@ -81,11 +83,18 @@ class LibraryPageState extends State<LibraryPage> {
       if (mounted) setState(() => _generating = false);
     }
     if (p == null || !mounted) return;
-    setState(() => _selectedPodcast = p!.id);
-    await openPodcast(context, p.id, speech: widget.speech);
+    setState(() {
+      _selectedPodcast = p!.id;
+      _autoPlay = false;
+    });
   }
 
-  void _play(Podcast p) => openPodcast(context, p.id, speech: widget.speech);
+  /// Play from a list row: pick it, and start it.
+  void _play(Podcast p) => setState(() {
+    _selectedPodcast = p.id;
+    _autoPlay = true;
+    _playNonce++;
+  });
 
   @override
   void dispose() {
@@ -186,7 +195,7 @@ class LibraryPageState extends State<LibraryPage> {
     return ValueListenableBuilder<bool>(
       valueListenable: libraryListOpen,
       builder: (context, open, _) {
-        final listWidth = (width * 0.36).clamp(360.0, 520.0);
+        final listWidth = (width * 0.30).clamp(320.0, 400.0);
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -207,8 +216,10 @@ class LibraryPageState extends State<LibraryPage> {
                   onSelectFolder: (id) => setState(() => _selectedFolder = id),
                   podcasts: podcasts,
                   selectedPodcast: podcast?.id,
-                  onSelectPodcast: (id) =>
-                      setState(() => _selectedPodcast = id),
+                  onSelectPodcast: (id) => setState(() {
+                    _selectedPodcast = id;
+                    _autoPlay = false;
+                  }),
                   onPlayPodcast: _play,
                   onNewPodcast: _newPodcast,
                   generating: _generating,
@@ -222,7 +233,9 @@ class LibraryPageState extends State<LibraryPage> {
               child: widget.tab == 2
                   ? _AudioPane(
                       podcast: podcast,
-                      onPlay: podcast == null ? null : () => _play(podcast),
+                      speech: widget.speech,
+                      autoPlay: _autoPlay,
+                      nonce: _playNonce,
                       onNew: _newPodcast,
                     )
                   : widget.tab == 1
@@ -386,23 +399,12 @@ class _ListPane extends StatelessWidget {
                 const Text(
                   'A place for your thinking.',
                   style: TextStyle(
-                    fontSize: 34,
+                    fontSize: 28,
                     fontWeight: FontWeight.w400,
                     height: 1.15,
                     color: NauwooColors.ink,
                   ),
                 ),
-                if (!short) ...[
-                  const SizedBox(height: Space.md),
-                  const Text(
-                    'Collect notes and recordings. Make something you can return to.',
-                    style: TextStyle(
-                      fontSize: Type.bodyLarge,
-                      color: NauwooColors.muted,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
                 const SizedBox(height: Space.lg),
                 CallbackShortcuts(
                   bindings: {
@@ -694,11 +696,18 @@ class _ListPane extends StatelessWidget {
 class _AudioPane extends StatelessWidget {
   const _AudioPane({
     required this.podcast,
-    required this.onPlay,
+    required this.speech,
+    required this.autoPlay,
+    required this.nonce,
     required this.onNew,
   });
   final Podcast? podcast;
-  final VoidCallback? onPlay;
+  final SpeechService? speech;
+  final bool autoPlay;
+
+  /// Changes when Play is chosen on the episode already shown, so the player
+  /// starts afresh.
+  final int nonce;
   final VoidCallback onNew;
 
   @override
@@ -735,9 +744,10 @@ class _AudioPane extends StatelessWidget {
       );
     }
     return EpisodeDetail(
-      key: ValueKey(p.id),
+      key: ValueKey('${p.id}/$nonce'),
       podcast: p,
-      onPlay: onPlay ?? () {},
+      speech: speech,
+      autoPlay: autoPlay,
     );
   }
 }

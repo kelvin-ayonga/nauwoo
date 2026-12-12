@@ -45,6 +45,7 @@ class PodcastPlayer extends StatefulWidget {
     required this.podcastId,
     this.speech,
     this.embedded = false,
+    this.autoPlay,
   });
   final String podcastId;
   final SpeechService? speech;
@@ -52,6 +53,9 @@ class PodcastPlayer extends StatefulWidget {
   /// Sits inside a page (the deck's Podcast tab): no header, does not start
   /// playing by itself, and the transcript scrolls with the page.
   final bool embedded;
+
+  /// Start playing as soon as it opens. By default only the full player does.
+  final bool? autoPlay;
 
   @override
   State<PodcastPlayer> createState() => _PodcastPlayerState();
@@ -75,7 +79,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
     _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (_playing && mounted) setState(() {});
     });
-    if (!widget.embedded) {
+    if (widget.autoPlay ?? !widget.embedded) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _play());
     }
   }
