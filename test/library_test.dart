@@ -153,6 +153,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('only the transcript scrolls; the player stays put', (
+      tester,
+    ) async {
+      final s = await _pumpApp(tester, size: const Size(1440, 700));
+      await tester.runAsync(() => s.generatePodcast(s.materials.first.id));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Audio').first);
+      await tester.pumpAndSettle();
+      final play = find.byTooltip('Play');
+      final before = tester.getTopLeft(play);
+      final scrolls = find.descendant(
+        of: find.byType(EpisodeDetail),
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scrolls, findsOneWidget, reason: 'the transcript alone scrolls');
+      await tester.drag(scrolls, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(play), before);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('long titles and many decks do not overflow', (tester) async {
       await _pumpApp(tester, decks: 40);
       expect(tester.takeException(), isNull);

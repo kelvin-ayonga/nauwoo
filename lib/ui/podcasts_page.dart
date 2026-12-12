@@ -743,12 +743,12 @@ class EpisodeDetail extends StatelessWidget {
         // The player lays out against this pane, not the whole window.
         data: MediaQuery.of(context)
             .copyWith(size: Size(box.maxWidth, box.maxHeight)),
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(
             Gutter.page,
             Space.lg,
             Gutter.page,
-            40,
+            Space.lg,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -762,11 +762,14 @@ class EpisodeDetail extends StatelessWidget {
                 ),
                 const SizedBox(height: Space.md),
               ],
-              PodcastPlayer(
-                podcastId: podcast.id,
-                speech: speech,
-                embedded: true,
-                autoPlay: autoPlay,
+              Expanded(
+                child: PodcastPlayer(
+                  podcastId: podcast.id,
+                  speech: speech,
+                  embedded: true,
+                  fill: true,
+                  autoPlay: autoPlay,
+                ),
               ),
             ],
           ),

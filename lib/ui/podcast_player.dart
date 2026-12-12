@@ -46,6 +46,7 @@ class PodcastPlayer extends StatefulWidget {
     this.speech,
     this.embedded = false,
     this.autoPlay,
+    this.fill = false,
   });
   final String podcastId;
   final SpeechService? speech;
@@ -56,6 +57,10 @@ class PodcastPlayer extends StatefulWidget {
 
   /// Start playing as soon as it opens. By default only the full player does.
   final bool? autoPlay;
+
+  /// Embedded in a pane of fixed height: the player stays put on top and
+  /// only the transcript scrolls, following the line being spoken.
+  final bool fill;
 
   @override
   State<PodcastPlayer> createState() => _PodcastPlayerState();
@@ -202,6 +207,16 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
     }
     final player = _playerPanel(context, s, p);
     final transcript = _transcript(p);
+    if (widget.embedded && widget.fill) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _headerCard(context, s, p),
+          const SizedBox(height: Space.md),
+          Expanded(child: _transcript(p, scrolls: true)),
+        ],
+      );
+    }
     if (widget.embedded) {
       return narrow
           ? Column(
@@ -279,6 +294,149 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                         Expanded(child: transcript),
                       ],
                     ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One full-width card: what is playing, the progress, the controls and
+  /// Regenerate.
+  Widget _headerCard(BuildContext context, AppState s, Podcast p) {
+    final total = p.seconds;
+    final elapsed = _elapsed(p).round();
+    final soft = Colors.white.withValues(alpha: 0.85);
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Previous line',
+          color: Colors.white,
+          onPressed: () => _seek(_index - 1),
+          icon: const Icon(Icons.replay_10),
+        ),
+        IconButton.filled(
+          tooltip: _playing ? 'Pause' : 'Play',
+          iconSize: 28,
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: NauwooColors.accent,
+            minimumSize: const Size(56, 56),
+          ),
+          onPressed: _playing ? _pause : _play,
+          icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
+        ),
+        IconButton(
+          tooltip: 'Next line',
+          color: Colors.white,
+          onPressed: () => _seek(_index + 1),
+          icon: const Icon(Icons.forward_10),
+        ),
+      ],
+    );
+    final progress = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Radii.xs),
+          child: LinearProgressIndicator(
+            key: const ValueKey('podcast-progress'),
+            value: total == 0 ? 0 : (elapsed / total).clamp(0.0, 1.0),
+            minHeight: 4,
+            color: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.3),
+          ),
+        ),
+        const SizedBox(height: Space.xs),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              clock(elapsed),
+              key: const ValueKey('podcast-elapsed'),
+              style: mono(size: 11, color: soft),
+            ),
+            Text(clock(total), style: mono(size: 11, color: soft)),
+          ],
+        ),
+      ],
+    );
+    final regenerate = OutlinedButton.icon(
+      onPressed: () => _regenerate(s),
+      icon: const Icon(Icons.refresh, size: 18),
+      label: const Text('Regenerate'),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(Space.lg),
+      decoration: BoxDecoration(
+        color: NauwooColors.accent,
+        borderRadius: BorderRadius.circular(Radii.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w500,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      'From ${s.materialById(p.materialId)?.title ?? 'a deleted deck'}'
+                      ' · JILL + JACK',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: soft),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.md),
+              Text(
+                _playing ? 'NOW PLAYING' : 'READY',
+                style: mono(color: soft),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.md),
+          LayoutBuilder(
+            builder: (context, box) => box.maxWidth >= 640
+                ? Row(
+                    children: [
+                      controls,
+                      const SizedBox(width: Space.md),
+                      Expanded(child: progress),
+                      const SizedBox(width: Space.lg),
+                      regenerate,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      progress,
+                      const SizedBox(height: Space.sm),
+                      Row(children: [controls, const Spacer(), regenerate]),
+                    ],
                   ),
           ),
         ],
@@ -454,59 +612,91 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
     );
   }
 
-  Widget _transcript(Podcast p) => Panel(
-    padding: const EdgeInsets.all(Space.lg),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Eyebrow('Transcript'),
-        const SizedBox(height: Space.md),
-        for (var i = 0; i < p.lines.length; i++)
-          Padding(
-            key: _keys.putIfAbsent(i, GlobalKey.new),
-            padding: const EdgeInsets.only(bottom: Space.xs),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(Radii.sm),
-              onTap: () => _seek(i),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(Space.compact),
-                decoration: BoxDecoration(
-                  color: i == _index ? NauwooColors.tint : Colors.transparent,
-                  borderRadius: BorderRadius.circular(Radii.sm),
-                  border: Border(
-                    left: BorderSide(
-                      color: i == _index
-                          ? NauwooColors.accent
-                          : Colors.transparent,
-                      width: 2,
-                    ),
+  Widget _transcript(Podcast p, {bool scrolls = false}) {
+    final lines = <Widget>[
+      for (var i = 0; i < p.lines.length; i++)
+        Padding(
+          key: _keys.putIfAbsent(i, GlobalKey.new),
+          padding: const EdgeInsets.only(bottom: Space.xs),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Radii.sm),
+            onTap: () => _seek(i),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(Space.compact),
+              decoration: BoxDecoration(
+                color: i == _index ? NauwooColors.tint : Colors.transparent,
+                borderRadius: BorderRadius.circular(Radii.sm),
+                border: Border(
+                  left: BorderSide(
+                    color: i == _index
+                        ? NauwooColors.accent
+                        : Colors.transparent,
+                    width: 2,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      i == _index && _playing
-                          ? '${p.lines[i].speaker} · SPEAKING'
-                          : p.lines[i].speaker,
-                      style: TextStyle(
-                        fontSize: Type.caption,
-                        fontWeight: FontWeight.w600,
-                        color: NauwooColors.accentDeep,
-                      ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    i == _index && _playing
+                        ? '${p.lines[i].speaker} · SPEAKING'
+                        : p.lines[i].speaker,
+                    style: TextStyle(
+                      fontSize: Type.caption,
+                      fontWeight: FontWeight.w600,
+                      color: NauwooColors.accentDeep,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      p.lines[i].text,
-                      style: const TextStyle(height: 1.45, fontSize: 15),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    p.lines[i].text,
+                    style: const TextStyle(height: 1.45, fontSize: 15),
+                  ),
+                ],
               ),
             ),
           ),
-      ],
-    ),
-  );
+        ),
+    ];
+    if (!scrolls) {
+      return Panel(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Eyebrow('Transcript'),
+            const SizedBox(height: Space.md),
+            ...lines,
+          ],
+        ),
+      );
+    }
+    // Fixed height: the header stays, the lines scroll under it.
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
+            child: Eyebrow('Transcript'),
+          ),
+          const SizedBox(height: Space.sm),
+          const Divider(height: 1, color: NauwooColors.line),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: const EdgeInsets.all(Space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: lines,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
