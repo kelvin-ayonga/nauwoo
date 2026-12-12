@@ -240,34 +240,31 @@ class _NavRailState extends State<NavRail> {
   Widget _rail(BuildContext context) {
     final list = _mediumDestinations;
     final index = _indexOf(list, _selected);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(right: BorderSide(color: context.colors.outlineVariant)),
-      ),
-      child: NavigationRail(
-        selectedIndex: index,
-        onDestinationSelected: (i) {
-          final d = list[i];
-          if (!_holdsViews(d.item)) return widget.onSelect(d.item);
-          if (!_within(d.item)) widget.onSelect(d.item);
-          _menus[d.item]!.open();
-        },
-        groupAlignment: -1,
-        labelType: NavigationRailLabelType.none,
-        destinations: [
-          for (final d in list)
-            NavigationRailDestination(
-              icon: _holdsViews(d.item)
-                  ? _viewsMenu(context, d, filled: false)
-                  : _icon(context, d),
-              selectedIcon: _holdsViews(d.item)
-                  ? _viewsMenu(context, d, filled: true)
-                  : _icon(context, d, filled: true),
-              label: Text(d.label),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            ),
-        ],
-      ),
+    // The Material 3 navigation rail: 80dp wide, every destination an icon
+    // in a 56x32 pill with its label under it. No divider; the surface alone
+    // separates it from the page.
+    return NavigationRail(
+      selectedIndex: index,
+      onDestinationSelected: (i) {
+        final d = list[i];
+        if (!_holdsViews(d.item)) return widget.onSelect(d.item);
+        if (!_within(d.item)) widget.onSelect(d.item);
+        _menus[d.item]!.open();
+      },
+      groupAlignment: -1,
+      labelType: NavigationRailLabelType.all,
+      destinations: [
+        for (final d in list)
+          NavigationRailDestination(
+            icon: _holdsViews(d.item)
+                ? _viewsMenu(context, d, filled: false)
+                : _icon(context, d),
+            selectedIcon: _holdsViews(d.item)
+                ? _viewsMenu(context, d, filled: true)
+                : _icon(context, d, filled: true),
+            label: Text(d.label),
+          ),
+      ],
     );
   }
 

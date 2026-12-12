@@ -404,31 +404,29 @@ class _ListPane extends StatelessWidget {
                       listFocus.requestFocus();
                     },
                   },
-                  child: TextField(
+                  child: SearchBar(
                     controller: search,
                     focusNode: searchFocus,
                     onChanged: (_) => onQuery(),
-                    decoration: InputDecoration(
-                      hintText: switch (tab) {
-                        1 => 'Search folders',
-                        2 => 'Search audio',
-                        _ => 'Search decks',
-                      },
-                      prefixIcon: const Icon(Icons.search, size: 20),
-                      suffixIcon: search.text.isEmpty
-                          ? Padding(
-                              padding: const EdgeInsets.all(Space.compact),
-                              child: Text('/', style: label),
-                            )
-                          : IconButton(
-                              tooltip: 'Clear search',
-                              icon: const Icon(Icons.close, size: 18),
-                              onPressed: () {
-                                search.clear();
-                                onQuery();
-                              },
-                            ),
-                    ),
+                    hintText: switch (tab) {
+                      1 => 'Search folders',
+                      2 => 'Search audio',
+                      _ => 'Search decks',
+                    },
+                    leading: const Icon(Icons.search),
+                    trailing: [
+                      if (search.text.isEmpty)
+                        Text('/', style: label)
+                      else
+                        IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            search.clear();
+                            onQuery();
+                          },
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: Space.md),

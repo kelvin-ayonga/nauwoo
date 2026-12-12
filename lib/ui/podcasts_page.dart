@@ -73,22 +73,11 @@ class _NewPodcastDialogState extends State<_NewPodcastDialog> {
               ),
             ),
             const SizedBox(height: Space.md),
-            DropdownButtonFormField<String>(
+            SelectField<String>(
               key: const ValueKey('podcast-deck'),
-              initialValue: _deck,
-              isExpanded: true,
-              hint: const Text('Select a deck'),
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-              items: [
-                for (final m in decks)
-                  DropdownMenuItem(
-                    value: m.id,
-                    child: Text(m.title, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
+              hint: 'Select a deck',
+              value: _deck,
+              entries: [for (final m in decks) (value: m.id, label: m.title)],
               onChanged: (v) => setState(() => _deck = v),
             ),
           ],

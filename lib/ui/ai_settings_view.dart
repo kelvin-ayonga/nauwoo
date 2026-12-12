@@ -16,16 +16,6 @@ import '../theme/app_color_scheme.dart';
 /// Text inside the AI settings fields: body size, not the larger default.
 TextStyle? _fieldStyle(BuildContext context) => context.text.bodyMedium;
 
-/// Compact decoration for fields that sit in aligned rows.
-InputDecoration _dense({String? label, String? hint, Widget? suffix}) =>
-    InputDecoration(
-      labelText: label,
-      hintText: hint,
-      suffixIcon: suffix,
-      isDense: true,
-      constraints: const BoxConstraints(minHeight: Control.height),
-    );
-
 /// A bordered block used by the AI settings.
 class _Block extends StatelessWidget {
   const _Block({required this.child, this.highlight = false});
@@ -525,30 +515,16 @@ class _RouteRowState extends State<_RouteRow> {
       );
     }
     final current = route.model;
-    return DropdownButtonFormField<String>(
+    return SelectField<String>(
       key: ValueKey('model-${t.name}-$current-${pool.length}'),
-      initialValue: current.isEmpty ? null : current,
-      isExpanded: true,
-      style: _fieldStyle(context),
-      decoration: _dense(label: wide ? null : 'Model', hint: 'Choose a model'),
-      items: [
-        for (final m in pool)
-          DropdownMenuItem(
-            value: m,
-            child: Text(m, overflow: TextOverflow.ellipsis),
-          ),
+      label: wide ? null : 'Model',
+      hint: 'Choose a model',
+      value: current.isEmpty ? null : current,
+      entries: [
+        for (final m in pool) (value: m, label: m),
         if (current.isNotEmpty && !pool.contains(current))
-          DropdownMenuItem(
-            value: current,
-            child: Text(
-              '$current (not listed)',
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        const DropdownMenuItem(
-          value: _other,
-          child: Text('Other… (type a name)'),
-        ),
+          (value: current, label: '$current (not listed)'),
+        (value: _other, label: 'Other… (type a name)'),
       ],
       onChanged: (v) {
         if (v == _other) {
@@ -633,19 +609,14 @@ class _RouteRowState extends State<_RouteRow> {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= _routeWide;
-        Widget providerField() => DropdownButtonFormField<LlmProvider?>(
+        Widget providerField() => SelectField<LlmProvider?>(
           key: ValueKey('route-${t.name}-${route?.provider.name}'),
-          initialValue: route?.provider,
-          isExpanded: true,
-          style: _fieldStyle(context),
-          decoration: _dense(
-            label: wide ? null : 'Provider',
-            hint: 'Offline generator',
-          ),
-          items: [
-            const DropdownMenuItem(value: null, child: Text('Not set')),
-            for (final p in options)
-              DropdownMenuItem(value: p, child: Text(p.label)),
+          label: wide ? null : 'Provider',
+          hint: 'Offline generator',
+          value: route?.provider,
+          entries: [
+            (value: null, label: 'Not set'),
+            for (final p in options) (value: p, label: p.label),
           ],
           onChanged: (p) {
             final model = p == null
@@ -923,24 +894,15 @@ class _PromptDetailState extends State<PromptDetail> {
                   if (s.materials.isNotEmpty)
                     SizedBox(
                       width: 300,
-                      child: DropdownButtonFormField<String>(
+                      child: SelectField<String>(
                         key: const ValueKey('preview-deck'),
-                        initialValue: s.materials.any((d) => d.id == _deckId)
+                        label: 'Fill in from deck',
+                        value: s.materials.any((d) => d.id == _deckId)
                             ? _deckId
                             : s.materials.first.id,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Fill in from deck',
-                        ),
-                        items: [
+                        entries: [
                           for (final d in s.materials)
-                            DropdownMenuItem(
-                              value: d.id,
-                              child: Text(
-                                d.title,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
+                            (value: d.id, label: d.title),
                         ],
                         onChanged: (v) => setState(() => _deckId = v),
                       ),

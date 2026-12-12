@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/models.dart';
 import '../theme/app_color_scheme.dart';
+import '../theme/app_tokens.dart';
 
 const _months = [
   'Jan',
@@ -187,37 +188,23 @@ class SearchBox extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) => TextField(
+  Widget build(BuildContext context) => SearchBar(
     controller: controller,
     focusNode: focusNode,
     onChanged: onChanged,
-    decoration: InputDecoration(
-      hintText: hint,
-      prefixIcon: const Icon(Icons.search, size: 20),
-      suffixIcon: controller.text.isEmpty
-          ? null
-          : IconButton(
-              tooltip: 'Clear search',
-              icon: const Icon(Icons.close, size: 18),
-              onPressed: () {
-                controller.clear();
-                onChanged('');
-              },
-            ),
-      filled: true,
-      fillColor: context.colors.onPrimary.withValues(alpha: 0.85),
-      isDense: true,
-      constraints: const BoxConstraints(minHeight: Control.height),
-      prefixIconConstraints: const BoxConstraints(
-        minWidth: 48,
-        minHeight: Control.height,
-      ),
-      suffixIconConstraints: const BoxConstraints(
-        minWidth: 48,
-        minHeight: Control.height,
-      ),
-      contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),
-    ),
+    hintText: hint,
+    leading: const Icon(Icons.search),
+    trailing: [
+      if (controller.text.isNotEmpty)
+        IconButton(
+          tooltip: 'Clear search',
+          icon: const Icon(Icons.close),
+          onPressed: () {
+            controller.clear();
+            onChanged('');
+          },
+        ),
+    ],
   );
 }
 
@@ -273,27 +260,20 @@ class FilterDropdown<T> extends StatelessWidget {
   );
 }
 
-/// Red "EXAM SEP 3" pill.
+/// "Exam Sep 3": a non-interactive M3 chip in the warning container.
 class ExamBadge extends StatelessWidget {
   const ExamBadge(this.date, {super.key});
   final DateTime date;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: Space.sm,
-      vertical: Space.xs,
+  Widget build(BuildContext context) => Chip(
+    label: Text('Exam ${shortDate(date)}'),
+    labelStyle: context.text.labelMedium!.copyWith(
+      color: context.status.onWarningContainer,
     ),
-    decoration: BoxDecoration(
-      color: context.status.warningContainer,
-      borderRadius: BorderRadius.circular(Radii.md),
-    ),
-    child: Text(
-      'Exam ${shortDate(date)}',
-      style: context.text.labelMedium!.copyWith(
-        color: context.status.onWarningContainer,
-      ),
-    ),
+    backgroundColor: context.status.warningContainer,
+    side: BorderSide.none,
+    visualDensity: VisualDensity.compact,
   );
 }
 
@@ -507,20 +487,14 @@ class OutlineActionButton extends StatelessWidget {
     onPressed: busy ? null : onPressed,
     icon: busy
         ? const SizedBox(
-            width: Space.md,
-            height: 16,
+            width: AppControl.buttonIconSize,
+            height: AppControl.buttonIconSize,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-        : Icon(icon ?? Icons.add, size: 18),
+        : Icon(icon ?? Icons.add),
     label: Text(label),
     style: OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(Control.height),
-      foregroundColor: context.colors.onSurface,
-      backgroundColor: context.colors.onPrimary.withValues(alpha: 0.7),
-      side: BorderSide(color: context.colors.outlineVariant),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.card),
-      ),
+      minimumSize: const Size.fromHeight(AppControl.height),
     ),
   );
 }
@@ -840,4 +814,38 @@ Future<bool> confirmAction(
     ),
   );
   return ok == true;
+}
+
+/// The Material 3 exposed dropdown: a text-field-styled menu of choices.
+/// [value] null shows [hint]; picking an entry calls [onChanged].
+class SelectField<T> extends StatelessWidget {
+  const SelectField({
+    super.key,
+    required this.entries,
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.hint,
+  });
+  final List<({T value, String label})> entries;
+  final T? value;
+  final ValueChanged<T?> onChanged;
+  final String? label;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) => DropdownMenu<T>(
+    key: ValueKey('select-$value-${entries.length}'),
+    expandedInsets: EdgeInsets.zero,
+    initialSelection: value,
+    label: label == null ? null : Text(label!),
+    hintText: hint,
+    requestFocusOnTap: false,
+    enableFilter: false,
+    dropdownMenuEntries: [
+      for (final e in entries)
+        DropdownMenuEntry<T>(value: e.value, label: e.label),
+    ],
+    onSelected: onChanged,
+  );
 }

@@ -128,7 +128,7 @@ void main() {
       final (s, id) = await _state(tester);
       await _pump(tester, s, id);
       await _menu(tester, 'Move');
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(DropdownMenu<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Biology').last);
       await tester.pumpAndSettle();
@@ -137,7 +137,7 @@ void main() {
       expect(s.foldersOf(id).map((f) => f.name), ['Biology']);
 
       await _menu(tester, 'Move');
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(DropdownMenu<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Unsorted').last);
       await tester.pumpAndSettle();

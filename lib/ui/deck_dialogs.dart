@@ -105,14 +105,12 @@ class _MoveDialogState extends State<_MoveDialog> {
       title: const Text('Move deck to folder'),
       content: SizedBox(
         width: 380,
-        child: DropdownButtonFormField<String>(
-          initialValue: _choice,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Folder'),
-          items: [
-            const DropdownMenuItem(value: _unsorted, child: Text('Unsorted')),
-            for (final f in s.sortedFolders)
-              DropdownMenuItem(value: f.id, child: Text(f.name)),
+        child: SelectField<String>(
+          label: 'Folder',
+          value: _choice,
+          entries: [
+            (value: _unsorted, label: 'Unsorted'),
+            for (final f in s.sortedFolders) (value: f.id, label: f.name),
           ],
           onChanged: (v) => setState(() => _choice = v ?? _unsorted),
         ),
