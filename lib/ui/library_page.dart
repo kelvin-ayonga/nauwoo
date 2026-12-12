@@ -369,7 +369,7 @@ class _ListPane extends StatelessWidget {
                 IconButton(
                   tooltip: 'Hide the list',
                   onPressed: onHide,
-                  icon: const Icon(Icons.vertical_split_outlined, size: 20),
+                  icon: const Icon(Icons.vertical_split_outlined),
                   color: context.colors.onSurfaceVariant,
                 ),
               ],

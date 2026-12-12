@@ -1,3 +1,5 @@
+import '../theme/app_tokens.dart';
+
 import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
@@ -110,19 +112,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.embedded)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SegmentedButton<_Range>(
-              showSelectedIcon: true,
-              segments: const [
-                ButtonSegment(value: _Range.week, label: Text('7 days')),
-                ButtonSegment(value: _Range.month, label: Text('30 days')),
-                ButtonSegment(value: _Range.all, label: Text('All time')),
-              ],
-              selected: {_range},
-              onSelectionChanged: (v) => setState(() => _range = v.first),
-            ),
-          )
+          Align(alignment: Alignment.centerLeft, child: _rangeChips())
         else
           Headline(
             title: st.reviewed == 0 && results.isEmpty
@@ -134,18 +124,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                 ? 'Your progress will take shape as you study this deck.'
                 : 'Daily workload, performance trends, and the topics that '
                       'need attention.',
-            actions: [
-              SegmentedButton<_Range>(
-                showSelectedIcon: true,
-                segments: const [
-                  ButtonSegment(value: _Range.week, label: Text('7 days')),
-                  ButtonSegment(value: _Range.month, label: Text('30 days')),
-                  ButtonSegment(value: _Range.all, label: Text('All time')),
-                ],
-                selected: {_range},
-                onSelectionChanged: (v) => setState(() => _range = v.first),
-              ),
-            ],
+            actions: [_rangeChips()],
           ),
         const SizedBox(height: Space.lg),
         StatStrip([
@@ -218,8 +197,9 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                                       value: r.score,
                                       minHeight: 8,
                                       color: context.status.success,
-                                      backgroundColor: context.colors.onSurface
-                                          .withValues(alpha: 0.06),
+                                      backgroundColor: context
+                                          .colors
+                                          .surfaceContainerHighest,
                                     ),
                                   ),
                                 ),
@@ -251,10 +231,22 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                       style: context.text.titleMedium!,
                     ),
                   ),
-                  Text(
-                    '${st.mastered} / ${st.total} MASTERED',
-                    style: context.text.labelSmall!.copyWith(
-                      color: context.colors.onSurfaceVariant,
+                  DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: context.colors.surfaceContainerHigh,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + AppSpacing.xs,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Text(
+                        '${st.mastered} / ${st.total} mastered',
+                        style: context.text.labelSmall!.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -324,6 +316,25 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
     );
   }
 
+  /// 7 days / 30 days / All time, as single-select choice chips.
+  Widget _rangeChips() => Wrap(
+    spacing: AppSpacing.sm,
+    runSpacing: AppSpacing.sm,
+    children: [
+      for (final (r, label) in const [
+        (_Range.week, '7 days'),
+        (_Range.month, '30 days'),
+        (_Range.all, 'All time'),
+      ])
+        ChoiceChip(
+          label: Text(label),
+          selected: _range == r,
+          showCheckmark: true,
+          onSelected: (_) => setState(() => _range = r),
+        ),
+    ],
+  );
+
   /// With nothing reviewed yet there is no evidence of weak areas, so it
   /// says where to begin; afterwards it lists the cards missed most.
   Widget _begin(
@@ -341,7 +352,7 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
           children: [
             const Eyebrow('Where to begin'),
             const SizedBox(height: Space.sm),
-            Text('New doesn’t mean weak.', style: context.text.headlineMedium!),
+            Text('New doesn’t mean weak.', style: context.text.titleLarge!),
             const SizedBox(height: Space.md),
             Text(
               'None of these cards has been reviewed yet. There’s no '

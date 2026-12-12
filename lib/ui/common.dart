@@ -643,81 +643,79 @@ class Stat {
   final Color? color;
 }
 
-/// Several headline figures in a single card, divided by hairlines. Reads as
-/// one group, unlike a row of separate tiles.
+/// Headline figures, one outlined card each, in equal-width columns with a
+/// 12dp gap. Narrow windows wrap to two columns.
 class StatStrip extends StatelessWidget {
   const StatStrip(this.stats, {super.key});
   final List<Stat> stats;
 
-  Widget _cell(BuildContext context, Stat s) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: Space.xs),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          s.label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: context.text.bodyMedium!.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: Space.sm),
-        Text(
-          s.value,
-          style: context.text.headlineLarge!.copyWith(color: s.color),
-        ),
-        if (s.note.isNotEmpty) ...[
-          const SizedBox(height: Space.xs),
+  Widget _card(BuildContext context, Stat s) => Card.outlined(
+    margin: EdgeInsets.zero,
+    color: context.colors.surfaceContainerLowest,
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Text(
-            s.note,
-            style: context.text.bodyMedium!.copyWith(
+            s.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.text.labelMedium!.copyWith(
               color: context.colors.onSurfaceVariant,
             ),
           ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            s.value,
+            style: context.text.headlineMedium!.copyWith(color: s.color),
+          ),
+          if (s.note.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              s.note,
+              style: context.text.bodySmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     ),
   );
 
-  Widget _row(BuildContext context, List<Stat> row, int width) =>
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < width; i++) ...[
-              if (i > 0)
-                VerticalDivider(
-                  width: 1,
-                  color: context.colors.onSurface.withValues(alpha: 0.08),
-                ),
-              Expanded(
-                child: i < row.length
-                    ? _cell(context, row[i])
-                    : const SizedBox(),
-              ),
-            ],
-          ],
-        ),
-      );
-
   @override
-  Widget build(BuildContext context) => SoftCard(
-    padding: const EdgeInsets.symmetric(vertical: Space.md),
-    child: LayoutBuilder(
-      builder: (context, box) {
-        final per = box.maxWidth >= 640 ? stats.length : 2;
-        final rows = <Widget>[];
-        for (var i = 0; i < stats.length; i += per) {
-          if (i > 0) {
-            rows.add(Divider(height: 28, color: context.colors.outlineVariant));
-          }
-          rows.add(_row(context, stats.skip(i).take(per).toList(), per));
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final per = box.maxWidth >= 640 ? stats.length : 2;
+      final rows = <Widget>[];
+      for (var i = 0; i < stats.length; i += per) {
+        if (i > 0) {
+          rows.add(const SizedBox(height: AppSpacing.sm + AppSpacing.xs));
         }
-        return Column(children: rows);
-      },
-    ),
+        final row = stats.skip(i).take(per).toList();
+        rows.add(
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var j = 0; j < per; j++) ...[
+                  if (j > 0)
+                    const SizedBox(width: AppSpacing.sm + AppSpacing.xs),
+                  Expanded(
+                    child: j < row.length
+                        ? _card(context, row[j])
+                        : const SizedBox(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      }
+      return Column(children: rows);
+    },
   );
 }
 

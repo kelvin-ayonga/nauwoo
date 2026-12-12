@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 
 import '../theme/app_color_scheme.dart';
+import '../theme/app_tokens.dart';
 
 const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -85,12 +86,12 @@ class SegmentedBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.sm),
+          borderRadius: BorderRadius.circular(AppSpacing.sm),
           child: SizedBox(
-            height: Space.compact,
+            height: AppSpacing.sm,
             child: total == 0
                 ? ColoredBox(
-                    color: context.colors.onSurface.withValues(alpha: 0.08),
+                    color: context.colors.surfaceContainerHighest,
                     child: const SizedBox.expand(),
                   )
                 : Row(
