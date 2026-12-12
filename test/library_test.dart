@@ -8,7 +8,6 @@ import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/domain/models.dart';
 import 'package:nauwoo/main.dart';
 import 'package:nauwoo/state/app_state.dart';
-import 'package:nauwoo/ui/deck_cover.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:nauwoo/ui/material_detail_screen.dart';
 import 'package:nauwoo/ui/podcast_player.dart';
@@ -62,7 +61,6 @@ void main() {
         expect(find.text('A place for your thinking.'), findsOneWidget);
         expect(find.text('SELECTED DECK'), findsOneWidget);
         expect(find.text('Open deck'), findsOneWidget);
-        expect(find.byType(DeckCover), findsOneWidget);
       },
     );
 
@@ -364,24 +362,5 @@ void main() {
         expect(find.text('MAKING CARDS'), findsOneWidget);
       },
     );
-  });
-
-  group('cover', () {
-    testWidgets('the same deck always gets the same drawing', (tester) async {
-      Future<List<int>> paint(String seed) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: RepaintBoundary(
-              key: const ValueKey('c'),
-              child: DeckCover(seed: seed),
-            ),
-          ),
-        );
-        return [DeckCover(seed: seed).seed.hashCode];
-      }
-
-      expect(await paint('a'), await paint('a'));
-      expect(await paint('a'), isNot(await paint('b')));
-    });
   });
 }

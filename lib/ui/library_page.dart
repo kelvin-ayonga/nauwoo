@@ -16,7 +16,6 @@ import 'create_material_sheet.dart';
 import 'dashboard_screen.dart';
 import 'deck_actions.dart';
 import 'deck_analytics.dart';
-import 'deck_cover.dart';
 import 'deck_dialogs.dart';
 import 'desk.dart' show DeskButton;
 import 'folders_tab.dart';
@@ -1164,7 +1163,6 @@ class _DetailPane extends StatelessWidget {
     final stats = s.statsFor(deck.id);
     final due = s.dueCards(materialId: deck.id);
     final podcasts = s.podcastsFor(deck.id);
-    final folder = s.foldersOf(deck.id).firstOrNull;
     final summary = deck.summary.trim();
     final blurb = summary.isEmpty
         ? '${kindLabel(deck.kind)}, added ${shortDate(deck.createdAt, year: true)}.'
@@ -1252,14 +1250,6 @@ class _DetailPane extends StatelessWidget {
                     ],
                   );
           },
-        ),
-        const SizedBox(height: Space.xl),
-        DeckCover(
-          seed: deck.id,
-          height: 96,
-          tag:
-              '${kindLabel(deck.kind).toUpperCase()} / '
-              '${(folder?.name ?? 'Unsorted').toUpperCase()}',
         ),
         const SizedBox(height: Space.md),
         Text(
