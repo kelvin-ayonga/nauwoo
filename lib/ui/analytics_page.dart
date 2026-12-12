@@ -94,7 +94,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
     final side = math.max(pageGutter(context), (width - 1400) / 2);
     final garden = _view == 1;
     return ColoredBox(
-      color: context.colors.surfaceContainer,
+      color: context.colors.surface,
       child: ListView(
         padding: EdgeInsets.fromLTRB(
           side,

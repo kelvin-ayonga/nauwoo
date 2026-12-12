@@ -52,10 +52,14 @@ class _ListDetailState extends State<ListDetail> {
     return widget.items.isEmpty ? null : widget.items.first;
   }
 
-  Widget _page(BuildContext context, ListDetailItem item) => Column(
+  Widget _page(
+    BuildContext context,
+    ListDetailItem item, {
+    bool title = true,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(item.title, style: context.text.headlineSmall),
+      if (title) Text(item.title, style: context.text.headlineSmall),
       if (item.detailSubtitle?.isNotEmpty ?? false)
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -66,7 +70,8 @@ class _ListDetailState extends State<ListDetail> {
             ),
           ),
         ),
-      const SizedBox(height: AppSpacing.lg),
+      if (title || (item.detailSubtitle?.isNotEmpty ?? false))
+        const SizedBox(height: AppSpacing.lg),
       item.builder(context),
     ],
   );
@@ -83,7 +88,7 @@ class _ListDetailState extends State<ListDetail> {
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: _page(context, item),
+              child: _page(context, item, title: false),
             ),
           ),
         ),

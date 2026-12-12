@@ -184,13 +184,15 @@ class _SettingsPageState extends State<SettingsPage> {
       icon: Icons.school_outlined,
       builder: (_) => _studying(),
     ),
-    const ListDetailItem(
-      id: 'shortcuts',
-      title: 'Keyboard shortcuts',
-      subtitle: 'Every shortcut, in one place',
-      icon: Icons.keyboard_outlined,
-      builder: _shortcuts,
-    ),
+    // A phone has no keyboard to learn shortcuts for.
+    if (MediaQuery.sizeOf(context).width >= 600)
+      const ListDetailItem(
+        id: 'shortcuts',
+        title: 'Keyboard shortcuts',
+        subtitle: 'Every shortcut, in one place',
+        icon: Icons.keyboard_outlined,
+        builder: _shortcuts,
+      ),
     ListDetailItem(
       id: 'about',
       title: 'About',
