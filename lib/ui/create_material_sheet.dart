@@ -4,13 +4,13 @@ import '../core/tokens.dart';
 
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../domain/models.dart';
 import '../services/pickers.dart';
 import '../services/sources.dart';
 import '../state/app_state.dart';
 import 'woo_flows.dart';
 import 'library_screen.dart' show kindIcon;
+import '../theme/app_color_scheme.dart';
 
 Future<void> showCreateMaterialSheet(
   BuildContext context, {
@@ -21,16 +21,12 @@ Future<void> showCreateMaterialSheet(
   if (MediaQuery.sizeOf(context).width >= 700) {
     return showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
+      barrierColor: context.colors.scrim.withValues(alpha: 0.4),
       builder: (_) => ChangeNotifierProvider.value(
         value: app,
         child: Dialog(
-          backgroundColor: NauwooColors.paper,
           insetPadding: const EdgeInsets.all(Space.lg),
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.xl),
-          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: _CreateSheet(startWith: startWith, panel: true),
@@ -42,10 +38,6 @@ Future<void> showCreateMaterialSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: NauwooColors.paper,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
-    ),
     builder: (_) => ChangeNotifierProvider.value(
       value: app,
       child: _CreateSheet(startWith: startWith),
@@ -268,16 +260,7 @@ class _CreateSheetState extends State<_CreateSheet> {
                 },
           icon: const Icon(Icons.arrow_back),
         ),
-      Expanded(
-        child: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 26,
-            height: 1.15,
-          ),
-        ),
-      ),
+      Expanded(child: Text(title, style: context.text.headlineMedium!)),
       IconButton(
         tooltip: 'Close',
         onPressed: () => Navigator.pop(context),
@@ -292,9 +275,11 @@ class _CreateSheetState extends State<_CreateSheet> {
           margin: const EdgeInsets.only(top: Space.compact),
           padding: const EdgeInsets.all(Space.compact),
           decoration: BoxDecoration(
-            color: Status.warning.withValues(alpha: 0.12),
+            color: context.status.warning.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Status.warning.withValues(alpha: 0.5)),
+            border: Border.all(
+              color: context.status.warning.withValues(alpha: 0.5),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,12 +316,12 @@ class _CreateSheetState extends State<_CreateSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header('Create deck'),
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: Space.xs, bottom: Space.xs),
           child: Text(
             'Pick where your material comes from. Cards, quizzes, notes and '
             'podcasts are made from it.',
-            style: TextStyle(color: NauwooColors.muted),
+            style: TextStyle(color: context.colors.onSurfaceVariant),
           ),
         ),
         _problemBox(),
@@ -387,24 +372,26 @@ class _CreateSheetState extends State<_CreateSheet> {
   /// Hairline strip under the picker: how many sources, and Cancel.
   Widget _pickerFooter(double side) => Container(
     padding: EdgeInsets.symmetric(horizontal: side, vertical: Space.md),
-    decoration: const BoxDecoration(
-      border: Border(top: BorderSide(color: NauwooColors.line)),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: context.colors.outlineVariant)),
     ),
     child: Row(
       children: [
         Expanded(
           child: Text(
             '${_sources.length} supported source types'.toUpperCase(),
-            style: mono(color: NauwooColors.muted),
+            style: context.text.labelSmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(width: Space.compact),
         OutlinedButton(
           onPressed: () => Navigator.pop(context),
           style: OutlinedButton.styleFrom(
-            foregroundColor: NauwooColors.ink,
-            backgroundColor: Colors.white.withValues(alpha: 0.7),
-            side: BorderSide(color: NauwooColors.line),
+            foregroundColor: context.colors.onSurface,
+            backgroundColor: context.colors.onPrimary.withValues(alpha: 0.7),
+            side: BorderSide(color: context.colors.outlineVariant),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.md),
             ),
@@ -445,7 +432,9 @@ class _CreateSheetState extends State<_CreateSheet> {
             video
                 ? 'Works for videos that have captions (most do).'
                 : 'Works for pages whose text shows without signing in.',
-            style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+            style: context.text.bodySmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         _problemBox(),
@@ -482,7 +471,9 @@ class _CreateSheetState extends State<_CreateSheet> {
           tooltip: _listening ? 'Stop' : 'Start talking',
           iconSize: 36,
           style: IconButton.styleFrom(
-            backgroundColor: _listening ? Status.danger : NauwooColors.accent,
+            backgroundColor: _listening
+                ? context.colors.error
+                : context.colors.primary,
             minimumSize: const Size(80, 80),
           ),
           onPressed: _toggleListening,
@@ -493,7 +484,7 @@ class _CreateSheetState extends State<_CreateSheet> {
       Center(
         child: Text(
           _listening ? 'Listening… tap to stop' : 'Tap the microphone and talk',
-          style: const TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
       ),
       _problemBox(),
@@ -502,15 +493,17 @@ class _CreateSheetState extends State<_CreateSheet> {
         constraints: const BoxConstraints(minHeight: 120, maxHeight: 220),
         padding: const EdgeInsets.all(Space.compact),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: NauwooColors.line),
+          border: Border.all(color: context.colors.outlineVariant),
         ),
         child: SingleChildScrollView(
           child: Text(
             _heard.isEmpty ? 'What you say shows up here.' : _heard,
             style: TextStyle(
-              color: _heard.isEmpty ? NauwooColors.muted : NauwooColors.ink,
+              color: _heard.isEmpty
+                  ? context.colors.onSurfaceVariant
+                  : context.colors.onSurface,
             ),
           ),
         ),
@@ -543,19 +536,22 @@ class _CreateSheetState extends State<_CreateSheet> {
         }, back: true),
         if (_sourceRef.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: 4),
             child: Row(
               children: [
-                Icon(kindIcon(_kind), size: 14, color: NauwooColors.muted),
+                Icon(
+                  kindIcon(_kind),
+                  size: 14,
+                  color: context.colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(
                     _sourceRef,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: NauwooColors.muted,
-                      fontSize: 12,
+                    style: context.text.bodySmall!.copyWith(
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -650,11 +646,15 @@ class _SourceTileState extends State<_SourceTile> {
     final s = widget.source;
     final lit = _focused || _hover;
     return Material(
-      color: _hover ? NauwooColors.panel : NauwooColors.card,
+      color: _hover
+          ? context.colors.surfaceContainer
+          : context.colors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.md),
         side: BorderSide(
-          color: _focused ? NauwooColors.accent : NauwooColors.line,
+          color: _focused
+              ? context.colors.primary
+              : context.colors.outlineVariant,
           width: _focused ? 1.5 : 1,
         ),
       ),
@@ -671,27 +671,25 @@ class _SourceTileState extends State<_SourceTile> {
             children: [
               Row(
                 children: [
-                  Icon(s.icon, size: 22, color: NauwooColors.accent),
+                  Icon(s.icon, size: 22, color: context.colors.primary),
                   const Spacer(),
                   Icon(
                     Icons.chevron_right,
                     size: 18,
-                    color: lit ? NauwooColors.accent : NauwooColors.muted,
+                    color: lit
+                        ? context.colors.primary
+                        : context.colors.onSurfaceVariant,
                   ),
                 ],
               ),
               const SizedBox(height: Space.compact),
-              Text(
-                s.label,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text(s.label, style: context.text.titleMedium!),
               const SizedBox(height: Space.xs),
               Text(
                 s.hint,
-                style: const TextStyle(color: NauwooColors.muted, fontSize: 13),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),

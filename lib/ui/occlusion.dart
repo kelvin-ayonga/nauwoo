@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import '../core/tokens.dart';
 
 import '../core/dark_mode.dart';
-import '../core/theme.dart';
 import '../domain/models.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Smallest mask (as a fraction of the image) worth keeping; filters taps.
 const double kMinMaskSize = 0.02;
@@ -34,14 +34,17 @@ Rect _rect(OcclusionMask m, Size s) => Rect.fromLTRB(
   m.bottom * s.height,
 );
 
-Widget _image(String path) => UndoDark(
+Widget _image(BuildContext context, String path) => UndoDark(
   child: Image.file(
     File(path),
     fit: BoxFit.fill,
     errorBuilder: (_, _, _) => Container(
-      color: NauwooColors.mint.withValues(alpha: 0.4),
+      color: context.colors.secondaryContainer.withValues(alpha: 0.4),
       alignment: Alignment.center,
-      child: const Icon(Icons.broken_image_outlined, color: NauwooColors.muted),
+      child: Icon(
+        Icons.broken_image_outlined,
+        color: context.colors.onSurfaceVariant,
+      ),
     ),
   ),
 );
@@ -73,7 +76,7 @@ class OcclusionView extends StatelessWidget {
           final size = Size(c.maxWidth, c.maxHeight);
           return Stack(
             children: [
-              Positioned.fill(child: _image(imagePath)),
+              Positioned.fill(child: _image(context, imagePath)),
               for (var i = 0; i < masks.length; i++)
                 if (!(revealed && i == target))
                   Positioned.fromRect(
@@ -81,22 +84,25 @@ class OcclusionView extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: i == target
-                            ? NauwooColors.accent
-                            : const Color(0xFF3D4A66),
+                            ? context.colors.primary
+                            : context.colors.inverseSurface,
                         border: i == target
-                            ? Border.all(color: Colors.white, width: 3)
+                            ? Border.all(
+                                color: context.colors.onPrimary,
+                                width: 3,
+                              )
                             : null,
                         borderRadius: BorderRadius.circular(Radii.xs),
                       ),
                       alignment: Alignment.center,
                       child: i == target
-                          ? const FittedBox(
+                          ? FittedBox(
                               child: Padding(
                                 padding: EdgeInsets.all(Space.xs),
                                 child: Text(
                                   '?',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: context.colors.onPrimary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -110,7 +116,10 @@ class OcclusionView extends StatelessWidget {
                     rect: _rect(masks[i], size),
                     child: Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: NauwooColors.green, width: 3),
+                        border: Border.all(
+                          color: context.status.success,
+                          width: 3,
+                        ),
                         borderRadius: BorderRadius.circular(Radii.xs),
                       ),
                     ),
@@ -191,21 +200,24 @@ class _OcclusionCanvasState extends State<OcclusionCanvas> {
               },
               child: Stack(
                 children: [
-                  Positioned.fill(child: _image(widget.imagePath)),
+                  Positioned.fill(child: _image(context, widget.imagePath)),
                   for (var i = 0; i < widget.masks.length; i++)
                     Positioned.fromRect(
                       rect: _rect(widget.masks[i], size),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: NauwooColors.accent.withValues(alpha: 0.75),
-                          border: Border.all(color: Colors.white, width: 2),
+                          color: context.colors.primary.withValues(alpha: 0.75),
+                          border: Border.all(
+                            color: context.colors.onPrimary,
+                            width: 2,
+                          ),
                           borderRadius: BorderRadius.circular(Radii.xs),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           '${i + 1}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: context.colors.onPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -216,9 +228,11 @@ class _OcclusionCanvasState extends State<OcclusionCanvas> {
                       rect: Rect.fromPoints(_start!, _current!),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: NauwooColors.mintDeep.withValues(alpha: 0.4),
+                          color: context.colors.secondary.withValues(
+                            alpha: 0.4,
+                          ),
                           border: Border.all(
-                            color: NauwooColors.mintDeep,
+                            color: context.colors.secondary,
                             width: 2,
                           ),
                         ),

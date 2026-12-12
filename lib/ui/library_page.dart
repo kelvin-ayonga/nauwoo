@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/appearance.dart';
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../data/prefs.dart';
 import '../services/speech.dart';
@@ -24,9 +23,10 @@ import 'nav_menu.dart';
 import 'podcasts_page.dart';
 import 'quiz_screen.dart';
 import 'study_screen.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Width at which the Library becomes list and detail side by side.
-const double kLibrarySplitWidth = 920;
+const double kLibrarySplitWidth = 720;
 
 /// Your decks. On a wide window: the list on the left and the selected deck
 /// on the right. On a narrow one: the plain deck list.
@@ -218,7 +218,7 @@ class LibraryPageState extends State<LibraryPage> {
                   onHide: () => setListOpen(widget.prefs, false),
                 ),
               ),
-              const VerticalDivider(width: 1, color: NauwooColors.line),
+              VerticalDivider(width: 1, color: context.colors.outlineVariant),
             ],
             Expanded(
               child: widget.tab == 2
@@ -310,7 +310,9 @@ class _ListPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final label = mono(color: NauwooColors.muted);
+    final label = context.text.labelSmall!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     // On a short window the list needs the room: drop the extras.
     final short = MediaQuery.sizeOf(context).height < 840;
     final folders = s.sortedFolders;
@@ -327,12 +329,14 @@ class _ListPane extends StatelessWidget {
       child: InkWell(
         onTap: () => onTab(index),
         child: Container(
-          padding: const EdgeInsets.only(top: Space.compact, bottom: Space.sm),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           margin: const EdgeInsets.only(right: Space.lg),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: tab == index ? NauwooColors.accent : Colors.transparent,
+                color: tab == index
+                    ? context.colors.primary
+                    : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -350,7 +354,9 @@ class _ListPane extends StatelessWidget {
                     fontWeight: tab == index
                         ? FontWeight.w700
                         : FontWeight.w500,
-                    color: tab == index ? NauwooColors.ink : NauwooColors.muted,
+                    color: tab == index
+                        ? context.colors.onSurface
+                        : context.colors.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -362,7 +368,7 @@ class _ListPane extends StatelessWidget {
       ),
     );
     return ColoredBox(
-      color: NauwooColors.panel,
+      color: context.colors.surfaceContainer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -375,7 +381,7 @@ class _ListPane extends StatelessWidget {
                   tooltip: 'Hide the list',
                   onPressed: onHide,
                   icon: const Icon(Icons.vertical_split_outlined, size: 20),
-                  color: NauwooColors.muted,
+                  color: context.colors.onSurfaceVariant,
                 ),
               ],
             ),
@@ -385,13 +391,10 @@ class _ListPane extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'A place for your thinking.',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w400,
-                    height: 1.15,
-                    color: NauwooColors.ink,
+                  style: context.text.headlineMedium!.copyWith(
+                    color: context.colors.onSurface,
                   ),
                 ),
                 const SizedBox(height: Space.lg),
@@ -433,7 +436,7 @@ class _ListPane extends StatelessWidget {
                               },
                             ),
                       filled: true,
-                      fillColor: NauwooColors.card,
+                      fillColor: context.colors.surfaceContainerLowest,
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: Space.compact,
                       ),
@@ -452,7 +455,7 @@ class _ListPane extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: NauwooColors.line),
+          Divider(height: 1, color: context.colors.outlineVariant),
           Expanded(
             child: !s.loaded
                 ? const Center(child: CircularProgressIndicator())
@@ -469,8 +472,10 @@ class _ListPane extends StatelessWidget {
                     onKeyEvent: (_, e) => onKey(e),
                     child: ListView.separated(
                       itemCount: decks.length,
-                      separatorBuilder: (_, _) =>
-                          const Divider(height: 1, color: NauwooColors.line),
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        color: context.colors.outlineVariant,
+                      ),
                       itemBuilder: (_, i) => _DeckRow(
                         deck: decks[i],
                         selected: decks[i].id == selected,
@@ -482,7 +487,7 @@ class _ListPane extends StatelessWidget {
                     ),
                   ),
           ),
-          const Divider(height: 1, color: NauwooColors.line),
+          Divider(height: 1, color: context.colors.outlineVariant),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Gutter.pane,
@@ -522,7 +527,7 @@ class _ListPane extends StatelessWidget {
     return ListView.separated(
       itemCount: podcasts.length,
       separatorBuilder: (_, _) =>
-          const Divider(height: 1, color: NauwooColors.line),
+          Divider(height: 1, color: context.colors.outlineVariant),
       itemBuilder: (_, i) {
         final p = podcasts[i];
         final on = p.id == selectedPodcast;
@@ -532,27 +537,29 @@ class _ListPane extends StatelessWidget {
           onDoubleTap: () => onPlayPodcast(p),
           child: Container(
             decoration: BoxDecoration(
-              color: on ? NauwooColors.tint : Colors.transparent,
+              color: on
+                  ? context.colors.secondaryContainer
+                  : Colors.transparent,
               border: Border(
                 left: BorderSide(
-                  color: on ? NauwooColors.accent : Colors.transparent,
+                  color: on ? context.colors.primary : Colors.transparent,
                   width: 3,
                 ),
               ),
             ),
             padding: const EdgeInsets.fromLTRB(
-              Gutter.pane - 3,
+              Gutter.pane - 4,
               Space.md,
               Space.sm,
               Space.md,
             ),
             child: Row(
               children: [
-                const _Monogram(
+                _Monogram(
                   child: Icon(
                     Icons.headphones,
                     size: 20,
-                    color: NauwooColors.accentDeep,
+                    color: context.colors.primary,
                   ),
                 ),
                 const SizedBox(width: Space.md),
@@ -564,17 +571,16 @@ class _ListPane extends StatelessWidget {
                         p.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: context.text.titleMedium!,
                       ),
                       Text(
                         'From ${deck?.title ?? 'a deleted deck'} · '
                         '${clock(p.seconds)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: NauwooColors.muted),
+                        style: TextStyle(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -597,7 +603,7 @@ class _ListPane extends StatelessWidget {
     return ListView.separated(
       itemCount: folders.length,
       separatorBuilder: (_, _) =>
-          const Divider(height: 1, color: NauwooColors.line),
+          Divider(height: 1, color: context.colors.outlineVariant),
       itemBuilder: (_, i) {
         final f = folders[i];
         final n = s.decksIn(f.id).length;
@@ -630,19 +636,19 @@ class _ListPane extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: f.id == selectedFolder
-                    ? NauwooColors.tint
+                    ? context.colors.secondaryContainer
                     : Colors.transparent,
                 border: Border(
                   left: BorderSide(
                     color: f.id == selectedFolder
-                        ? NauwooColors.accent
+                        ? context.colors.primary
                         : Colors.transparent,
                     width: 3,
                   ),
                 ),
               ),
               padding: const EdgeInsets.fromLTRB(
-                Gutter.pane - 3,
+                Gutter.pane - 4,
                 Space.md,
                 Gutter.pane,
                 Space.md,
@@ -659,14 +665,13 @@ class _ListPane extends StatelessWidget {
                           f.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: context.text.titleMedium!,
                         ),
                         Text(
                           '$n ${n == 1 ? 'deck' : 'decks'}',
-                          style: const TextStyle(color: NauwooColors.muted),
+                          style: TextStyle(
+                            color: context.colors.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -708,17 +713,13 @@ class _AudioPane extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.headphones,
-              size: 40,
-              color: NauwooColors.mintDeep,
-            ),
+            Icon(Icons.headphones, size: 40, color: context.colors.secondary),
             const SizedBox(height: Space.md),
             Text(
               none
                   ? 'Turn any deck into a study podcast you can listen to anywhere.'
                   : 'Pick an episode to listen.',
-              style: const TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             if (none) ...[
               const SizedBox(height: Space.md),
@@ -761,17 +762,13 @@ class _FolderPane extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.folder_open,
-              size: 40,
-              color: NauwooColors.mintDeep,
-            ),
+            Icon(Icons.folder_open, size: 40, color: context.colors.secondary),
             const SizedBox(height: Space.md),
             Text(
               none
                   ? 'Folders group decks, like a course or a subject.'
                   : 'Pick a folder to see its decks.',
-              style: const TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             if (none) ...[
               const SizedBox(height: Space.md),
@@ -804,7 +801,7 @@ class _ListEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(Gutter.pane),
-    child: Text(text, style: const TextStyle(color: NauwooColors.muted)),
+    child: Text(text, style: TextStyle(color: context.colors.onSurfaceVariant)),
   );
 }
 
@@ -817,9 +814,9 @@ class _Monogram extends StatelessWidget {
     height: 40,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      border: Border.all(color: NauwooColors.line),
+      border: Border.all(color: context.colors.outlineVariant),
       borderRadius: BorderRadius.circular(Radii.xs),
-      color: NauwooColors.card,
+      color: context.colors.surfaceContainerLowest,
     ),
     child: child,
   );
@@ -863,7 +860,9 @@ class _DeckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final label = mono(color: NauwooColors.muted);
+    final label = context.text.labelSmall!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     final cards = s.cardsFor(deck.id).length;
     final folder = s.foldersOf(deck.id).firstOrNull;
     final processing = deck.status == MaterialStatus.processing;
@@ -905,15 +904,19 @@ class _DeckRow extends StatelessWidget {
             onTap: onTap,
             child: Container(
               decoration: BoxDecoration(
-                color: selected ? NauwooColors.tint : Colors.transparent,
+                color: selected
+                    ? context.colors.secondaryContainer
+                    : Colors.transparent,
                 border: Border(
                   left: BorderSide(
-                    color: selected ? NauwooColors.accent : Colors.transparent,
+                    color: selected
+                        ? context.colors.primary
+                        : Colors.transparent,
                     width: 3,
                   ),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(Gutter.pane - 3, 16, 20, 16),
+              padding: const EdgeInsets.fromLTRB(Gutter.pane - 4, 16, 20, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -922,7 +925,9 @@ class _DeckRow extends StatelessWidget {
                       _Monogram(
                         child: Text(
                           _initials(deck.title),
-                          style: mono(color: NauwooColors.ink, spacing: 0),
+                          style: context.text.labelSmall!.copyWith(
+                            color: context.colors.onSurface,
+                          ),
                         ),
                       ),
                       const SizedBox(width: Space.md),
@@ -934,27 +939,27 @@ class _DeckRow extends StatelessWidget {
                               deck.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w500,
-                                color: NauwooColors.ink,
+                              style: context.text.titleLarge!.copyWith(
+                                color: context.colors.onSurface,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 4),
                             Text(
                               '${kindLabel(deck.kind)} · ${folder?.name ?? 'Unsorted'}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: NauwooColors.muted),
+                              style: TextStyle(
+                                color: context.colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       if (selected)
-                        const Icon(
+                        Icon(
                           Icons.arrow_forward,
                           size: 18,
-                          color: NauwooColors.ink,
+                          color: context.colors.onSurface,
                         )
                       else
                         DeckMenu(deck: deck, size: 20),
@@ -973,7 +978,7 @@ class _DeckRow extends StatelessWidget {
                     Wrap(
                       alignment: WrapAlignment.spaceBetween,
                       spacing: Space.md,
-                      runSpacing: 2,
+                      runSpacing: 4,
                       children: [
                         Text(
                           '$cards ${_count(cards, 'CARD', 'CARDS')}  /  '
@@ -1058,7 +1063,7 @@ class DeckMenu extends StatelessWidget {
       String text, {
       bool danger = false,
     }) {
-      final c = danger ? Status.danger : NauwooColors.ink;
+      final c = danger ? context.colors.error : context.colors.onSurface;
       return PopupMenuItem(
         value: v,
         child: Row(
@@ -1074,7 +1079,7 @@ class DeckMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       tooltip: 'Deck options',
       iconSize: size,
-      icon: const Icon(Icons.more_horiz, color: NauwooColors.muted),
+      icon: Icon(Icons.more_horiz, color: context.colors.onSurfaceVariant),
       onSelected: (v) async {
         final s = context.read<AppState>();
         switch (v) {
@@ -1127,7 +1132,9 @@ class _DetailPane extends StatelessWidget {
     final deck = this.deck;
     final s = context.watch<AppState>();
     if (!s.loaded) return const SizedBox();
-    final label = mono(color: NauwooColors.muted);
+    final label = context.text.labelSmall!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     final showList = !listOpen
         ? Padding(
             padding: const EdgeInsets.only(right: Space.sm),
@@ -1135,7 +1142,7 @@ class _DetailPane extends StatelessWidget {
               tooltip: 'Show the list',
               onPressed: onShowList,
               icon: const Icon(Icons.vertical_split_outlined, size: 20),
-              color: NauwooColors.muted,
+              color: context.colors.onSurfaceVariant,
             ),
           )
         : const SizedBox.shrink();
@@ -1153,9 +1160,9 @@ class _DetailPane extends StatelessWidget {
           if (s.materials.isEmpty)
             const EmptyLibrary()
           else
-            const Text(
+            Text(
               'Nothing matches your search.',
-              style: TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
         ],
       );
@@ -1204,11 +1211,8 @@ class _DetailPane extends StatelessWidget {
                   deck.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 44,
-                    fontWeight: FontWeight.w400,
-                    height: 1.1,
-                    color: NauwooColors.ink,
+                  style: context.text.displayMedium!.copyWith(
+                    color: context.colors.onSurface,
                   ),
                 ),
                 const SizedBox(height: Space.compact),
@@ -1216,9 +1220,8 @@ class _DetailPane extends StatelessWidget {
                   blurb,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: Type.bodyLarge + 1,
-                    color: NauwooColors.muted,
+                  style: context.text.titleMedium!.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -1228,9 +1231,7 @@ class _DetailPane extends StatelessWidget {
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward, size: 18),
               label: Text(making ? 'Making cards…' : 'Open deck'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, Control.tall),
-              ),
+              style: FilledButton.styleFrom(),
             );
             return box.maxWidth >= 640
                 ? Row(
@@ -1259,7 +1260,7 @@ class _DetailPane extends StatelessWidget {
           '  ·  ${podcasts.length} '
           '${_count(podcasts.length, 'podcast', 'podcasts')}'
           '  ·  ${due.length} due',
-          style: const TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
         const SizedBox(height: Space.lg),
         DeckAnalytics(deck: deck, embedded: true),

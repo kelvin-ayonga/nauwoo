@@ -4,6 +4,7 @@ import 'package:nauwoo/ai/ai_service.dart';
 import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/domain/models.dart';
 import 'package:nauwoo/state/app_state.dart';
+import 'package:nauwoo/ui/app_navigation.dart';
 import 'package:nauwoo/ui/material_detail_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -51,7 +52,21 @@ Future<void> _pump(
 }
 
 Future<void> _tab(WidgetTester tester, String label) async {
-  final tab = find.text(label).first;
+  // The side navigation has an Analytics destination too: skip it.
+  final outside = find
+      .text(label)
+      .evaluate()
+      .where(
+        (e) => find
+            .ancestor(
+              of: find.byWidget(e.widget),
+              matching: find.byType(NavRail),
+            )
+            .evaluate()
+            .isEmpty,
+      )
+      .first;
+  final tab = find.byWidget(outside.widget);
   await tester.ensureVisible(tab);
   await tester.tap(tab);
   await tester.pumpAndSettle();
@@ -262,7 +277,10 @@ void main() {
         await _tab(tester, 'Podcast');
         expect(find.text('Generate podcast'), findsOneWidget);
         await _tab(tester, 'Analytics');
-        expect(find.text('Where your cards stand'), findsOneWidget);
+        expect(
+          find.text('Where your cards stand', skipOffstage: false),
+          findsOneWidget,
+        );
         await _tab(tester, 'Notes');
         expect(find.text('Core Concept'), findsWidgets);
       },
@@ -280,7 +298,10 @@ void main() {
     testWidgets('can open straight on any tab', (tester) async {
       final (s, id) = await _state(tester);
       await _pump(tester, s, id, tab: DeckTab.analytics);
-      expect(find.text('Where your cards stand'), findsOneWidget);
+      expect(
+        find.text('Where your cards stand', skipOffstage: false),
+        findsOneWidget,
+      );
     });
   });
 
@@ -508,6 +529,7 @@ void main() {
       });
       await _pump(tester, s, id, tab: DeckTab.quiz);
       expect(find.textContaining('Best 67%'), findsOneWidget);
+      await tester.ensureVisible(find.text('Start quiz'));
       await tester.tap(find.text('Start quiz'));
       await tester.pumpAndSettle();
       expect(find.text('QUESTION 01 / 03'), findsOneWidget);

@@ -47,7 +47,10 @@ Future<AppState> _pumpApp(
 }
 
 Finder _row(String title) => find.descendant(
-  of: find.byType(ListView).first,
+  // The expanded layout's navigation drawer is a ListView too.
+  of: find
+      .byType(ListView)
+      .at(find.byType(NavigationDrawer).evaluate().isEmpty ? 0 : 1),
   matching: find.text(title),
 );
 
@@ -210,7 +213,7 @@ void main() {
       await tester.tap(_row('Deck 2 Marsh'));
       await tester.pumpAndSettle();
       final big = find.byWidgetPredicate(
-        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 44,
+        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 45,
       );
       expect(big, findsOneWidget);
     });
@@ -225,7 +228,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
       final big = find.byWidgetPredicate(
-        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 44,
+        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 45,
       );
       expect(big, findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -298,7 +301,7 @@ void main() {
         expect(empty.title, 'Deck 1 Marsh');
       });
       final big = find.byWidgetPredicate(
-        (w) => w is Text && w.style?.fontSize == 44,
+        (w) => w is Text && w.style?.fontSize == 45,
       );
       final shown = tester.widget<Text>(big).data;
       final due = s

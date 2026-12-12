@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../state/app_state.dart';
 import 'study_screen.dart' show openStudy;
+import '../theme/app_color_scheme.dart';
 
 /// The first thing on the Dashboard: what is waiting today, and the one
 /// button that starts it. A dark panel so it outranks everything below it.
@@ -66,7 +66,6 @@ class TodayBanner extends StatelessWidget {
         icon: const Icon(Icons.play_arrow, size: 20),
         label: const Text('Start review'),
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, Control.tall),
           padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         ),
       ),
@@ -88,26 +87,17 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = dark ? Colors.white : NauwooColors.ink;
-    final sub = dark ? const Color(0xFFD4DAE6) : NauwooColors.muted;
+    final fg = dark ? context.colors.onPrimary : context.colors.onSurface;
+    final sub = dark
+        ? context.colors.onPrimary.withValues(alpha: 0.8)
+        : context.colors.onSurfaceVariant;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          headline,
-          style: TextStyle(
-            color: fg,
-            fontSize: Type.title,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-          ),
-        ),
+        Text(headline, style: context.text.titleLarge!.copyWith(color: fg)),
         if (detail.isNotEmpty) ...[
           const SizedBox(height: Space.sm),
-          Text(
-            detail,
-            style: TextStyle(color: sub, fontSize: Type.body),
-          ),
+          Text(detail, style: context.text.bodyMedium!.copyWith(color: sub)),
         ],
       ],
     );
@@ -115,9 +105,11 @@ class _Panel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
-        color: dark ? NauwooColors.ink : Colors.white.withValues(alpha: 0.9),
+        color: dark
+            ? context.colors.onSurface
+            : context.colors.onPrimary.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(Radii.card),
-        border: dark ? null : Border.all(color: NauwooColors.line),
+        border: dark ? null : Border.all(color: context.colors.outlineVariant),
       ),
       child: LayoutBuilder(
         builder: (context, box) => box.maxWidth >= 560

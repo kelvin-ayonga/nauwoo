@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import 'common.dart';
 import 'desk.dart';
+import '../theme/app_color_scheme.dart';
 
 /// What the exam-date dialog returned: a date, or null for "clear it".
 /// Cancelling returns no [ExamPick] at all.
@@ -97,18 +97,16 @@ class _ExamDateDialogState extends State<_ExamDateDialog> {
             children: [
               const Eyebrow('Exam date'),
               const SizedBox(height: Space.sm),
-              const Text(
+              Text(
                 'When is the exam?',
-                style: TextStyle(
-                  fontSize: Type.title,
-                  fontWeight: FontWeight.w500,
-                  color: NauwooColors.ink,
+                style: context.text.titleLarge!.copyWith(
+                  color: context.colors.onSurface,
                 ),
               ),
               const SizedBox(height: Space.xs),
-              const Text(
+              Text(
                 'Readiness and your study plan count down to this date.',
-                style: TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
               const SizedBox(height: Space.md),
               Wrap(
@@ -131,12 +129,14 @@ class _ExamDateDialogState extends State<_ExamDateDialog> {
                 lastDate: DateTime(_today.year + 5),
                 onDateChanged: (d) => setState(() => _picked = d),
               ),
-              const Divider(height: Space.lg, color: NauwooColors.line),
+              Divider(height: Space.lg, color: context.colors.outlineVariant),
               Text(
                 picked == null ? 'Choose a day' : _readout(picked),
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: picked == null ? NauwooColors.muted : NauwooColors.ink,
+                  color: picked == null
+                      ? context.colors.onSurfaceVariant
+                      : context.colors.onSurface,
                 ),
               ),
               const SizedBox(height: Space.md),

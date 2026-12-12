@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Where the small error notice appears on screen.
 enum ToastPosition {
@@ -143,8 +145,8 @@ class _Toast extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     key: const ValueKey('model-error'),
-    color: const Color(0xFF8A2A1F),
-    elevation: 6,
+    color: context.colors.errorContainer,
+    elevation: AppElevation.level2,
     borderRadius: BorderRadius.circular(Radii.md),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -156,9 +158,13 @@ class _Toast extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.error_outline, size: 18, color: Colors.white),
+          Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Icon(
+              Icons.error_outline,
+              size: 18,
+              color: context.colors.onErrorContainer,
+            ),
           ),
           const SizedBox(width: Space.sm),
           Expanded(
@@ -168,21 +174,17 @@ class _Toast extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                  style: context.text.titleSmall!.copyWith(
+                    color: context.colors.onErrorContainer,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   message,
                   maxLines: 6,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    height: 1.35,
+                  style: context.text.bodySmall!.copyWith(
+                    color: context.colors.onErrorContainer,
                   ),
                 ),
               ],
@@ -195,10 +197,15 @@ class _Toast extends StatelessWidget {
             label: 'Dismiss',
             child: InkResponse(
               onTap: onClose,
-              radius: 18,
-              child: const Padding(
-                padding: EdgeInsets.all(Space.sm),
-                child: Icon(Icons.close, size: 16, color: Colors.white),
+              radius: 24,
+              child: SizedBox(
+                width: AppControl.minTarget,
+                height: AppControl.minTarget,
+                child: Icon(
+                  Icons.close,
+                  size: 16,
+                  color: context.colors.onErrorContainer,
+                ),
               ),
             ),
           ),

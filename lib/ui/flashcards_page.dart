@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
@@ -10,6 +9,7 @@ import 'deck_list_parts.dart';
 import 'desk.dart';
 import 'library_screen.dart';
 import 'study_screen.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Decks ready to study, and decks that still need cards generated.
 class FlashcardsPage extends StatefulWidget {
@@ -77,12 +77,12 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
 
     Widget list;
     if (s.materials.isEmpty) {
-      list = const Padding(
+      list = Padding(
         padding: EdgeInsets.symmetric(vertical: Space.xxl),
         child: Center(
           child: Text(
             'Create a deck to start studying.',
-            style: TextStyle(color: NauwooColors.muted),
+            style: TextStyle(color: context.colors.onSurfaceVariant),
           ),
         ),
       );
@@ -185,15 +185,11 @@ class _FlashcardsPageState extends State<FlashcardsPage> {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '$due due',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
+            Text('$due due', style: context.text.titleMedium!),
             Text(
               '$total total',
-              style: const TextStyle(
-                fontSize: Type.body,
-                color: NauwooColors.muted,
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
               ),
             ),
           ],

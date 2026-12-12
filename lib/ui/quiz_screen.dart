@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import '../core/layout.dart';
@@ -14,6 +13,7 @@ import '../core/tokens.dart';
 import 'common.dart';
 import 'desk.dart';
 import 'nav_menu.dart' show NavItem;
+import '../theme/app_color_scheme.dart';
 
 /// Opens the quiz for one deck, or for every deck in a folder.
 Future<void> openQuiz(
@@ -323,7 +323,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   if (!_finished) _subBar(s),
                   Expanded(
                     child: ColoredBox(
-                      color: NauwooColors.panel,
+                      color: context.colors.surfaceContainer,
                       child: _finished ? _summary(s) : _body(s),
                     ),
                   ),
@@ -338,11 +338,23 @@ class _QuizScreenState extends State<QuizScreen> {
       spacing: Space.lg,
       runSpacing: Space.xs,
       children: [
-        Text('$_correct CORRECT', style: mono(color: NauwooColors.muted)),
-        Text('$_wrong WRONG', style: mono(color: NauwooColors.muted)),
+        Text(
+          '$_correct CORRECT',
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+        Text(
+          '$_wrong WRONG',
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
         Text(
           'TIME / ${clock(_seconds)}',
-          style: mono(color: NauwooColors.muted),
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -372,7 +384,7 @@ class _QuizScreenState extends State<QuizScreen> {
       ],
     );
     return Container(
-      color: NauwooColors.panel,
+      color: context.colors.surfaceContainer,
       padding: const EdgeInsets.fromLTRB(
         Space.xl,
         Space.md,
@@ -458,22 +470,19 @@ class _QuizScreenState extends State<QuizScreen> {
                 ],
               ),
               const SizedBox(height: Space.md),
-              Text(
-                q.question,
-                style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
-                ),
-              ),
+              Text(q.question, style: context.text.headlineLarge!),
               const SizedBox(height: Space.lg),
               for (var o = 0; o < q.options.length; o++) _option(o),
               if (_hint != null)
-                _note(Icons.lightbulb_outline, _hint!, Status.warning),
+                _note(Icons.lightbulb_outline, _hint!, context.status.warning),
               if (_explanation != null)
-                _note(Icons.auto_awesome, _explanation!, NauwooColors.mintDeep),
+                _note(
+                  Icons.auto_awesome,
+                  _explanation!,
+                  context.colors.secondary,
+                ),
               if (_revealed && _state == _Answer.right)
-                _note(Icons.check_circle, 'Correct!', Status.success),
+                _note(Icons.check_circle, 'Correct!', context.status.success),
               const SizedBox(height: Space.md),
               Wrap(
                 spacing: Space.sm,
@@ -535,7 +544,9 @@ class _QuizScreenState extends State<QuizScreen> {
               child: Center(
                 child: Text(
                   isDesktop ? '← → / NAVIGATE QUESTIONS' : '',
-                  style: mono(color: NauwooColors.muted),
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -579,16 +590,15 @@ class _QuizScreenState extends State<QuizScreen> {
               const SizedBox(height: Space.md),
               Text(
                 '$answered answered · ${_qs.length - answered} remaining',
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
               const Divider(height: Space.xl),
               Text(
                 answered == 0
                     ? 'No answer selected. Nothing has been scored yet.'
                     : '$_correct correct so far.',
-                style: const TextStyle(
-                  color: NauwooColors.muted,
-                  fontSize: Type.caption + 1,
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -597,24 +607,18 @@ class _QuizScreenState extends State<QuizScreen> {
         const SizedBox(height: Space.md),
         const Eyebrow('Learning, not just testing'),
         const SizedBox(height: Space.sm),
-        const Text(
+        Text(
           'Use a hint to get unstuck, reveal the answer, or ask for an '
           'explanation. Take a moment to understand the reasoning.',
-          style: TextStyle(color: NauwooColors.muted, height: 1.45),
+          style: TextStyle(
+            color: context.colors.onSurfaceVariant,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: Space.sm),
-        InkWell(
-          onTap: () => Navigator.of(context).maybePop(),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: Space.xs),
-            child: Text(
-              'End quiz & return to Quiz',
-              style: TextStyle(
-                color: NauwooColors.accentDeep,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: const Text('End quiz & return to Quiz'),
         ),
       ],
     );
@@ -624,9 +628,9 @@ class _QuizScreenState extends State<QuizScreen> {
     final current = n == _i;
     final a = _result[_qs[n].$2.id];
     final color = a == _Answer.right
-        ? Status.success
+        ? context.status.success
         : a == _Answer.wrong
-        ? Status.danger
+        ? context.colors.error
         : null;
     return Semantics(
       button: true,
@@ -640,21 +644,21 @@ class _QuizScreenState extends State<QuizScreen> {
           height: 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: current ? NauwooColors.tint : Colors.transparent,
+            color: current
+                ? context.colors.secondaryContainer
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(Radii.sm),
             border: Border.all(
               color: current
-                  ? NauwooColors.accent
-                  : (color ?? NauwooColors.line),
+                  ? context.colors.primary
+                  : (color ?? context.colors.outlineVariant),
               width: current ? 1.5 : 1,
             ),
           ),
           child: Text(
             (n + 1).toString().padLeft(2, '0'),
-            style: mono(
-              size: 11,
-              spacing: 0,
-              color: color ?? NauwooColors.muted,
+            style: context.text.labelSmall!.copyWith(
+              color: color ?? context.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -688,9 +692,9 @@ class _QuizScreenState extends State<QuizScreen> {
     final showRight = _revealed && isCorrect;
     final picked = _picked == o;
     final color = showRight
-        ? Status.success
+        ? context.status.success
         : chosenWrong
-        ? Status.danger
+        ? context.colors.error
         : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.compact),
@@ -709,12 +713,15 @@ class _QuizScreenState extends State<QuizScreen> {
               color: color != null
                   ? color.withValues(alpha: 0.08)
                   : picked
-                  ? NauwooColors.tint
-                  : NauwooColors.card,
+                  ? context.colors.secondaryContainer
+                  : context.colors.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(Radii.card),
               border: Border.all(
                 color:
-                    color ?? (picked ? NauwooColors.accent : NauwooColors.line),
+                    color ??
+                    (picked
+                        ? context.colors.primary
+                        : context.colors.outlineVariant),
                 width: color != null || picked ? 1.5 : 1,
               ),
             ),
@@ -725,24 +732,21 @@ class _QuizScreenState extends State<QuizScreen> {
                   height: 28,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: color ?? NauwooColors.panel,
+                    color: color ?? context.colors.surfaceContainer,
                     borderRadius: BorderRadius.circular(Radii.sm),
                   ),
                   child: Text(
                     String.fromCharCode(65 + o),
-                    style: mono(
-                      size: 12,
-                      spacing: 0,
-                      color: color == null ? NauwooColors.muted : Colors.white,
+                    style: context.text.labelMedium!.copyWith(
+                      color: color == null
+                          ? context.colors.onSurfaceVariant
+                          : context.colors.onPrimary,
                     ),
                   ),
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(
-                  child: Text(
-                    q.options[o],
-                    style: const TextStyle(fontSize: 16),
-                  ),
+                  child: Text(q.options[o], style: context.text.bodyLarge!),
                 ),
                 if (showRight) Icon(Icons.check_circle, size: 18, color: color),
                 if (chosenWrong) Icon(Icons.cancel, size: 18, color: color),
@@ -768,20 +772,19 @@ class _QuizScreenState extends State<QuizScreen> {
                 fraction: pct / 100,
                 label: '$pct%',
                 caption: 'Score',
-                color: pct >= 60 ? Status.success : NauwooColors.accent,
+                color: pct >= 60
+                    ? context.status.success
+                    : context.colors.primary,
               ),
               const SizedBox(height: Space.md),
               Text(
                 '$_correct of ${_qs.length} correct',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: context.text.headlineSmall!,
               ),
               const SizedBox(height: Space.xs),
               Text(
                 'Finished in ${clock(_seconds)}',
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
               const SizedBox(height: Space.lg),
               Wrap(

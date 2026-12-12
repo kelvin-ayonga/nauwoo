@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
@@ -9,6 +8,7 @@ import 'deck_list_parts.dart';
 import 'desk.dart';
 import 'library_screen.dart';
 import 'quiz_screen.dart';
+import '../theme/app_color_scheme.dart';
 
 class QuizzesPage extends StatefulWidget {
   const QuizzesPage({super.key});
@@ -69,12 +69,12 @@ class _QuizzesPageState extends State<QuizzesPage> {
 
     Widget list;
     if (s.materials.isEmpty) {
-      list = const Padding(
+      list = Padding(
         padding: EdgeInsets.symmetric(vertical: Space.xxl),
         child: Center(
           child: Text(
             'Create a deck to take a quiz.',
-            style: TextStyle(color: NauwooColors.muted),
+            style: TextStyle(color: context.colors.onSurfaceVariant),
           ),
         ),
       );
@@ -87,16 +87,16 @@ class _QuizzesPageState extends State<QuizzesPage> {
           if (showReady)
             Container(
               decoration: BoxDecoration(
-                color: NauwooColors.card,
+                color: context.colors.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(Radii.card),
-                border: Border.all(color: NauwooColors.line),
+                border: Border.all(color: context.colors.outlineVariant),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   for (var i = 0; i < ready.length; i++) ...[
                     if (i > 0)
-                      const Divider(height: 1, color: NauwooColors.line),
+                      Divider(height: 1, color: context.colors.outlineVariant),
                     _readyRow(context, ready[i]),
                   ],
                 ],
@@ -164,9 +164,9 @@ class _QuizzesPageState extends State<QuizzesPage> {
   Widget _needRow(BuildContext context, AppState s, StudyMaterial m) =>
       Container(
         decoration: BoxDecoration(
-          color: NauwooColors.card,
+          color: context.colors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: NauwooColors.line),
+          border: Border.all(color: context.colors.outlineVariant),
         ),
         child: DeckRow(
           title: m.title,

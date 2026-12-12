@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme/app_tokens.dart';
+
 /// Widest the main content gets; wider screens (tablets, desktop windows)
 /// get extra side margin instead of stretched cards.
 const double kContentMaxWidth = 640;
@@ -13,7 +15,7 @@ const double kWideContentMaxWidth = 1120;
 /// At least [min] on phones; grows to center content on wide screens.
 double sidePadding(
   BuildContext context, {
-  double min = 20,
+  double min = 16,
   double maxWidth = kContentMaxWidth,
 }) {
   final width = MediaQuery.sizeOf(context).width;
@@ -22,14 +24,13 @@ double sidePadding(
 
 /// Side margin of a top-level page: one value on every page, so content
 /// starts at the same x whichever destination you open.
-double pageGutter(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= 700 ? 48 : 20;
+double pageGutter(BuildContext context) => WindowSize.ofContext(context).margin;
 
 /// Padding for scrollable screens: scrolling still spans the full width,
 /// only the content is centered.
 EdgeInsets contentPadding(
   BuildContext context, {
-  double side = 20,
+  double side = 16,
   double top = 0,
   double bottom = 0,
   double maxWidth = kContentMaxWidth,

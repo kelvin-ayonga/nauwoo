@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../data/woo.dart';
 import '../domain/models.dart';
 import '../services/pickers.dart';
 import '../state/app_state.dart';
 import 'library_screen.dart' show kindLabel, openDeck;
+import '../theme/app_color_scheme.dart';
 
 String _fileName(String title) {
   final base = title
@@ -122,7 +122,7 @@ class _PreviewDialogState extends State<_PreviewDialog> {
       padding: const EdgeInsets.symmetric(vertical: Space.xs),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: NauwooColors.muted),
+          Icon(icon, size: 18, color: context.colors.onSurfaceVariant),
           const SizedBox(width: Space.compact),
           Expanded(child: Text(text)),
         ],
@@ -138,13 +138,7 @@ class _PreviewDialogState extends State<_PreviewDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                d.title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text(d.title, style: context.text.titleLarge!),
               if (d.description.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xs),
@@ -152,7 +146,7 @@ class _PreviewDialogState extends State<_PreviewDialog> {
                     d.description,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: NauwooColors.muted),
+                    style: TextStyle(color: context.colors.onSurfaceVariant),
                   ),
                 ),
               const SizedBox(height: Space.md),
@@ -184,10 +178,10 @@ class _PreviewDialogState extends State<_PreviewDialog> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(Space.compact),
                   decoration: BoxDecoration(
-                    color: Status.warning.withValues(alpha: 0.08),
+                    color: context.status.warning.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(Radii.sm),
                     border: Border.all(
-                      color: Status.warning.withValues(alpha: 0.4),
+                      color: context.status.warning.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Column(
@@ -195,8 +189,8 @@ class _PreviewDialogState extends State<_PreviewDialog> {
                     children: [
                       for (final w in d.warnings)
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(w, style: const TextStyle(fontSize: 13)),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(w, style: context.text.bodyMedium!),
                         ),
                     ],
                   ),
@@ -230,9 +224,11 @@ class _PreviewDialogState extends State<_PreviewDialog> {
                 ),
               ],
               const SizedBox(height: Space.sm),
-              const Text(
+              Text(
                 'Cards start fresh, with no study history.',
-                style: TextStyle(color: NauwooColors.muted, fontSize: 13),
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),

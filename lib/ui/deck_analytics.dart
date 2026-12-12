@@ -4,7 +4,6 @@ import '../core/tokens.dart';
 
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../domain/models.dart';
 import '../domain/stats.dart';
 import '../state/app_state.dart';
@@ -13,6 +12,7 @@ import 'common.dart';
 import 'desk.dart';
 import 'quiz_screen.dart' show clock;
 import 'study_screen.dart' show levelColor, openStudy;
+import '../theme/app_color_scheme.dart';
 
 enum _Range { week, month, all }
 
@@ -90,11 +90,8 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-          ),
-          Text(sub, style: const TextStyle(color: NauwooColors.muted)),
+          Text(title, style: context.text.titleMedium!),
+          Text(sub, style: TextStyle(color: context.colors.onSurfaceVariant)),
           const SizedBox(height: Space.md),
           child,
         ],
@@ -219,19 +216,17 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                                     child: LinearProgressIndicator(
                                       value: r.score,
                                       minHeight: 8,
-                                      color: Status.success,
-                                      backgroundColor: Colors.black.withValues(
-                                        alpha: 0.06,
-                                      ),
+                                      color: context.status.success,
+                                      backgroundColor: context.colors.onSurface
+                                          .withValues(alpha: 0.06),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: Space.compact),
                                 Text(
                                   clock(r.seconds),
-                                  style: const TextStyle(
-                                    color: NauwooColors.muted,
-                                    fontSize: 12,
+                                  style: context.text.bodySmall!.copyWith(
+                                    color: context.colors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -250,18 +245,17 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Where your cards stand',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
-                      ),
+                      style: context.text.titleMedium!,
                     ),
                   ),
                   Text(
                     '${st.mastered} / ${st.total} MASTERED',
-                    style: mono(color: NauwooColors.muted),
+                    style: context.text.labelSmall!.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -269,7 +263,11 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
               SegmentedBar(
                 segments: [
                   for (final l in CardLevel.values)
-                    (label: l.label, count: st.count(l), color: levelColor(l)),
+                    (
+                      label: l.label,
+                      count: st.count(l),
+                      color: levelColor(context, l),
+                    ),
                 ],
               ),
             ],
@@ -344,16 +342,13 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
           children: [
             const Eyebrow('Where to begin'),
             const SizedBox(height: Space.sm),
-            const Text(
-              'New doesn’t mean weak.',
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w500),
-            ),
+            Text('New doesn’t mean weak.', style: context.text.headlineMedium!),
             const SizedBox(height: Space.md),
-            const Text(
+            Text(
               'None of these cards has been reviewed yet. There’s no '
               'evidence of weak areas to rank. Start with a first pass to '
               'discover what needs more attention.',
-              style: TextStyle(height: 1.45, fontSize: 15),
+              style: context.text.bodyLarge!,
             ),
             if (due > 0 && !widget.embedded) ...[
               const SizedBox(height: Space.md),
@@ -376,7 +371,12 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
           Row(
             children: [
               const Expanded(child: Eyebrow('Weak areas')),
-              Text('MOST MISSED FIRST', style: mono(color: NauwooColors.muted)),
+              Text(
+                'MOST MISSED FIRST',
+                style: context.text.labelSmall!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: Space.md),
@@ -403,7 +403,9 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                         ),
                         Text(
                           c.misses == 0 ? c.level.label : '${c.misses} missed',
-                          style: const TextStyle(color: NauwooColors.muted),
+                          style: TextStyle(
+                            color: context.colors.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -413,8 +415,8 @@ class _DeckAnalyticsState extends State<DeckAnalytics> {
                       child: LinearProgressIndicator(
                         value: 1 - c.level.weight,
                         minHeight: 4,
-                        color: levelColor(c.level),
-                        backgroundColor: NauwooColors.line,
+                        color: levelColor(context, c.level),
+                        backgroundColor: context.colors.outlineVariant,
                       ),
                     ),
                   ],
@@ -441,7 +443,9 @@ class _Empty extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: NauwooColors.muted, fontSize: 14),
+        style: context.text.bodyMedium!.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
     ),
   );

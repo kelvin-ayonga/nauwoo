@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../state/app_state.dart';
 import 'desk.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Starter questions: a label, and what gets sent.
 const tutorSuggestions = [
@@ -64,31 +64,30 @@ class _TutorChatState extends State<TutorChat> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: NauwooColors.tint,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(Radii.md),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_awesome,
-                    color: NauwooColors.accentDeep,
+                    color: context.colors.primary,
                   ),
                 ),
                 const SizedBox(width: Space.md),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Start with a question, not an answer.',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: context.text.headlineSmall!,
                       ),
                       SizedBox(height: Space.xs),
                       Text(
                         'Explore a concept, try a scenario, or ask for a '
                         'gentler explanation.',
-                        style: TextStyle(color: NauwooColors.muted),
+                        style: TextStyle(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -133,10 +132,7 @@ class _TutorChatState extends State<TutorChat> {
             children: [
               const Eyebrow('How we’ll work'),
               const SizedBox(height: Space.md),
-              const Text(
-                'Reasoning comes first.',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
-              ),
+              Text('Reasoning comes first.', style: context.text.titleLarge!),
               const SizedBox(height: Space.md),
               const Text(
                 'With Socratic guidance on, the tutor asks focused questions '
@@ -164,18 +160,14 @@ class _TutorChatState extends State<TutorChat> {
               const SizedBox(height: Space.md),
               Text(
                 deck?.title ?? 'This deck',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  height: 1.3,
-                ),
+                style: context.text.titleMedium!,
               ),
               const SizedBox(height: Space.md),
               Text(
                 'Deck notes · $cards ${cards == 1 ? 'flashcard' : 'flashcards'}'
                 ' · $questions quiz '
                 '${questions == 1 ? 'question' : 'questions'}',
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
               if (widget.onViewNotes != null) ...[
                 const SizedBox(height: Space.md),
@@ -185,12 +177,11 @@ class _TutorChatState extends State<TutorChat> {
           ),
         ),
         const SizedBox(height: Space.md),
-        const Text(
+        Text(
           'AI can make mistakes. Check explanations against the source and '
           'use your own judgment.',
-          style: TextStyle(
-            color: NauwooColors.muted,
-            fontSize: Type.caption + 1,
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
           ),
         ),
       ],
@@ -249,14 +240,11 @@ class _Suggestion extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.card),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.md,
-          vertical: Space.compact,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 14),
         decoration: BoxDecoration(
-          color: NauwooColors.panel,
+          color: context.colors.surfaceContainer,
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: NauwooColors.line),
+          border: Border.all(color: context.colors.outlineVariant),
         ),
         child: Row(
           children: [
@@ -266,11 +254,11 @@ class _Suggestion extends StatelessWidget {
                 children: [
                   Eyebrow(label),
                   const SizedBox(height: Space.xs),
-                  Text(text, style: const TextStyle(fontSize: 16)),
+                  Text(text, style: context.text.bodyLarge!),
                 ],
               ),
             ),
-            const Icon(Icons.north_east, size: 16, color: NauwooColors.ink),
+            Icon(Icons.north_east, size: 16, color: context.colors.onSurface),
           ],
         ),
       ),
@@ -292,9 +280,9 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(Space.compact),
     decoration: BoxDecoration(
-      color: NauwooColors.card,
+      color: context.colors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: NauwooColors.accent, width: 1.5),
+      border: Border.all(color: context.colors.primary, width: 1.5),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -318,7 +306,9 @@ class _Composer extends StatelessWidget {
             Expanded(
               child: Text(
                 'ENTER / SEND',
-                style: mono(color: NauwooColors.muted),
+                style: context.text.labelSmall!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
             DeskButton(
@@ -350,14 +340,18 @@ class _Bubble extends StatelessWidget {
       ),
       constraints: const BoxConstraints(maxWidth: 560),
       decoration: BoxDecoration(
-        color: fromUser ? NauwooColors.accent : NauwooColors.panel,
+        color: fromUser
+            ? context.colors.primary
+            : context.colors.surfaceContainer,
         borderRadius: BorderRadius.circular(Radii.lg),
-        border: fromUser ? null : Border.all(color: NauwooColors.line),
+        border: fromUser
+            ? null
+            : Border.all(color: context.colors.outlineVariant),
       ),
       child: SelectableText(
         text,
         style: TextStyle(
-          color: fromUser ? Colors.white : NauwooColors.ink,
+          color: fromUser ? context.colors.onPrimary : context.colors.onSurface,
           height: 1.4,
         ),
       ),

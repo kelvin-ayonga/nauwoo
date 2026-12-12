@@ -16,6 +16,7 @@ import 'deck_actions.dart';
 import 'folders_tab.dart';
 import 'material_detail_screen.dart';
 import 'study_screen.dart';
+import '../theme/app_color_scheme.dart';
 
 IconData kindIcon(MaterialKind k) => sourceIcon(k);
 
@@ -87,12 +88,16 @@ class NoMatches extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: Space.xxl),
     child: Column(
       children: [
-        const Icon(Icons.search_off, size: 44, color: NauwooColors.muted),
+        Icon(
+          Icons.search_off,
+          size: 44,
+          color: context.colors.onSurfaceVariant,
+        ),
         const SizedBox(height: Space.compact),
         Text(
           'No $what match "$query"',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: context.text.titleMedium!,
         ),
       ],
     ),
@@ -102,21 +107,28 @@ class NoMatches extends StatelessWidget {
 class EmptyLibrary extends StatelessWidget {
   const EmptyLibrary({super.key});
 
-  Widget _step(IconData icon, String title, String body) => Expanded(
+  Widget _step(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String body,
+  ) => Expanded(
     child: Column(
       children: [
         CircleAvatar(
           radius: 20,
-          backgroundColor: NauwooColors.tint,
-          child: Icon(icon, size: 20, color: NauwooColors.accent),
+          backgroundColor: context.colors.secondaryContainer,
+          child: Icon(icon, size: 20, color: context.colors.primary),
         ),
         const SizedBox(height: Space.sm),
         Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           body,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+          style: context.text.bodySmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     ),
@@ -127,22 +139,19 @@ class EmptyLibrary extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: Space.xxl),
     child: Column(
       children: [
-        const Icon(Icons.auto_awesome, size: 48, color: NauwooColors.mintDeep),
+        Icon(Icons.auto_awesome, size: 48, color: context.colors.secondary),
         const SizedBox(height: Space.compact),
-        const Text(
-          'Create your first deck',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        ),
+        Text('Create your first deck', style: context.text.titleMedium!),
         const SizedBox(height: Space.xs),
-        const Text(
+        Text(
           'Paste notes and Nauwoo turns them into flashcards.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
         const SizedBox(height: 20),
         Wrap(
           spacing: 12,
-          runSpacing: 10,
+          runSpacing: 12,
           alignment: WrapAlignment.center,
           children: [
             FilledButton.icon(
@@ -150,7 +159,7 @@ class EmptyLibrary extends StatelessWidget {
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Add notes'),
               style: FilledButton.styleFrom(
-                backgroundColor: NauwooColors.accent,
+                backgroundColor: context.colors.primary,
               ),
             ),
             OutlinedButton.icon(
@@ -170,13 +179,20 @@ class EmptyLibrary extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _step(Icons.edit_note, '1. Add', 'Paste or write your notes'),
               _step(
+                context,
+                Icons.edit_note,
+                '1. Add',
+                'Paste or write your notes',
+              ),
+              _step(
+                context,
                 Icons.style_outlined,
                 '2. Study',
                 'Flip cards, rate recall',
               ),
               _step(
+                context,
                 Icons.trending_up,
                 '3. Remember',
                 'Reviews space themselves',
@@ -241,16 +257,12 @@ class DeckTile extends StatelessWidget {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       m.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        height: 1.25,
-                      ),
+                      style: context.text.titleMedium!,
                     ),
                   ),
                 ),
@@ -263,9 +275,8 @@ class DeckTile extends StatelessWidget {
                 ],
                 IconButton(
                   tooltip: 'Delete deck',
-                  visualDensity: VisualDensity.compact,
                   iconSize: 18,
-                  color: NauwooColors.muted,
+                  color: context.colors.onSurfaceVariant,
                   onPressed: () => confirmDeleteDeck(context, s, m),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -275,7 +286,7 @@ class DeckTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: Space.sm),
               child: processing
-                  ? const Column(
+                  ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
@@ -288,9 +299,8 @@ class DeckTile extends StatelessWidget {
                         SizedBox(height: Space.sm),
                         Text(
                           'Reading your material…',
-                          style: TextStyle(
-                            color: NauwooColors.muted,
-                            fontSize: 12,
+                          style: context.text.bodySmall!.copyWith(
+                            color: context.colors.onSurfaceVariant,
                           ),
                         ),
                       ],

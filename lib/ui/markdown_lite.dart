@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
 
-import '../core/theme.dart';
+import '../theme/app_color_scheme.dart';
 
 enum MdKind { heading, subheading, bullet, numbered, paragraph, gap }
 
@@ -79,7 +79,9 @@ class MarkdownLite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const body = TextStyle(fontSize: 14, height: 1.5, color: NauwooColors.ink);
+    final body = context.text.bodyMedium!.copyWith(
+      color: context.colors.onSurface,
+    );
     return SelectionArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,22 +93,14 @@ class MarkdownLite extends StatelessWidget {
                 padding: const EdgeInsets.only(top: Space.sm, bottom: Space.sm),
                 child: Text(
                   b.text,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: NauwooColors.accent,
+                  style: context.text.titleMedium!.copyWith(
+                    color: context.colors.primary,
                   ),
                 ),
               ),
               MdKind.subheading => Padding(
                 padding: const EdgeInsets.only(top: Space.xs, bottom: Space.xs),
-                child: Text(
-                  b.text,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: Text(b.text, style: context.text.titleMedium!),
               ),
               MdKind.bullet => Padding(
                 padding: const EdgeInsets.only(
@@ -116,14 +110,14 @@ class MarkdownLite extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(
                         top: Space.sm,
                         right: Space.compact,
                       ),
                       child: CircleAvatar(
                         radius: 2.5,
-                        backgroundColor: NauwooColors.ink,
+                        backgroundColor: context.colors.onSurface,
                       ),
                     ),
                     Expanded(

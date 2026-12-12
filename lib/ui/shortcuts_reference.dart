@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
+import '../theme/app_color_scheme.dart';
 
 /// One keyboard shortcut: what it does and the keys, written with `{mod}`
 /// where Command (macOS) or Ctrl (elsewhere) goes.
@@ -61,19 +61,17 @@ class KeyCaps extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: Space.sm,
-              vertical: 2,
+              vertical: 4,
             ),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: context.colors.onSurface.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(Radii.xs),
-              border: Border.all(color: NauwooColors.line),
+              border: Border.all(color: context.colors.outlineVariant),
             ),
             child: Text(
               k,
-              style: const TextStyle(
-                fontSize: Type.caption,
-                fontWeight: FontWeight.w600,
-                color: NauwooColors.ink,
+              style: context.text.labelMedium!.copyWith(
+                color: context.colors.onSurface,
               ),
             ),
           ),
@@ -94,10 +92,8 @@ class ShortcutList extends StatelessWidget {
           padding: const EdgeInsets.only(top: Space.md, bottom: Space.xs),
           child: Text(
             g.key,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              color: NauwooColors.muted,
-              fontSize: Type.body,
+            style: context.text.titleSmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -130,13 +126,10 @@ Future<void> showShortcuts(BuildContext context) => showDialog<void>(
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Keyboard shortcuts',
-                    style: TextStyle(
-                      fontSize: Type.section,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: context.text.titleMedium!,
                   ),
                 ),
                 IconButton(

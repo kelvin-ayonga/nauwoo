@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/layout.dart';
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../state/app_state.dart';
-import 'desktop_chrome.dart';
-import 'home_shell.dart' show kDesktopSidebarBreakpoint, kSidebarBreakpoint;
+import 'app_navigation.dart';
+import '../theme/app_tokens.dart';
 import 'nav_menu.dart';
+import '../theme/app_color_scheme.dart';
+import '../theme/app_typography.dart';
 
 /// Something a pushed page asks the home shell to do (the shell is not an
 /// ancestor of pages pushed on the navigator, so they cannot call it).
@@ -26,10 +26,10 @@ void askShell(BuildContext context, ShellRequest request) {
   shellRequests.value = request;
 }
 
-/// True when windows are wide enough for the top bar and rail.
+/// True when the window is medium or expanded (600dp and up): it gets the
+/// top app bar and side navigation.
 bool deskWide(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >=
-    (isDesktop ? kDesktopSidebarBreakpoint : kSidebarBreakpoint);
+    WindowSize.ofContext(context) != WindowSize.compact;
 
 /// Page chrome for screens pushed over the home shell: the top bar, and
 /// optionally the rail, so a deck keeps its surroundings. On narrow screens
@@ -64,29 +64,29 @@ class DeskFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = ColoredBox(
-      color: panel ? NauwooColors.panel : NauwooColors.paper,
+      color: panel ? context.colors.surfaceContainer : context.colors.surface,
       child: child,
     );
     if (!deskWide(context)) {
       return Scaffold(
-        backgroundColor: NauwooColors.paper,
+        backgroundColor: context.colors.surface,
         appBar: compactBar,
         body: SafeArea(child: body),
       );
     }
     final s = context.watch<AppState>();
     return Scaffold(
-      backgroundColor: NauwooColors.paper,
+      backgroundColor: context.colors.surface,
+      appBar: TopBar(
+        where: where,
+        streak: s.streak,
+        onStreak: () =>
+            askShell(context, const ShellRequest(page: NavItem.analytics)),
+        onProfile: () =>
+            askShell(context, const ShellRequest(page: NavItem.settings)),
+      ),
       body: Column(
         children: [
-          TopBar(
-            where: where,
-            streak: s.streak,
-            onStreak: () =>
-                askShell(context, const ShellRequest(page: NavItem.analytics)),
-            onProfile: () =>
-                askShell(context, const ShellRequest(page: NavItem.settings)),
-          ),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,8 +123,12 @@ class Eyebrow extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), style: mono(color: color ?? NauwooColors.muted));
+  Widget build(BuildContext context) => Text(
+    text.toUpperCase(),
+    style: context.text.labelSmall!.copyWith(
+      color: color ?? context.colors.onSurfaceVariant,
+    ),
+  );
 }
 
 /// A bordered surface, the building block of every desk page.
@@ -145,20 +149,11 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final box = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: tint ? NauwooColors.panel : NauwooColors.card,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: NauwooColors.line),
-      ),
-      child: child,
-    );
-    if (onTap == null) return box;
-    return InkWell(
-      borderRadius: BorderRadius.circular(Radii.card),
-      onTap: onTap,
-      child: box,
+    final inner = Padding(padding: padding, child: child);
+    return Card.outlined(
+      color: tint ? context.colors.surfaceContainer : null,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? inner : InkWell(onTap: onTap, child: inner),
     );
   }
 }
@@ -184,16 +179,14 @@ class Headline extends StatelessWidget {
       children: [
         Text(
           title,
-          style: TextStyle(
-            fontSize: size,
-            fontWeight: FontWeight.w500,
-            height: 1.15,
-            color: NauwooColors.ink,
-          ),
+          style: roleForSize(
+            context,
+            size,
+          ).copyWith(color: context.colors.onSurface),
         ),
         if (sub != null) ...[
           const SizedBox(height: Space.sm),
-          Text(sub!, style: const TextStyle(color: NauwooColors.muted)),
+          Text(sub!, style: TextStyle(color: context.colors.onSurfaceVariant)),
         ],
       ],
     );
@@ -248,48 +241,34 @@ class DeskButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(Radii.md),
-    );
     final glyph = busy
         ? SizedBox(
-            width: Space.md,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: primary ? Colors.white : NauwooColors.accent,
-            ),
+            width: AppControl.buttonIconSize,
+            height: AppControl.buttonIconSize,
+            child: CircularProgressIndicator(strokeWidth: 2),
           )
-        : (icon == null ? null : Icon(icon, size: 18));
+        : (icon == null ? null : Icon(icon));
     final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
     final action = busy ? null : onPressed;
+    // One filled button per view; toggles are tonal; everything else outlined.
     if (primary) {
       return FilledButton.icon(
         onPressed: action,
         icon: glyph ?? const SizedBox.shrink(),
         label: text,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, Control.height),
-          backgroundColor: NauwooColors.accent,
-          foregroundColor: Colors.white,
-          shape: shape,
-          iconAlignment: IconAlignment.start,
-        ),
+      );
+    }
+    if (selected) {
+      return FilledButton.tonalIcon(
+        onPressed: action,
+        icon: glyph ?? const SizedBox.shrink(),
+        label: text,
       );
     }
     return OutlinedButton.icon(
       onPressed: action,
       icon: glyph ?? const SizedBox.shrink(),
       label: text,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, Control.height),
-        foregroundColor: NauwooColors.ink,
-        backgroundColor: selected ? NauwooColors.tint : NauwooColors.card,
-        side: BorderSide(
-          color: selected ? NauwooColors.accent : NauwooColors.line,
-        ),
-        shape: shape,
-      ),
     );
   }
 }
@@ -307,35 +286,11 @@ class FilterChipButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
+  Widget build(BuildContext context) => FilterChip(
+    label: Text(label),
     selected: selected,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.md),
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: Control.height),
-        padding: const EdgeInsets.symmetric(horizontal: Space.compact),
-        decoration: BoxDecoration(
-          color: selected ? NauwooColors.tint : NauwooColors.card,
-          borderRadius: BorderRadius.circular(Radii.md),
-          border: Border.all(
-            color: selected ? NauwooColors.accent : NauwooColors.line,
-          ),
-        ),
-        child: Center(
-          widthFactor: 1,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: Type.caption + 1,
-              color: NauwooColors.ink,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            ),
-          ),
-        ),
-      ),
-    ),
+    showCheckmark: true,
+    onSelected: (_) => onTap(),
   );
 }
 
@@ -346,20 +301,8 @@ class ArrowLink extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(Radii.sm),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xs),
-      child: Text(
-        '$label ↗',
-        style: const TextStyle(
-          color: NauwooColors.accentDeep,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      TextButton(onPressed: onTap, child: Text('$label ↗'));
 }
 
 /// Hairline hint strip along the foot of focused pages.
@@ -372,9 +315,9 @@ class HintBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 52,
     padding: const EdgeInsets.symmetric(horizontal: Space.xl),
-    decoration: const BoxDecoration(
-      color: NauwooColors.paper,
-      border: Border(top: BorderSide(color: NauwooColors.line)),
+    decoration: BoxDecoration(
+      color: context.colors.surface,
+      border: Border(top: BorderSide(color: context.colors.outlineVariant)),
     ),
     child: Row(
       children: [
@@ -383,11 +326,18 @@ class HintBar extends StatelessWidget {
             left.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: mono(color: NauwooColors.muted),
+            style: context.text.labelSmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         if (right != null)
-          Text(right!.toUpperCase(), style: mono(color: NauwooColors.muted)),
+          Text(
+            right!.toUpperCase(),
+            style: context.text.labelSmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
       ],
     ),
   );
@@ -426,10 +376,7 @@ class FocusHeader extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: Type.section + 2,
-            fontWeight: FontWeight.w500,
-          ),
+          style: context.text.titleLarge!,
         ),
       ],
     );
@@ -438,9 +385,11 @@ class FocusHeader extends StatelessWidget {
         horizontal: Space.xl,
         vertical: Space.md,
       ),
-      decoration: const BoxDecoration(
-        color: NauwooColors.paper,
-        border: Border(bottom: BorderSide(color: NauwooColors.line)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        border: Border(
+          bottom: BorderSide(color: context.colors.outlineVariant),
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, box) => box.maxWidth < 560
@@ -484,13 +433,13 @@ class LibraryTabs extends StatelessWidget {
             ? null
             : () => askShell(context, ShellRequest(page: page)),
         child: Container(
-          padding: const EdgeInsets.only(top: Space.sm, bottom: Space.sm),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           margin: const EdgeInsets.only(right: Space.lg),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
                 color: selected == index
-                    ? NauwooColors.accent
+                    ? context.colors.primary
                     : Colors.transparent,
                 width: 2,
               ),
@@ -500,7 +449,9 @@ class LibraryTabs extends StatelessWidget {
             text,
             style: TextStyle(
               fontWeight: selected == index ? FontWeight.w700 : FontWeight.w500,
-              color: selected == index ? NauwooColors.ink : NauwooColors.muted,
+              color: selected == index
+                  ? context.colors.onSurface
+                  : context.colors.onSurfaceVariant,
             ),
           ),
         ),

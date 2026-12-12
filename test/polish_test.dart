@@ -13,7 +13,7 @@ import 'package:nauwoo/main.dart';
 import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:nauwoo/ui/material_detail_screen.dart';
-import 'package:nauwoo/ui/desktop_chrome.dart';
+import 'package:nauwoo/ui/app_navigation.dart';
 import 'package:nauwoo/ui/study_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -168,7 +168,13 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 60));
         });
         await tester.pump();
-        await tester.tap(find.text('Search everywhere'));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) =>
+                w is IconButton &&
+                (w.tooltip?.startsWith('Search everywhere') ?? false),
+          ),
+        );
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const ValueKey('palette-input')),
@@ -266,13 +272,16 @@ void main() {
       final prefs = MemoryPrefs();
       await _pumpApp(tester, prefs: prefs);
       expect(darkMode.value, isFalse);
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(find.byTooltip('Profile and settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
       expect(darkMode.value, isTrue);
       expect(prefs['dark'], true);
-      expect(find.byType(ColorFiltered), findsWidgets);
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Brightness.dark,
+      );
       await tester.tap(find.text('Light'));
       await tester.pumpAndSettle();
       expect(darkMode.value, isFalse);
@@ -282,24 +291,10 @@ void main() {
     testWidgets('starts dark when it was left dark', (tester) async {
       await _pumpApp(tester, prefs: MemoryPrefs()..['dark'] = true);
       expect(darkMode.value, isTrue);
-      expect(find.byType(ColorFiltered), findsWidgets);
-    });
-
-    test('the colour filter is its own inverse, so photos can be restored', () {
-      const m = [
-        [0.574, -1.430, -0.144],
-        [-0.426, -0.430, -0.144],
-        [-0.426, -1.430, 0.856],
-      ];
-      // f(x) = M x + 255, applied twice: M(Mx + 255) + 255 = x.
-      List<double> f(List<double> c) => [
-        for (final r in m) r[0] * c[0] + r[1] * c[1] + r[2] * c[2] + 255,
-      ];
-      final x = [200.0, 120.0, 30.0];
-      final y = f(f(x));
-      for (var i = 0; i < 3; i++) {
-        expect(y[i], closeTo(x[i], 0.5));
-      }
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Brightness.dark,
+      );
     });
   });
 }

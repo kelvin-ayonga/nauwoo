@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/cloze.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import 'card_editor_screen.dart' show cardTypeLabel;
 import 'occlusion.dart';
+import '../theme/app_color_scheme.dart';
 
 /// What a flashcard shows: a "QUESTION" or "ANSWER" label and the content for
 /// its type (basic text, cloze sentence, or an image with hidden areas).
@@ -24,7 +24,9 @@ class CardFace extends StatelessWidget {
       Text(
         '${cardTypeLabel(card.type)} / ${revealed ? 'answer' : 'question'}'
             .toUpperCase(),
-        style: mono(color: NauwooColors.muted),
+        style: context.text.labelSmall!.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
       const SizedBox(height: Space.lg),
       Flexible(child: _body(context)),
@@ -32,11 +34,7 @@ class CardFace extends StatelessWidget {
   );
 
   Widget _body(BuildContext context) {
-    const big = TextStyle(
-      fontSize: 32,
-      fontWeight: FontWeight.w500,
-      height: 1.25,
-    );
+    final big = context.text.headlineLarge!;
     if (card.type == CardType.imageOcclusion && card.imageName != null) {
       final path = context.read<AppState>().mediaPath(card.imageName!);
       final i = card.maskIndex ?? 0;
@@ -66,7 +64,7 @@ class CardFace extends StatelessWidget {
               child: Text(
                 answer,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18),
+                style: context.text.titleMedium!,
               ),
             ),
         ],
@@ -76,7 +74,9 @@ class CardFace extends StatelessWidget {
         card.clozeText != null &&
         card.clozeNum != null) {
       return Text.rich(
-        TextSpan(children: _clozeSpans(card.clozeText!, card.clozeNum!)),
+        TextSpan(
+          children: _clozeSpans(context, card.clozeText!, card.clozeNum!),
+        ),
         textAlign: TextAlign.start,
         style: big,
       );
@@ -89,21 +89,26 @@ class CardFace extends StatelessWidget {
     );
   }
 
-  List<InlineSpan> _clozeSpans(String text, int target) => [
-    for (final seg in parseCloze(text))
-      if (seg is ClozeText)
-        TextSpan(text: seg.text)
-      else if (seg is ClozeGap)
-        if (seg.num != target)
-          TextSpan(text: seg.answer)
-        else
-          TextSpan(
-            text: revealed ? seg.answer : '[${seg.hint ?? '…'}]',
-            style: TextStyle(
-              color: revealed ? NauwooColors.ink : NauwooColors.accent,
-              fontWeight: FontWeight.w600,
-              backgroundColor: NauwooColors.mint.withValues(alpha: 0.5),
-            ),
-          ),
-  ];
+  List<InlineSpan> _clozeSpans(BuildContext context, String text, int target) =>
+      [
+        for (final seg in parseCloze(text))
+          if (seg is ClozeText)
+            TextSpan(text: seg.text)
+          else if (seg is ClozeGap)
+            if (seg.num != target)
+              TextSpan(text: seg.answer)
+            else
+              TextSpan(
+                text: revealed ? seg.answer : '[${seg.hint ?? '…'}]',
+                style: TextStyle(
+                  color: revealed
+                      ? context.colors.onSurface
+                      : context.colors.primary,
+                  fontWeight: FontWeight.w600,
+                  backgroundColor: context.colors.secondaryContainer.withValues(
+                    alpha: 0.5,
+                  ),
+                ),
+              ),
+      ];
 }

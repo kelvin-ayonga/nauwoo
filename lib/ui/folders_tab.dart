@@ -12,6 +12,7 @@ import 'desk.dart';
 import 'library_screen.dart';
 import 'quiz_screen.dart';
 import 'study_screen.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Colours a folder can have; [Folder.colorIndex] indexes this list.
 const folderColors = [
@@ -118,21 +119,18 @@ class FoldersTab extends StatelessWidget {
 class _EmptyFolders extends StatelessWidget {
   const _EmptyFolders();
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: Space.xxl),
     child: Column(
       children: [
-        Icon(Icons.folder_open, size: 48, color: NauwooColors.mintDeep),
+        Icon(Icons.folder_open, size: 48, color: context.colors.secondary),
         SizedBox(height: Space.compact),
-        Text(
-          'No folders yet',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        ),
+        Text('No folders yet', style: context.text.titleMedium!),
         SizedBox(height: Space.xs),
         Text(
           'Folders group decks together, like a course or a subject.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
       ],
     ),
@@ -225,25 +223,26 @@ class _FolderTile extends StatelessWidget {
                 folder.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
+                style: context.text.titleMedium!,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               '$count ${count == 1 ? 'deck' : 'decks'}',
-              style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+              style: context.text.bodySmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.sm),
-            const Align(
+            Align(
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: EdgeInsets.only(right: Space.compact),
                 child: Text(
                   'Click to view  ›',
-                  style: TextStyle(color: NauwooColors.muted, fontSize: 12),
+                  style: context.text.bodySmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -270,10 +269,7 @@ class FolderScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           leading: const BackButton(),
-          title: const Text(
-            'Back to Folders',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
-          ),
+          title: Text('Back to Folders', style: context.text.bodyMedium!),
           centerTitle: false,
           titleSpacing: 0,
         ),
@@ -351,12 +347,12 @@ class FolderView extends StatelessWidget {
                   onDeleted?.call();
                 }
               },
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'delete',
                   child: Text(
                     'Delete folder',
-                    style: TextStyle(color: Status.danger),
+                    style: TextStyle(color: context.colors.error),
                   ),
                 ),
               ],
@@ -368,7 +364,7 @@ class FolderView extends StatelessWidget {
           const SizedBox(height: Space.compact),
           Text(
             folder.description,
-            style: const TextStyle(color: NauwooColors.muted),
+            style: TextStyle(color: context.colors.onSurfaceVariant),
           ),
         ],
         const SizedBox(height: Space.lg),
@@ -395,11 +391,8 @@ class FolderView extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            const Expanded(
-              child: Text(
-                'In this folder',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w400),
-              ),
+            Expanded(
+              child: Text('In this folder', style: context.text.headlineSmall!),
             ),
             Eyebrow('${decks.length} ${decks.length == 1 ? 'deck' : 'decks'}'),
           ],
@@ -408,7 +401,7 @@ class FolderView extends StatelessWidget {
         Panel(
           padding: EdgeInsets.zero,
           child: decks.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.symmetric(
                     vertical: 40,
                     horizontal: Space.lg,
@@ -419,20 +412,19 @@ class FolderView extends StatelessWidget {
                         Icon(
                           Icons.folder_open,
                           size: 40,
-                          color: NauwooColors.mintDeep,
+                          color: context.colors.secondary,
                         ),
                         SizedBox(height: Space.compact),
                         Text(
                           'This folder is empty',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: context.text.titleMedium!,
                         ),
                         SizedBox(height: Space.xs),
                         Text(
                           'Tap "Add decks" to put decks in it.',
-                          style: TextStyle(color: NauwooColors.muted),
+                          style: TextStyle(
+                            color: context.colors.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -442,17 +434,20 @@ class FolderView extends StatelessWidget {
                   children: [
                     for (var i = 0; i < decks.length; i++) ...[
                       if (i > 0)
-                        const Divider(height: 1, color: NauwooColors.line),
+                        Divider(
+                          height: 1,
+                          color: context.colors.outlineVariant,
+                        ),
                       _FolderDeckRow(deck: decks[i], folderId: folderId),
                     ],
                   ],
                 ),
         ),
         const SizedBox(height: Space.md),
-        const Text(
+        Text(
           'Removing a deck from this folder keeps it in your library. '
           "Delete deck is available in the deck's More menu.",
-          style: TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
       ],
     );
@@ -467,9 +462,9 @@ class _MoreLabel extends StatelessWidget {
     height: 40,
     padding: const EdgeInsets.symmetric(horizontal: Space.md),
     decoration: BoxDecoration(
-      color: NauwooColors.card,
+      color: context.colors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(Radii.md),
-      border: Border.all(color: NauwooColors.line),
+      border: Border.all(color: context.colors.outlineVariant),
     ),
     child: const Row(
       mainAxisSize: MainAxisSize.min,
@@ -493,7 +488,7 @@ class _FolderStats extends StatelessWidget {
   final int questions;
   final int due;
 
-  Widget _cell(String label, int value) => Expanded(
+  Widget _cell(BuildContext context, String label, int value) => Expanded(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -501,17 +496,12 @@ class _FolderStats extends StatelessWidget {
           label.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: mono(color: NauwooColors.muted),
-        ),
-        const SizedBox(height: Space.sm),
-        Text(
-          '$value',
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w300,
-            height: 1.1,
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
           ),
         ),
+        const SizedBox(height: Space.sm),
+        Text('$value', style: context.text.headlineLarge!),
       ],
     ),
   );
@@ -519,16 +509,16 @@ class _FolderStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(vertical: Space.md),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border.symmetric(
-        horizontal: BorderSide(color: NauwooColors.line),
+        horizontal: BorderSide(color: context.colors.outlineVariant),
       ),
     ),
     child: Row(
       children: [
-        _cell('Flashcards', flashcards),
-        _cell('Questions', questions),
-        _cell('Cards due', due),
+        _cell(context, 'Flashcards', flashcards),
+        _cell(context, 'Questions', questions),
+        _cell(context, 'Cards due', due),
       ],
     ),
   );
@@ -586,16 +576,9 @@ class _FolderDeckRow extends StatelessWidget {
       icon: Icons.north_east,
       onPressed: () => openDeck(context, deck.id),
     );
-    final remove = InkWell(
-      onTap: () => _remove(context, s),
-      borderRadius: BorderRadius.circular(Radii.sm),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(vertical: Space.sm, horizontal: Space.xs),
-        child: Text(
-          'Remove from folder',
-          style: TextStyle(color: NauwooColors.muted),
-        ),
-      ),
+    final remove = TextButton(
+      onPressed: () => _remove(context, s),
+      child: const Text('Remove from folder'),
     );
     final head = Row(
       children: [
@@ -604,11 +587,11 @@ class _FolderDeckRow extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: NauwooColors.card,
+            color: context.colors.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(Radii.sm),
-            border: Border.all(color: NauwooColors.line),
+            border: Border.all(color: context.colors.outlineVariant),
           ),
-          child: Text(_initials(deck.title), style: mono(size: 11)),
+          child: Text(_initials(deck.title), style: context.text.labelSmall!),
         ),
         const SizedBox(width: Space.md),
         Expanded(
@@ -619,18 +602,14 @@ class _FolderDeckRow extends StatelessWidget {
                 deck.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w400,
-                ),
+                style: context.text.titleLarge!,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 '${kindLabel(deck.kind)} · ${_count(cards, 'card', 'cards')} · '
                 '${_count(deck.quiz.length, 'question', 'questions')}',
-                style: const TextStyle(
-                  color: NauwooColors.muted,
-                  fontSize: Type.caption + 1,
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -640,7 +619,7 @@ class _FolderDeckRow extends StatelessWidget {
     );
     final statusText = Text(
       status,
-      style: const TextStyle(color: NauwooColors.muted),
+      style: TextStyle(color: context.colors.onSurfaceVariant),
     );
     return Padding(
       padding: const EdgeInsets.all(Space.md + 4),
@@ -773,7 +752,7 @@ class _DeskDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: NauwooColors.paper,
+    backgroundColor: context.colors.surface,
     insetPadding: const EdgeInsets.all(Space.md),
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
@@ -794,18 +773,13 @@ class _DeskDialog extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w400,
-                          height: 1.2,
-                        ),
-                      ),
+                      Text(title, style: context.text.headlineMedium!),
                       const SizedBox(height: Space.sm),
                       Text(
                         subtitle,
-                        style: const TextStyle(color: NauwooColors.muted),
+                        style: TextStyle(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -829,7 +803,7 @@ class _DeskDialog extends StatelessWidget {
               child: child,
             ),
           ),
-          const Divider(height: 1, color: NauwooColors.line),
+          Divider(height: 1, color: context.colors.outlineVariant),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: Space.xl,
@@ -842,7 +816,9 @@ class _DeskDialog extends StatelessWidget {
                     note.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: mono(color: NauwooColors.muted),
+                    style: context.text.labelSmall!.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -944,7 +920,9 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
       if (caption != null)
         Text(
           caption,
-          style: const TextStyle(color: NauwooColors.muted, fontSize: 13),
+          style: context.text.bodyMedium!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
     ],
   );
@@ -953,12 +931,12 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
     hintText: hint,
     errorText: error,
     filled: true,
-    fillColor: NauwooColors.card,
+    fillColor: context.colors.surfaceContainerLowest,
     contentPadding: const EdgeInsets.symmetric(
       horizontal: Space.compact,
       vertical: Space.compact,
     ),
-    hintStyle: const TextStyle(color: NauwooColors.muted),
+    hintStyle: TextStyle(color: context.colors.onSurfaceVariant),
   );
 
   @override
@@ -1025,14 +1003,14 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
                     customBorder: const CircleBorder(),
                     onTap: () => setState(() => _color = i),
                     child: Container(
-                      width: 38,
-                      height: 38,
-                      padding: const EdgeInsets.all(Space.xs),
+                      width: 48,
+                      height: 48,
+                      padding: const EdgeInsets.all(Space.sm),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: i == _color
-                              ? NauwooColors.ink
+                              ? context.colors.onSurface
                               : Colors.transparent,
                           width: 2,
                         ),
@@ -1043,10 +1021,10 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
                           shape: BoxShape.circle,
                         ),
                         child: i == _color
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check,
                                 size: 16,
-                                color: Colors.white,
+                                color: context.colors.onPrimary,
                               )
                             : null,
                       ),
@@ -1070,17 +1048,17 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
                     borderRadius: BorderRadius.circular(Radii.md),
                     onTap: () => setState(() => _icon = e.key),
                     child: Container(
-                      width: 44,
-                      height: 40,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         color: e.key == _icon
-                            ? NauwooColors.tint
-                            : NauwooColors.card,
+                            ? context.colors.secondaryContainer
+                            : context.colors.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(Radii.md),
                         border: Border.all(
                           color: e.key == _icon
-                              ? NauwooColors.accent
-                              : NauwooColors.line,
+                              ? context.colors.primary
+                              : context.colors.outlineVariant,
                           width: e.key == _icon ? 2 : 1,
                         ),
                       ),
@@ -1088,8 +1066,8 @@ class _FolderEditDialogState extends State<FolderEditDialog> {
                         e.value,
                         size: 20,
                         color: e.key == _icon
-                            ? NauwooColors.accent
-                            : NauwooColors.ink,
+                            ? context.colors.primary
+                            : context.colors.onSurface,
                       ),
                     ),
                   ),
@@ -1108,10 +1086,6 @@ Future<void> _showSheet(BuildContext context, Widget sheet) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: NauwooColors.paper,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
-      ),
       builder: (_) => sheet,
     );
 
@@ -1157,11 +1131,11 @@ class _FolderPickerSheetState extends State<_FolderPickerSheet> {
       onSave: _save,
       children: [
         if (folders.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: Space.md),
             child: Text(
               'You have no folders yet.',
-              style: TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
           ),
         for (final f in folders)
@@ -1240,7 +1214,7 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: 'Search your decks',
-              hintStyle: const TextStyle(color: NauwooColors.muted),
+              hintStyle: TextStyle(color: context.colors.onSurfaceVariant),
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _search.text.isEmpty
                   ? Padding(
@@ -1249,7 +1223,9 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
                         widthFactor: 1,
                         child: Text(
                           '/',
-                          style: mono(color: NauwooColors.muted),
+                          style: context.text.labelSmall!.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     )
@@ -1259,7 +1235,7 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
                       onPressed: () => setState(_search.clear),
                     ),
               filled: true,
-              fillColor: NauwooColors.card,
+              fillColor: context.colors.surfaceContainerLowest,
               contentPadding: const EdgeInsets.symmetric(
                 vertical: Space.compact,
               ),
@@ -1267,11 +1243,11 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
           ),
           const SizedBox(height: Space.md),
           if (all.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: Space.md),
               child: Text(
                 'Create a deck first, then add it here.',
-                style: TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
             )
           else if (decks.isEmpty)
@@ -1279,7 +1255,7 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
               padding: const EdgeInsets.symmetric(vertical: Space.md),
               child: Text(
                 'No decks match "${_search.text.trim()}".',
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
             )
           else
@@ -1292,9 +1268,11 @@ class _DeckPickerDialogState extends State<_DeckPickerDialog> {
                 onChanged: (v) => _toggle(m.id, v),
               ),
           const SizedBox(height: Space.sm),
-          const Text(
+          Text(
             'Unchecking a deck removes it from this folder, not from your library.',
-            style: TextStyle(color: NauwooColors.muted, fontSize: 13),
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -1320,13 +1298,15 @@ class _DeckPickRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: Space.sm),
     child: Material(
-      color: selected ? NauwooColors.tint : NauwooColors.card,
+      color: selected
+          ? context.colors.secondaryContainer
+          : context.colors.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
         side: BorderSide(
           color: selected
-              ? NauwooColors.accent.withValues(alpha: 0.35)
-              : NauwooColors.line,
+              ? context.colors.primary.withValues(alpha: 0.35)
+              : context.colors.outlineVariant,
         ),
       ),
       child: InkWell(
@@ -1342,7 +1322,7 @@ class _DeckPickRow extends StatelessWidget {
               Checkbox(
                 value: selected,
                 onChanged: (v) => onChanged(v == true),
-                activeColor: NauwooColors.accent,
+                activeColor: context.colors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Radii.xs),
                 ),
@@ -1356,17 +1336,13 @@ class _DeckPickRow extends StatelessWidget {
                       deck.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: context.text.titleMedium!,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       '${kindLabel(deck.kind)} · ${_count(cards, 'card', 'cards')}',
-                      style: const TextStyle(
-                        color: NauwooColors.muted,
-                        fontSize: 13,
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -1374,7 +1350,7 @@ class _DeckPickRow extends StatelessWidget {
               ),
               if (inFolder) ...[
                 const SizedBox(width: Space.sm),
-                Eyebrow('In folder', color: NauwooColors.muted),
+                Eyebrow('In folder', color: context.colors.onSurfaceVariant),
               ],
             ],
           ),
@@ -1408,12 +1384,12 @@ class _PickerFrame extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
-            ),
+            Text(title, style: context.text.titleMedium!),
             const SizedBox(height: Space.xs),
-            Text(subtitle, style: const TextStyle(color: NauwooColors.muted)),
+            Text(
+              subtitle,
+              style: TextStyle(color: context.colors.onSurfaceVariant),
+            ),
             const SizedBox(height: Space.sm),
             Flexible(child: ListView(shrinkWrap: true, children: children)),
             const SizedBox(height: Space.sm),

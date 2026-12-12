@@ -6,6 +6,7 @@ import 'ai/llm_ai_service.dart';
 import 'ai/llm_settings.dart';
 import 'core/appearance.dart';
 import 'core/dark_mode.dart';
+import 'theme/app_theme.dart';
 import 'core/theme.dart';
 import 'data/prefs.dart';
 import 'data/store.dart';
@@ -106,19 +107,24 @@ class _NauwooAppState extends State<NauwooApp> {
       // Density changes the theme; the text size changes every font.
       child: ValueListenableBuilder<bool>(
         valueListenable: compactDensity,
-        builder: (context, compact, _) => MaterialApp(
-          title: 'Nauwoo',
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(compact: compact),
-          builder: (context, child) => ValueListenableBuilder<double>(
-            valueListenable: textScale,
-            builder: (context, scale, _) {
-              final mq = MediaQuery.of(context);
-              return MediaQuery(
-                data: mq.copyWith(
-                  textScaler: TextScaler.linear(mq.textScaler.scale(1) * scale),
-                ),
-                child: DarkModeScope(
+        builder: (context, compact, _) => ValueListenableBuilder<bool>(
+          valueListenable: darkMode,
+          builder: (context, dark, _) => MaterialApp(
+            title: 'Nauwoo',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(compact: compact),
+            darkTheme: AppTheme.dark(compact: compact),
+            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+            builder: (context, child) => ValueListenableBuilder<double>(
+              valueListenable: textScale,
+              builder: (context, scale, _) {
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(
+                    textScaler: TextScaler.linear(
+                      mq.textScaler.scale(1) * scale,
+                    ),
+                  ),
                   child: AppShortcuts(
                     commands: _commands,
                     child: PaperBackground(
@@ -139,14 +145,14 @@ class _NauwooAppState extends State<NauwooApp> {
                       ),
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-          home: HomeShell(
-            commands: _commands,
-            speech: widget.speech,
-            prefs: _prefs,
+                );
+              },
+            ),
+            home: HomeShell(
+              commands: _commands,
+              speech: widget.speech,
+              prefs: _prefs,
+            ),
           ),
         ),
       ),

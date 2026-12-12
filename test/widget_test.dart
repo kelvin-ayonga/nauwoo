@@ -3,10 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nauwoo/ai/ai_service.dart';
 import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/main.dart';
+import 'package:nauwoo/ui/app_navigation.dart';
 import 'package:nauwoo/ui/nav_menu.dart';
 
 const phone = Size(390, 844);
-const tablet = Size(1000, 1300);
+const tablet = Size(1200, 1300);
 
 Future<void> _pumpApp(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
@@ -21,45 +22,56 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _openDrawer(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Open navigation menu'));
-  await tester.pumpAndSettle();
-}
-
 void main() {
-  group('phone: drawer', () {
-    testWidgets('opens the dashboard by default with a menu button', (
+  group('phone: bottom navigation', () {
+    testWidgets('opens the Library with a bottom navigation bar', (
       tester,
     ) async {
       await _pumpApp(tester, phone);
       expect(find.text('Create your first deck'), findsOneWidget);
       expect(find.byType(NauwooWordmark), findsOneWidget);
-      expect(find.text('Study'), findsNothing, reason: 'menu is closed');
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(Drawer), findsNothing);
+      for (final label in [
+        'Library',
+        'Cards',
+        'Quizzes',
+        'Focus',
+        'Analytics',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byType(NavigationBar),
+            matching: find.text(label),
+          ),
+          findsOneWidget,
+          reason: label,
+        );
+      }
     });
 
-    testWidgets('Create deck in the drawer closes it and opens the sheet', (
-      tester,
-    ) async {
+    testWidgets('choosing a destination changes the page', (tester) async {
       await _pumpApp(tester, phone);
-      await _openDrawer(tester);
       await tester.tap(
         find.descendant(
-          of: find.byType(Drawer),
-          matching: find.text('Create deck'),
+          of: find.byType(NavigationBar),
+          matching: find.text('Quizzes'),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Text note'), findsOneWidget);
-      expect(find.text('Study'), findsNothing);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        2,
+      );
     });
 
-    testWidgets('the drawer closes after choosing Settings', (tester) async {
+    testWidgets('the settings action in the app bar opens Settings', (
+      tester,
+    ) async {
       await _pumpApp(tester, phone);
-      await _openDrawer(tester);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Preferences for this device.'), findsOneWidget);
-      expect(find.text('Study'), findsNothing, reason: 'drawer closed');
     });
 
     testWidgets('floating Create deck button is shown on phones', (
@@ -73,19 +85,19 @@ void main() {
     });
   });
 
-  group('tablet: rail', () {
-    testWidgets(
-      'the rail is always visible and there is no hamburger or floating button',
-      (tester) async {
-        await _pumpApp(tester, tablet);
-        for (final label in ['Library', 'Cards', 'Quizzes']) {
-          expect(find.text(label), findsWidgets, reason: label);
-        }
-        expect(find.byTooltip('Open navigation menu'), findsNothing);
-        expect(find.byType(FloatingActionButton), findsNothing);
-        expect(find.text('Create deck from notes'), findsOneWidget);
-      },
-    );
+  group('medium and expanded windows', () {
+    testWidgets('a tablet shows a rail or a drawer, never a hamburger', (
+      tester,
+    ) async {
+      await _pumpApp(tester, tablet);
+      expect(find.byType(NavRail), findsOneWidget);
+      for (final label in ['Library', 'Cards', 'Quizzes']) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+      expect(find.byTooltip('Open navigation menu'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text('Create deck from notes'), findsOneWidget);
+    });
 
     testWidgets('Create deck from notes opens the sheet', (tester) async {
       await _pumpApp(tester, tablet);
@@ -94,12 +106,23 @@ void main() {
       expect(find.text('Text note'), findsOneWidget);
     });
 
-    testWidgets('a narrow tablet window falls back to the drawer', (
-      tester,
-    ) async {
+    testWidgets('600 to 839dp gets a navigation rail', (tester) async {
       await _pumpApp(tester, const Size(744, 1133));
-      expect(find.byTooltip('Open navigation menu'), findsOneWidget);
-      expect(find.text('Study'), findsNothing);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationDrawer), findsNothing);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('840dp and up gets a navigation drawer', (tester) async {
+      await _pumpApp(tester, const Size(1000, 800));
+      expect(find.byType(NavigationDrawer), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    });
+
+    testWidgets('under 600dp gets a bottom navigation bar', (tester) async {
+      await _pumpApp(tester, const Size(599, 900));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
     });
   });
 }

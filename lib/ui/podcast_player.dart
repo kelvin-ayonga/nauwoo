@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/layout.dart';
-import '../core/theme.dart';
 import '../domain/models.dart';
 import '../services/speech.dart';
 import '../state/app_state.dart';
@@ -13,6 +12,7 @@ import '../core/tokens.dart';
 import 'common.dart';
 import 'desk.dart';
 import 'quiz_screen.dart' show clock;
+import '../theme/app_color_scheme.dart';
 
 /// Opens the podcast player and starts playing. [speech] replaces the device
 /// voice (tests use a silent one).
@@ -249,11 +249,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             ),
             child: Row(
               children: [
-                const Icon(
-                  Icons.headphones,
-                  size: 16,
-                  color: NauwooColors.accent,
-                ),
+                Icon(Icons.headphones, size: 16, color: context.colors.primary),
                 const SizedBox(width: Space.sm),
                 const Text(
                   'AI Study Podcast',
@@ -306,13 +302,13 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   Widget _headerCard(BuildContext context, AppState s, Podcast p) {
     final total = p.seconds;
     final elapsed = _elapsed(p).round();
-    final soft = Colors.white.withValues(alpha: 0.85);
+    final soft = context.colors.onPrimary.withValues(alpha: 0.85);
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           tooltip: 'Previous line',
-          color: Colors.white,
+          color: context.colors.onPrimary,
           onPressed: () => _seek(_index - 1),
           icon: const Icon(Icons.replay_10),
         ),
@@ -320,8 +316,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
           tooltip: _playing ? 'Pause' : 'Play',
           iconSize: 28,
           style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: NauwooColors.accent,
+            backgroundColor: context.colors.onPrimary,
+            foregroundColor: context.colors.primary,
             minimumSize: const Size(56, 56),
           ),
           onPressed: _playing ? _pause : _play,
@@ -329,7 +325,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
         ),
         IconButton(
           tooltip: 'Next line',
-          color: Colors.white,
+          color: context.colors.onPrimary,
           onPressed: () => _seek(_index + 1),
           icon: const Icon(Icons.forward_10),
         ),
@@ -345,8 +341,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             key: const ValueKey('podcast-progress'),
             value: total == 0 ? 0 : (elapsed / total).clamp(0.0, 1.0),
             minHeight: 4,
-            color: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.3),
+            color: context.colors.onPrimary,
+            backgroundColor: context.colors.onPrimary.withValues(alpha: 0.3),
           ),
         ),
         const SizedBox(height: Space.xs),
@@ -356,9 +352,12 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             Text(
               clock(elapsed),
               key: const ValueKey('podcast-elapsed'),
-              style: mono(size: 11, color: soft),
+              style: context.text.labelSmall!.copyWith(color: soft),
             ),
-            Text(clock(total), style: mono(size: 11, color: soft)),
+            Text(
+              clock(total),
+              style: context.text.labelSmall!.copyWith(color: soft),
+            ),
           ],
         ),
       ],
@@ -369,14 +368,16 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
       label: const Text('Regenerate'),
       style: OutlinedButton.styleFrom(
         backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+        foregroundColor: context.colors.onPrimary,
+        side: BorderSide(
+          color: context.colors.onPrimary.withValues(alpha: 0.6),
+        ),
       ),
     );
     return Container(
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
-        color: NauwooColors.accent,
+        color: context.colors.primary,
         borderRadius: BorderRadius.circular(Radii.card),
       ),
       child: Column(
@@ -393,11 +394,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                       p.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w500,
-                        height: 1.2,
+                      style: context.text.headlineMedium!.copyWith(
+                        color: context.colors.onPrimary,
                       ),
                     ),
                     const SizedBox(height: Space.xs),
@@ -414,7 +412,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               const SizedBox(width: Space.md),
               Text(
                 _playing ? 'NOW PLAYING' : 'READY',
-                style: mono(color: soft),
+                style: context.text.labelSmall!.copyWith(color: soft),
               ),
             ],
           ),
@@ -448,14 +446,16 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   Widget _playerPanel(BuildContext context, AppState s, Podcast p) {
     final total = p.seconds;
     final elapsed = _elapsed(p).round();
-    final label = mono(size: 11, color: NauwooColors.muted);
+    final label = context.text.labelSmall!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           padding: const EdgeInsets.all(Space.lg),
           decoration: BoxDecoration(
-            color: NauwooColors.accent,
+            color: context.colors.primary,
             borderRadius: BorderRadius.circular(Radii.card),
           ),
           child: Column(
@@ -466,41 +466,53 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                   Expanded(
                     child: Text(
                       'NAUWOO / AUDIO STUDY',
-                      style: mono(color: Colors.white.withValues(alpha: 0.8)),
+                      style: context.text.labelSmall!.copyWith(
+                        color: context.colors.onPrimary.withValues(alpha: 0.8),
+                      ),
                     ),
                   ),
-                  const Icon(Icons.headphones, color: Colors.white, size: 20),
+                  Icon(
+                    Icons.headphones,
+                    color: context.colors.onPrimary,
+                    size: 20,
+                  ),
                 ],
               ),
               const SizedBox(height: Space.xl),
               Text(
                 p.title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
+                style: context.text.headlineMedium!.copyWith(
+                  color: context.colors.onPrimary,
                 ),
               ),
               const SizedBox(height: Space.sm),
               Text(
                 'From ${s.materialById(p.materialId)?.title ?? 'a deleted deck'}',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+                style: TextStyle(
+                  color: context.colors.onPrimary.withValues(alpha: 0.85),
+                ),
               ),
               const SizedBox(height: Space.lg),
-              Container(height: 1, color: Colors.white.withValues(alpha: 0.3)),
+              Container(
+                height: 1,
+                color: context.colors.onPrimary.withValues(alpha: 0.3),
+              ),
               const SizedBox(height: Space.md),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'JILL + JACK',
-                      style: mono(color: Colors.white.withValues(alpha: 0.8)),
+                      style: context.text.labelSmall!.copyWith(
+                        color: context.colors.onPrimary.withValues(alpha: 0.8),
+                      ),
                     ),
                   ),
                   Text(
                     clock(total),
-                    style: mono(color: Colors.white.withValues(alpha: 0.8)),
+                    style: context.text.labelSmall!.copyWith(
+                      color: context.colors.onPrimary.withValues(alpha: 0.8),
+                    ),
                   ),
                 ],
               ),
@@ -530,8 +542,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                   key: const ValueKey('podcast-progress'),
                   value: total == 0 ? 0 : (elapsed / total).clamp(0.0, 1.0),
                   minHeight: 4,
-                  color: NauwooColors.accent,
-                  backgroundColor: NauwooColors.line,
+                  color: context.colors.primary,
+                  backgroundColor: context.colors.outlineVariant,
                 ),
               ),
               const SizedBox(height: Space.sm),
@@ -560,7 +572,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                     tooltip: _playing ? 'Pause' : 'Play',
                     iconSize: 28,
                     style: IconButton.styleFrom(
-                      backgroundColor: NauwooColors.accent,
+                      backgroundColor: context.colors.primary,
                       minimumSize: const Size(56, 56),
                     ),
                     onPressed: _playing ? _pause : _play,
@@ -603,10 +615,12 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
           ],
         ),
         const SizedBox(height: Space.md),
-        const Text(
+        Text(
           'AI-generated audio based on this deck. Check important details '
           'against the source.',
-          style: TextStyle(color: NauwooColors.muted, fontSize: Type.caption),
+          style: context.text.bodySmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -623,14 +637,19 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             onTap: () => _seek(i),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(Space.compact),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.compact,
+                vertical: 14,
+              ),
               decoration: BoxDecoration(
-                color: i == _index ? NauwooColors.tint : Colors.transparent,
+                color: i == _index
+                    ? context.colors.secondaryContainer
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(Radii.sm),
                 border: Border(
                   left: BorderSide(
                     color: i == _index
-                        ? NauwooColors.accent
+                        ? context.colors.primary
                         : Colors.transparent,
                     width: 2,
                   ),
@@ -643,17 +662,12 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                     i == _index && _playing
                         ? '${p.lines[i].speaker} · SPEAKING'
                         : p.lines[i].speaker,
-                    style: TextStyle(
-                      fontSize: Type.caption,
-                      fontWeight: FontWeight.w600,
-                      color: NauwooColors.accentDeep,
+                    style: context.text.labelMedium!.copyWith(
+                      color: context.colors.primary,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    p.lines[i].text,
-                    style: const TextStyle(height: 1.45, fontSize: 15),
-                  ),
+                  const SizedBox(height: 4),
+                  Text(p.lines[i].text, style: context.text.bodyLarge!),
                 ],
               ),
             ),
@@ -684,7 +698,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             child: Eyebrow('Transcript'),
           ),
           const SizedBox(height: Space.sm),
-          const Divider(height: 1, color: NauwooColors.line),
+          Divider(height: 1, color: context.colors.outlineVariant),
           Expanded(
             child: SingleChildScrollView(
               controller: _scroll,

@@ -7,12 +7,14 @@ import 'package:nauwoo/ai/ai_service.dart';
 import 'package:nauwoo/core/appearance.dart';
 import 'package:nauwoo/core/dark_mode.dart';
 import 'package:nauwoo/core/theme.dart';
+import 'package:nauwoo/theme/app_color_scheme.dart';
+import 'package:nauwoo/theme/app_theme.dart';
 import 'package:nauwoo/core/tokens.dart';
 import 'package:nauwoo/data/prefs.dart';
 import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/main.dart';
 import 'package:nauwoo/ui/common.dart';
-import 'package:nauwoo/ui/desktop_chrome.dart';
+import 'package:nauwoo/ui/app_navigation.dart';
 import 'package:nauwoo/ui/settings_page.dart';
 
 double _luminance(Color c) {
@@ -60,65 +62,127 @@ Future<void> _ctrl(WidgetTester tester, LogicalKeyboardKey key) async {
 
 void main() {
   group('tokens', () {
-    test('spacing sits on the 8pt grid', () {
-      for (final v in [Space.sm, Space.md, Space.lg, Space.xl, Space.xxl]) {
-        expect(v % 8, 0, reason: '$v');
-      }
-      expect(Space.xs, 4);
-    });
-
-    test('the type scale only grows', () {
-      const scale = [
-        Type.caption,
-        Type.body,
-        Type.bodyLarge,
-        Type.section,
-        Type.title,
-        Type.display,
-      ];
-      for (var i = 1; i < scale.length; i++) {
-        expect(scale[i], greaterThan(scale[i - 1]));
+    test('spacing sits on the Material 3 4dp grid', () {
+      for (final v in [
+        Space.xs,
+        Space.sm,
+        Space.compact,
+        Space.md,
+        Space.lg,
+        Space.xl,
+        Space.xxl,
+      ]) {
+        expect(v % 4, 0, reason: '$v');
       }
     });
 
-    test(
-      'text colours meet WCAG AA (4.5:1) on white and on the cream background',
-      () {
-        const white = Colors.white;
-        const cream = NauwooColors.paper;
-        final text = {
-          'ink': NauwooColors.ink,
-          'muted': NauwooColors.muted,
-          'orangeDeep': NauwooColors.accentDeep,
-          'success': Status.success,
-          'warning': Status.warning,
-          'danger': Status.danger,
-          'info': Status.info,
+    test('corners use only the seven Material 3 levels', () {
+      final levels = [0.0, 4.0, 8.0, 12.0, 16.0, 28.0, 999.0];
+      for (final v in [
+        Radii.xs,
+        Radii.sm,
+        Radii.md,
+        Radii.lg,
+        Radii.card,
+        Radii.xl,
+        Radii.pill,
+        Radii.sheet,
+      ]) {
+        expect(levels, contains(v));
+      }
+    });
+
+    testWidgets('the theme carries the 15 Material 3 type roles', (
+      tester,
+    ) async {
+      final t = AppTheme.light().textTheme;
+      final spec = <TextStyle?, (double, double)>{
+        t.displayLarge: (57, 64),
+        t.displayMedium: (45, 52),
+        t.displaySmall: (36, 44),
+        t.headlineLarge: (32, 40),
+        t.headlineMedium: (28, 36),
+        t.headlineSmall: (24, 32),
+        t.titleLarge: (22, 28),
+        t.titleMedium: (16, 24),
+        t.titleSmall: (14, 20),
+        t.bodyLarge: (16, 24),
+        t.bodyMedium: (14, 20),
+        t.bodySmall: (12, 16),
+        t.labelLarge: (14, 20),
+        t.labelMedium: (12, 16),
+        t.labelSmall: (11, 16),
+      };
+      spec.forEach((style, v) {
+        expect(style!.fontSize, v.$1);
+        expect(style.height! * style.fontSize!, closeTo(v.$2, 0.01));
+      });
+    });
+
+    for (final (name, c, s) in [
+      ('light', AppColorScheme.light, StatusColors.light),
+      ('dark', AppColorScheme.dark, StatusColors.dark),
+    ]) {
+      test('$name: every on-colour meets WCAG AA (4.5:1) on its container', () {
+        final pairs = <String, (Color, Color)>{
+          'onSurface/surface': (c.onSurface, c.surface),
+          'onSurface/surfaceContainerLowest': (
+            c.onSurface,
+            c.surfaceContainerLowest,
+          ),
+          'onSurface/surfaceContainer': (c.onSurface, c.surfaceContainer),
+          'onSurface/surfaceContainerHighest': (
+            c.onSurface,
+            c.surfaceContainerHighest,
+          ),
+          'onSurfaceVariant/surface': (c.onSurfaceVariant, c.surface),
+          'onSurfaceVariant/surfaceContainer': (
+            c.onSurfaceVariant,
+            c.surfaceContainer,
+          ),
+          'onPrimary/primary': (c.onPrimary, c.primary),
+          'onPrimaryContainer/primaryContainer': (
+            c.onPrimaryContainer,
+            c.primaryContainer,
+          ),
+          'onSecondaryContainer/secondaryContainer': (
+            c.onSecondaryContainer,
+            c.secondaryContainer,
+          ),
+          'onError/error': (c.onError, c.error),
+          'error/surface': (c.error, c.surface),
+          'primary/surface': (c.primary, c.surface),
+          'inverseOnSurface/inverseSurface': (
+            c.onInverseSurface,
+            c.inverseSurface,
+          ),
+          'success/surface': (s.success, c.surface),
+          'warning/surface': (s.warning, c.surface),
+          'info/surface': (s.info, c.surface),
+          'onSuccessContainer/successContainer': (
+            s.onSuccessContainer,
+            s.successContainer,
+          ),
+          'onWarningContainer/warningContainer': (
+            s.onWarningContainer,
+            s.warningContainer,
+          ),
+          'onInfoContainer/infoContainer': (s.onInfoContainer, s.infoContainer),
         };
-        text.forEach((name, c) {
+        pairs.forEach((label, p) {
           expect(
-            contrast(c, white),
+            contrast(p.$1, p.$2),
             greaterThanOrEqualTo(4.5),
-            reason: '$name on white',
-          );
-          expect(
-            contrast(c, cream),
-            greaterThanOrEqualTo(4.0),
-            reason: '$name on cream',
+            reason: '$name $label',
           );
         });
-      },
-    );
+      });
 
-    test(
-      'white text on the accent button reads at large-text contrast (3:1)',
-      () {
-        expect(
-          contrast(Colors.white, NauwooColors.accent),
-          greaterThanOrEqualTo(3.0),
-        );
-      },
-    );
+      test('$name: outlines and indicators meet 3:1 against the surface', () {
+        expect(contrast(c.outline, c.surface), greaterThanOrEqualTo(3.0));
+        expect(contrast(c.primary, c.surface), greaterThanOrEqualTo(3.0));
+      });
+    }
   });
 
   group('desktop layout', () {
@@ -126,7 +190,13 @@ void main() {
       await _pumpApp(tester);
       expect(find.byType(TopBar), findsOneWidget);
       expect(find.byType(NavRail), findsOneWidget);
-      expect(find.text('PERSONAL / LIBRARY'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TopBar),
+          matching: find.text('Library'),
+        ),
+        findsOneWidget,
+      );
       for (final t in ['Library', 'Cards', 'Quizzes']) {
         expect(
           find.descendant(of: find.byType(NavRail), matching: find.text(t)),
@@ -142,38 +212,48 @@ void main() {
           reason: t,
         );
       }
-      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(find.byTooltip('Profile and settings'), findsOneWidget);
     });
 
     testWidgets('the top bar names the page you are on', (tester) async {
       await _pumpApp(tester);
-      await tester.tap(find.textContaining('STREAK /'));
+      await tester.tap(find.textContaining('Streak '));
       await tester.pumpAndSettle();
-      expect(find.text('PERSONAL / ANALYTICS'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TopBar),
+          matching: find.text('Analytics'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('search in the top bar opens the command palette', (
       tester,
     ) async {
       await _pumpApp(tester);
-      await tester.tap(find.text('Search everywhere'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) =>
+              w is IconButton &&
+              (w.tooltip?.startsWith('Search everywhere') ?? false),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('palette-input')), findsOneWidget);
     });
 
-    testWidgets('narrower windows keep the rail and drop the search words', (
-      tester,
-    ) async {
-      await _pumpApp(tester, size: const Size(900, 800));
-      expect(find.byType(NavRail), findsOneWidget);
-      expect(find.text('Search everywhere'), findsNothing);
+    testWidgets('medium windows get a navigation rail', (tester) async {
+      await _pumpApp(tester, size: const Size(700, 800));
+      expect(find.byType(NavigationRail), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('phones have neither top bar nor rail', (tester) async {
+    testWidgets('phones get a bottom navigation bar, no rail', (tester) async {
       await _pumpApp(tester, size: const Size(390, 844));
       expect(find.byType(TopBar), findsNothing);
       expect(find.byType(NavRail), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
     });
 
     testWidgets('1440x900 and 4K both lay out without overflow', (
@@ -244,7 +324,7 @@ void main() {
         await tester.tap(find.text('Audio').first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'Audio');
-        final streak = find.textContaining('STREAK /');
+        final streak = find.textContaining('Streak ');
         if (streak.evaluate().isNotEmpty) {
           await tester.tap(streak);
           await tester.pumpAndSettle();
@@ -269,7 +349,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Settings'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(NavRail),
+            matching: find.text('Settings'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(find.text('Preferences for this device.'), findsOneWidget);
         await tester.tap(
@@ -340,7 +425,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Search and commands'),
         300,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find
+            .descendant(
+              of: find.byType(SettingsPage),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       expect(find.text('Keyboard shortcuts'), findsWidgets);
       expect(find.text('Search and commands'), findsOneWidget);
@@ -389,7 +479,7 @@ void main() {
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     });
 
-    testWidgets('focused cards show a visible ring', (tester) async {
+    testWidgets('a tappable card takes keyboard focus', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -399,11 +489,8 @@ void main() {
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      final box = tester.widget<AnimatedContainer>(
-        find.byType(AnimatedContainer).first,
-      );
-      final border = (box.decoration as BoxDecoration).border! as Border;
-      expect(border.top.color.a, greaterThan(0.3));
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(focused.findAncestorWidgetOfExactType<SoftCard>(), isNotNull);
     });
   });
 }

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/appearance.dart';
-import '../core/dark_mode.dart';
 import '../core/layout.dart';
 import '../data/prefs.dart';
 import 'command_palette.dart';
@@ -14,7 +13,7 @@ import '../state/app_state.dart';
 import 'package:provider/provider.dart';
 
 import 'app_commands.dart';
-import 'desktop_chrome.dart';
+import 'app_navigation.dart';
 import 'desk.dart' show shellRequests;
 import 'settings_page.dart';
 import 'shortcuts_reference.dart';
@@ -33,12 +32,7 @@ import 'my_decks_page.dart';
 import 'quizzes_page.dart';
 import 'folders_tab.dart';
 import 'nav_menu.dart';
-
-/// Screens at least this wide get the permanent sidebar; narrower ones a drawer.
-const double kSidebarBreakpoint = 800;
-
-/// Desktop windows keep the sidebar down to this width.
-const double kDesktopSidebarBreakpoint = 560;
+import '../theme/app_tokens.dart';
 
 /// App frame: a permanent sidebar on tablets, a drawer on phones.
 class HomeShell extends StatefulWidget {
@@ -181,36 +175,7 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
-  void _soon(String feature) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$feature is coming soon.')));
-  }
-
   void _toggleListPane() => setListOpen(_prefs, !libraryListOpen.value);
-
-  Widget _menu({required bool closeDrawer}) => NavMenu(
-    selected: _item,
-    onToggleDark: () {
-      setDark(_prefs, !darkMode.value);
-    },
-    onSearch: () {
-      if (closeDrawer) Navigator.of(context).pop();
-      _openPalette();
-    },
-    onSelect: (i) {
-      if (closeDrawer) Navigator.of(context).pop();
-      _select(i);
-    },
-    onCreateDeck: () {
-      if (closeDrawer) Navigator.of(context).pop();
-      _newDeck();
-    },
-    onSoon: (f) {
-      if (closeDrawer) Navigator.of(context).pop();
-      _soon(f);
-    },
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -230,10 +195,10 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Widget _shell(BuildContext context) {
-    // Desktop windows can be narrow; they still get the sidebar.
-    final wide =
-        MediaQuery.sizeOf(context).width >=
-        (isDesktop ? kDesktopSidebarBreakpoint : kSidebarBreakpoint);
+    // Material 3 window classes: compact (phones) gets a bottom navigation
+    // bar, medium a rail, expanded a drawer.
+    final size = WindowSize.ofContext(context);
+    final wide = size != WindowSize.compact;
     final app = context.watch<AppState>();
     final pages = IndexedStack(
       index: _page,
@@ -260,109 +225,83 @@ class _HomeShellState extends State<HomeShell> {
       ],
     );
 
-    if (wide) {
-      final mac = Theme.of(context).platform == TargetPlatform.macOS;
+    final mac = Theme.of(context).platform == TargetPlatform.macOS;
+    SingleActivator key(LogicalKeyboardKey k) =>
+        SingleActivator(k, meta: mac, control: !mac);
+    final bindings = <ShortcutActivator, VoidCallback>{
+      if (wide) key(LogicalKeyboardKey.keyB): _toggleListPane,
+      key(LogicalKeyboardKey.keyK): _openPalette,
+      key(LogicalKeyboardKey.comma): () => _select(NavItem.settings),
+      key(LogicalKeyboardKey.slash): () => showShortcuts(context),
+    };
+
+    if (!wide) {
       return CallbackShortcuts(
-        bindings: {
-          SingleActivator(LogicalKeyboardKey.keyB, meta: mac, control: !mac):
-              _toggleListPane,
-          SingleActivator(LogicalKeyboardKey.keyK, meta: mac, control: !mac):
-              _openPalette,
-          SingleActivator(
-            LogicalKeyboardKey.comma,
-            meta: mac,
-            control: !mac,
-          ): () =>
-              _select(NavItem.settings),
-          SingleActivator(
-            LogicalKeyboardKey.slash,
-            meta: mac,
-            control: !mac,
-          ): () =>
-              showShortcuts(context),
-        },
-        child: Focus(
-          autofocus: true,
-          child: Scaffold(
-            body: Column(
-              children: [
-                TopBar(
-                  where: _item.label,
-                  streak: app.streak,
-                  // Search belongs to the Library; elsewhere it only distracts.
-                  onSearch:
-                      _item == NavItem.dashboard ||
-                          _item == NavItem.folders ||
-                          _item == NavItem.podcasts
-                      ? _openPalette
-                      : null,
-                  onStreak: () => _select(NavItem.analytics),
-                  onProfile: () => _select(NavItem.settings),
-                ),
-                Expanded(
-                  child: Row(
-                    children: [
-                      NavRail(
-                        selected: _item,
-                        onSelect: _select,
-                        dueBadge: app.dueCards().length,
-                      ),
-                      Expanded(
-                        // Pages lay out against the space beside the rail, not
-                        // the whole screen, so their width caps stay correct.
-                        child: LayoutBuilder(
-                          builder: (context, box) => MediaQuery(
-                            data: MediaQuery.of(
-                              context,
-                            ).copyWith(size: Size(box.maxWidth, box.maxHeight)),
-                            child: pages,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        bindings: bindings,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const NauwooWordmark(size: 24),
+            actions: [
+              IconButton(
+                tooltip: 'Search',
+                icon: const Icon(Icons.search),
+                onPressed: _openPalette,
+              ),
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => _select(NavItem.settings),
+              ),
+            ],
+          ),
+          body: SafeArea(child: pages),
+          bottomNavigationBar: NavBar(
+            selected: _item,
+            onSelect: _select,
+            dueBadge: app.dueCards().length,
           ),
         ),
       );
     }
-    final mac = Theme.of(context).platform == TargetPlatform.macOS;
     return CallbackShortcuts(
-      bindings: {
-        SingleActivator(LogicalKeyboardKey.keyK, meta: mac, control: !mac):
-            _openPalette,
-        SingleActivator(
-          LogicalKeyboardKey.comma,
-          meta: mac,
-          control: !mac,
-        ): () =>
-            _select(NavItem.settings),
-        SingleActivator(
-          LogicalKeyboardKey.slash,
-          meta: mac,
-          control: !mac,
-        ): () =>
-            showShortcuts(context),
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: NauwooWordmark(size: 24),
-          actions: [
-            IconButton(
-              tooltip: 'Search',
-              icon: const Icon(Icons.search),
-              onPressed: _openPalette,
-            ),
-          ],
+      bindings: bindings,
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          appBar: TopBar(
+            where: _item.label,
+            streak: app.streak,
+            // Search belongs to the Library; elsewhere it only distracts.
+            onSearch:
+                _item == NavItem.dashboard ||
+                    _item == NavItem.folders ||
+                    _item == NavItem.podcasts
+                ? _openPalette
+                : null,
+            onStreak: () => _select(NavItem.analytics),
+            onProfile: () => _select(NavItem.settings),
+          ),
+          body: Row(
+            children: [
+              NavRail(
+                selected: _item,
+                onSelect: _select,
+                dueBadge: app.dueCards().length,
+              ),
+              Expanded(
+                // Pages lay out against the space beside the navigation, not
+                // the whole screen, so their width caps stay correct.
+                child: LayoutBuilder(
+                  builder: (context, box) => MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(size: Size(box.maxWidth, box.maxHeight)),
+                    child: pages,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        drawer: Drawer(
-          width: 300,
-          backgroundColor: Colors.transparent,
-          child: _menu(closeDrawer: true),
-        ),
-        body: SafeArea(child: pages),
       ),
     );
   }

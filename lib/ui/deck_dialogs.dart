@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../domain/export.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'exam_date_dialog.dart';
 import 'woo_flows.dart';
+import '../theme/app_color_scheme.dart';
 
 void _toast(BuildContext context, String message) =>
     ScaffoldMessenger.of(context)
@@ -228,44 +229,45 @@ class _ExportDialogState extends State<_ExportDialog> {
   _Format _format = _Format.guide;
   bool _notes = true, _cards = true, _questions = true, _answers = true;
 
-  Widget _option(
-    IconData icon,
-    String title,
-    String sub,
-    _Format format,
-  ) => Expanded(
-    child: InkWell(
-      borderRadius: BorderRadius.circular(Radii.card),
-      onTap: () => setState(() => _format = format),
-      child: Container(
-        padding: const EdgeInsets.all(Space.compact),
-        decoration: BoxDecoration(
+  Widget _option(IconData icon, String title, String sub, _Format format) =>
+      Expanded(
+        child: InkWell(
           borderRadius: BorderRadius.circular(Radii.card),
-          color: _format == format
-              ? NauwooColors.tint.withValues(alpha: 0.5)
-              : Colors.white,
-          border: Border.all(
-            color: _format == format
-                ? NauwooColors.accent
-                : Colors.black.withValues(alpha: 0.1),
-            width: _format == format ? 1.5 : 1,
+          onTap: () => setState(() => _format = format),
+          child: Container(
+            padding: const EdgeInsets.all(Space.compact),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.card),
+              color: _format == format
+                  ? context.colors.secondaryContainer.withValues(alpha: 0.5)
+                  : context.colors.onPrimary,
+              border: Border.all(
+                color: _format == format
+                    ? context.colors.primary
+                    : context.colors.onSurface.withValues(alpha: 0.1),
+                width: _format == format ? 1.5 : 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 18, color: context.colors.primary),
+                const SizedBox(height: Space.sm),
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  sub,
+                  style: context.text.bodySmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 18, color: NauwooColors.accent),
-            const SizedBox(height: Space.sm),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text(
-              sub,
-              style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
+      );
 
   Future<void> _copy() async {
     final s = context.read<AppState>();
@@ -312,8 +314,8 @@ class _ExportDialogState extends State<_ExportDialog> {
           dense: true,
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
-          activeColor: NauwooColors.accent,
-          title: Text(label, style: const TextStyle(fontSize: 14)),
+          activeColor: context.colors.primary,
+          title: Text(label, style: context.text.bodyMedium!),
           value: v,
           onChanged: (x) => setState(() => on(x ?? false)),
         );
@@ -325,10 +327,12 @@ class _ExportDialogState extends State<_ExportDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Save a deck file to share, copy a study guide, or copy cards '
               'for Anki. PDF and .apkg files are coming soon.',
-              style: TextStyle(color: NauwooColors.muted, fontSize: 14),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.compact),
             Row(
@@ -357,11 +361,11 @@ class _ExportDialogState extends State<_ExportDialog> {
             ),
             if (_format == _Format.woo) ...[
               const SizedBox(height: Space.compact),
-              const Text(
+              Text(
                 'Everything in the deck: cards, notes, quiz and podcast scripts. '
                 'Anyone can open the file in Nauwoo. Your study progress is not '
                 'included.',
-                style: TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
             ],
             if (_format == _Format.guide) ...[
@@ -410,7 +414,7 @@ Future<void> showStudySettings(BuildContext context, StudyMaterial deck) {
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Close',
-    barrierColor: Colors.black.withValues(alpha: 0.5),
+    barrierColor: context.colors.scrim.withValues(alpha: 0.4),
     transitionDuration: const Duration(milliseconds: 200),
     transitionBuilder: (c, a, _, child) => SlideTransition(
       position: Tween(
@@ -422,7 +426,13 @@ Future<void> showStudySettings(BuildContext context, StudyMaterial deck) {
     pageBuilder: (c, _, _) => Align(
       alignment: Alignment.centerRight,
       child: Material(
-        color: Colors.white,
+        color: context.colors.surfaceContainerLow,
+        borderRadius: wide
+            ? const BorderRadius.horizontal(
+                left: Radius.circular(AppShape.large),
+              )
+            : BorderRadius.zero,
+        clipBehavior: Clip.antiAlias,
         child: SizedBox(
           width: wide ? 480 : double.infinity,
           height: double.infinity,
@@ -532,7 +542,9 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
               trailing,
               textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+              style: context.text.bodySmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
       ],
@@ -543,7 +555,9 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
     padding: const EdgeInsets.only(top: Space.xs),
     child: Text(
       t,
-      style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+      style: context.text.bodySmall!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
     ),
   );
 
@@ -563,12 +577,12 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           color: selected
-              ? NauwooColors.tint.withValues(alpha: 0.5)
-              : Colors.white,
+              ? context.colors.secondaryContainer.withValues(alpha: 0.5)
+              : context.colors.onPrimary,
           border: Border.all(
             color: selected
-                ? NauwooColors.accent
-                : Colors.black.withValues(alpha: 0.1),
+                ? context.colors.primary
+                : context.colors.onSurface.withValues(alpha: 0.1),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -577,23 +591,17 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
           children: [
             Row(
               children: [
-                Icon(icon, size: 16, color: NauwooColors.accent),
+                Icon(icon, size: 16, color: context.colors.primary),
                 const SizedBox(width: Space.sm),
-                Flexible(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
+                Flexible(child: Text(title, style: context.text.titleSmall!)),
               ],
             ),
             const SizedBox(height: Space.sm),
             Text(
               sub,
-              style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+              style: context.text.bodySmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -619,7 +627,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
         value: v.clamp(min, max),
         min: min,
         max: max,
-        activeColor: NauwooColors.accent,
+        activeColor: context.colors.primary,
         onChanged: (x) => setState(() => on(x)),
       ),
       _hint(hint),
@@ -633,7 +641,9 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
           children: [
             Text(
               label,
-              style: const TextStyle(color: NauwooColors.muted, fontSize: 12),
+              style: context.text.bodySmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: Space.xs),
             TextField(
@@ -668,25 +678,25 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.tune, size: 18, color: NauwooColors.accent),
+                        Icon(
+                          Icons.tune,
+                          size: 18,
+                          color: context.colors.primary,
+                        ),
                         SizedBox(width: Space.sm),
                         Text(
                           'Study settings',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: context.text.titleMedium!,
                         ),
                       ],
                     ),
                     const SizedBox(height: Space.sm),
                     Text(
                       'Tune spaced-repetition intervals for “${deck.title}”.',
-                      style: const TextStyle(
-                        color: NauwooColors.muted,
-                        fontSize: 14,
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -737,7 +747,7 @@ class _StudySettingsPanelState extends State<StudySettingsPanel> {
                   style: OutlinedButton.styleFrom(
                     alignment: Alignment.centerLeft,
                     minimumSize: const Size.fromHeight(Control.height),
-                    foregroundColor: NauwooColors.ink,
+                    foregroundColor: context.colors.onSurface,
                   ),
                 ),
                 _hint(

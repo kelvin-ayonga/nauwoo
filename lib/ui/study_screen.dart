@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 import '../ai/ai_service.dart';
 import '../core/format.dart';
 import '../core/layout.dart';
-import '../core/theme.dart';
 import '../domain/export.dart';
 import '../domain/models.dart';
 import '../domain/stats.dart';
@@ -20,6 +19,7 @@ import 'card_face.dart';
 import 'desk.dart';
 import 'material_detail_screen.dart' show DeckTab, deckTabRequests;
 import 'nav_menu.dart' show NavItem;
+import '../theme/app_color_scheme.dart';
 
 /// Opens the study panel for one deck, one folder, or every card (no ids).
 Future<void> openStudy(
@@ -32,21 +32,19 @@ Future<void> openStudy(
   ),
 );
 
-const _levelColors = {
-  CardLevel.unfamiliar: NauwooColors.unseen,
-  CardLevel.learning: Status.warning,
-  CardLevel.familiar: Status.info,
-  CardLevel.mastered: Status.success,
+Color levelColor(BuildContext context, CardLevel l) => switch (l) {
+  CardLevel.unfamiliar => context.colors.outline,
+  CardLevel.learning => context.status.warning,
+  CardLevel.familiar => context.status.info,
+  CardLevel.mastered => context.status.success,
 };
 
-Color levelColor(CardLevel l) => _levelColors[l]!;
-
-Color ratingColor(Rating r) => switch (r) {
+Color ratingColor(BuildContext context, Rating r) => switch (r) {
   // What you chose, so it keeps the warning colour.
-  Rating.unfamiliar => Status.danger,
-  Rating.learning => levelColor(CardLevel.learning),
-  Rating.familiar => levelColor(CardLevel.familiar),
-  Rating.mastered => levelColor(CardLevel.mastered),
+  Rating.unfamiliar => context.colors.error,
+  Rating.learning => levelColor(context, CardLevel.learning),
+  Rating.familiar => levelColor(context, CardLevel.familiar),
+  Rating.mastered => levelColor(context, CardLevel.mastered),
 };
 
 /// The flashcard study panel: flip cards, rate them in four levels, with
@@ -330,12 +328,12 @@ class _StudyScreenState extends State<StudyScreen> {
                 key: const ValueKey('study-progress'),
                 minHeight: 3,
                 value: _done / (_done + _queue.length),
-                color: NauwooColors.accent,
-                backgroundColor: NauwooColors.line,
+                color: context.colors.primary,
+                backgroundColor: context.colors.outlineVariant,
               ),
             Expanded(
               child: ColoredBox(
-                color: NauwooColors.panel,
+                color: context.colors.surfaceContainer,
                 child: scope.isEmpty
                     ? _empty(s)
                     : _finished
@@ -371,7 +369,9 @@ class _StudyScreenState extends State<StudyScreen> {
         ),
         Text(
           '${stats.reviewed} REVIEWED · ${stats.mastered} MASTERED',
-          style: mono(color: NauwooColors.muted),
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -397,7 +397,7 @@ class _StudyScreenState extends State<StudyScreen> {
       ],
     );
     return Container(
-      color: NauwooColors.panel,
+      color: context.colors.surfaceContainer,
       padding: const EdgeInsets.fromLTRB(
         Space.xl,
         Space.md,
@@ -484,9 +484,9 @@ class _StudyScreenState extends State<StudyScreen> {
           constraints: const BoxConstraints(minHeight: 300),
           padding: const EdgeInsets.all(Space.xl),
           decoration: BoxDecoration(
-            color: NauwooColors.card,
+            color: context.colors.surfaceContainerLowest,
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: NauwooColors.line),
+            border: Border.all(color: context.colors.outlineVariant),
           ),
           alignment: Alignment.topLeft,
           // A new card slides in; showing the answer flips it.
@@ -529,7 +529,9 @@ class _StudyScreenState extends State<StudyScreen> {
           child: Center(
             child: Text(
               isDesktop ? '← → / NAVIGATE CARDS' : '',
-              style: mono(color: NauwooColors.muted),
+              style: context.text.labelSmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
         ),
@@ -550,7 +552,9 @@ class _StudyScreenState extends State<StudyScreen> {
         Text(
           'CARD ${two(_pos + 1)} / ${two(_queue.length)} · '
           '${_queue.length == 1 ? 'LAST CARD' : '${_queue.length} LEFT'}',
-          style: mono(color: NauwooColors.muted),
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: Space.md),
         card,
@@ -574,12 +578,17 @@ class _StudyScreenState extends State<StudyScreen> {
                   padding: const EdgeInsets.symmetric(vertical: Space.sm),
                   child: Row(
                     children: [
-                      CircleAvatar(radius: 4, backgroundColor: levelColor(l)),
+                      CircleAvatar(
+                        radius: 4,
+                        backgroundColor: levelColor(context, l),
+                      ),
                       const SizedBox(width: Space.sm),
                       Expanded(child: Text(l.label)),
                       Text(
                         '${stats.count(l)}',
-                        style: mono(color: NauwooColors.ink),
+                        style: context.text.labelSmall!.copyWith(
+                          color: context.colors.onSurface,
+                        ),
                       ),
                     ],
                   ),
@@ -590,9 +599,8 @@ class _StudyScreenState extends State<StudyScreen> {
                     ? 'These are new cards, not measured weaknesses.'
                     : '$_done ${_done == 1 ? 'card' : 'cards'} reviewed in '
                           'this session.',
-                style: const TextStyle(
-                  color: NauwooColors.muted,
-                  fontSize: Type.caption + 1,
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -601,10 +609,13 @@ class _StudyScreenState extends State<StudyScreen> {
         const SizedBox(height: Space.md),
         const Eyebrow('Need a different approach?'),
         const SizedBox(height: Space.sm),
-        const Text(
+        Text(
           'Turn on Socratic guidance for a question that helps you reason '
           'toward the answer.',
-          style: TextStyle(color: NauwooColors.muted, height: 1.45),
+          style: TextStyle(
+            color: context.colors.onSurfaceVariant,
+            height: 1.45,
+          ),
         ),
         if (widget.materialId != null) ...[
           const SizedBox(height: Space.sm),
@@ -651,10 +662,13 @@ class _StudyScreenState extends State<StudyScreen> {
 
   Widget _hintLine(IconData icon, String text) => Row(
     children: [
-      Icon(icon, size: 13, color: NauwooColors.muted),
+      Icon(icon, size: 13, color: context.colors.onSurfaceVariant),
       const SizedBox(width: Space.sm),
       Flexible(
-        child: Text(text, style: const TextStyle(color: NauwooColors.muted)),
+        child: Text(
+          text,
+          style: TextStyle(color: context.colors.onSurfaceVariant),
+        ),
       ),
     ],
   );
@@ -681,18 +695,18 @@ class _StudyScreenState extends State<StudyScreen> {
                 hintText: 'Explain your answer or reasoning…',
                 isDense: true,
                 filled: true,
-                fillColor: NauwooColors.card,
+                fillColor: context.colors.surfaceContainerLowest,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: Space.compact,
                   vertical: Space.compact,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(Radii.md),
-                  borderSide: const BorderSide(color: NauwooColors.line),
+                  borderSide: BorderSide(color: context.colors.outlineVariant),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(Radii.md),
-                  borderSide: const BorderSide(color: NauwooColors.line),
+                  borderSide: BorderSide(color: context.colors.outlineVariant),
                 ),
               ),
             ),
@@ -761,7 +775,7 @@ class _StudyScreenState extends State<StudyScreen> {
   );
 
   Widget _feedback(AnswerGrade g) {
-    final color = g.correct ? Status.success : Status.warning;
+    final color = g.correct ? context.status.success : context.status.warning;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Space.compact),
@@ -791,9 +805,9 @@ class _StudyScreenState extends State<StudyScreen> {
       onPressed: () => _rate(s, r),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, Control.height),
-        foregroundColor: NauwooColors.ink,
-        backgroundColor: NauwooColors.card,
-        side: const BorderSide(color: NauwooColors.line),
+        foregroundColor: context.colors.onSurface,
+        backgroundColor: context.colors.surfaceContainerLowest,
+        side: BorderSide(color: context.colors.outlineVariant),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.md),
         ),
@@ -801,12 +815,17 @@ class _StudyScreenState extends State<StudyScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(radius: 4, backgroundColor: ratingColor(r)),
+          CircleAvatar(radius: 4, backgroundColor: ratingColor(context, r)),
           const SizedBox(width: Space.sm),
           Text(r.label),
           if (isDesktop) ...[
             const SizedBox(width: Space.sm),
-            Text('${r.index + 1}', style: mono(color: NauwooColors.muted)),
+            Text(
+              '${r.index + 1}',
+              style: context.text.labelSmall!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
           ],
         ],
       ),
@@ -828,17 +847,14 @@ class _StudyScreenState extends State<StudyScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: NauwooColors.mintDeep),
+            Icon(icon, size: 48, color: context.colors.secondary),
             const SizedBox(height: Space.md),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-            ),
+            Text(title, style: context.text.headlineSmall!),
             const SizedBox(height: Space.sm),
             Text(
               body,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             const SizedBox(height: Space.lg),
             Wrap(
@@ -893,15 +909,8 @@ class _StudyScreenState extends State<StudyScreen> {
         : formatUntil(upcoming.first.difference(s.now));
     Widget stat(String value, String label, {Color? color}) => Column(
       children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w500,
-            color: color,
-          ),
-        ),
-        Text(label, style: const TextStyle(color: NauwooColors.muted)),
+        Text(value, style: context.text.headlineSmall!.copyWith(color: color)),
+        Text(label, style: TextStyle(color: context.colors.onSurfaceVariant)),
       ],
     );
     return _state(
@@ -916,7 +925,7 @@ class _StudyScreenState extends State<StudyScreen> {
           children: [
             for (final r in Rating.values)
               if ((_rated[r] ?? 0) > 0)
-                stat('${_rated[r]}', r.label, color: ratingColor(r)),
+                stat('${_rated[r]}', r.label, color: ratingColor(context, r)),
           ],
         ),
         SizedBox(
@@ -927,7 +936,7 @@ class _StudyScreenState extends State<StudyScreen> {
               if (next != null) 'next review $next',
             ].join('  ·  '),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: NauwooColors.muted),
+            style: TextStyle(color: context.colors.onSurfaceVariant),
           ),
         ),
         DeskButton(

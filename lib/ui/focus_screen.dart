@@ -6,8 +6,8 @@ import '../core/tokens.dart';
 
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../state/app_state.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Pomodoro timer: alternating focus and break intervals.
 class FocusScreen extends StatefulWidget {
@@ -82,16 +82,13 @@ class _FocusScreenState extends State<FocusScreen> {
     final mm = (_remaining ~/ 60).toString().padLeft(2, '0');
     final ss = (_remaining % 60).toString().padLeft(2, '0');
     final progress = 1 - _remaining / _phaseSeconds;
-    final color = _onBreak ? NauwooColors.accent : NauwooColors.mintDeep;
+    final color = _onBreak ? context.colors.primary : context.colors.secondary;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Space.lg),
         child: Column(
           children: [
-            Text(
-              _onBreak ? 'Break' : 'Focus',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            ),
+            Text(_onBreak ? 'Break' : 'Focus', style: context.text.titleLarge!),
             const SizedBox(height: Space.lg),
             SizedBox(
               width: wide ? 340 : 240,
@@ -104,15 +101,15 @@ class _FocusScreenState extends State<FocusScreen> {
                       value: progress,
                       strokeWidth: 10,
                       color: color,
-                      backgroundColor: NauwooColors.mint.withValues(alpha: 0.4),
+                      backgroundColor: context.colors.secondaryContainer
+                          .withValues(alpha: 0.4),
                     ),
                   ),
                   Text(
                     '$mm:$ss',
-                    style: TextStyle(
-                      fontSize: wide ? 80 : 56,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: wide
+                        ? context.text.displayLarge
+                        : context.text.displayMedium,
                   ),
                 ],
               ),
@@ -140,7 +137,7 @@ class _FocusScreenState extends State<FocusScreen> {
             const SizedBox(height: Space.lg),
             Text(
               'Sessions completed today: $_completed',
-              style: const TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             const SizedBox(height: Space.md),
             _Stepper(

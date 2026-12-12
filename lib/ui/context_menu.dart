@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
 
-import '../core/theme.dart';
+import '../theme/app_color_scheme.dart';
 
 class MenuAction {
   const MenuAction(
@@ -48,7 +48,9 @@ class ContextMenuRegion extends StatelessWidget {
                 Icon(
                   actions[i].icon,
                   size: 20,
-                  color: actions[i].destructive ? error : NauwooColors.muted,
+                  color: actions[i].destructive
+                      ? error
+                      : context.colors.onSurfaceVariant,
                 ),
                 const SizedBox(width: Space.compact),
                 Flexible(

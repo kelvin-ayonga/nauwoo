@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/tokens.dart';
 
-import '../core/theme.dart';
+import '../theme/app_color_scheme.dart';
 
 const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -12,17 +12,18 @@ class DayBars extends StatelessWidget {
     super.key,
     required this.days,
     required this.unit,
-    this.color = NauwooColors.accent,
+    this.color,
     this.height = 120,
   });
   final List<({DateTime day, int value})> days;
   final String unit;
-  final Color color;
+  final Color? color;
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final max = days.fold<int>(0, (m, d) => d.value > m ? d.value : m);
+    final bar = color ?? context.colors.primary;
     return SizedBox(
       height: height + 30,
       child: Row(
@@ -44,22 +45,18 @@ class DayBars extends StatelessWidget {
                           : (days[i].value / max * height).clamp(3.0, height),
                       decoration: BoxDecoration(
                         color: days[i].value == 0
-                            ? Colors.black.withValues(alpha: 0.08)
+                            ? context.colors.onSurface.withValues(alpha: 0.08)
                             : (i == days.length - 1
-                                  ? color
-                                  : color.withValues(alpha: 0.55)),
+                                  ? bar
+                                  : bar.withValues(alpha: 0.55)),
                         borderRadius: BorderRadius.circular(Radii.xs),
                       ),
                     ),
                     const SizedBox(height: Space.sm),
                     Text(
                       _weekdays[days[i].day.weekday - 1],
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: i == days.length - 1
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: NauwooColors.muted,
+                      style: context.text.labelMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -93,7 +90,7 @@ class SegmentedBar extends StatelessWidget {
             height: Space.compact,
             child: total == 0
                 ? ColoredBox(
-                    color: Colors.black.withValues(alpha: 0.08),
+                    color: context.colors.onSurface.withValues(alpha: 0.08),
                     child: const SizedBox.expand(),
                   )
                 : Row(
@@ -114,7 +111,7 @@ class SegmentedBar extends StatelessWidget {
         const SizedBox(height: Space.compact),
         if (rows)
           for (var i = 0; i < segments.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: NauwooColors.line),
+            if (i > 0) Divider(height: 1, color: context.colors.outlineVariant),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.compact),
               child: Row(
@@ -124,10 +121,7 @@ class SegmentedBar extends StatelessWidget {
                   Expanded(child: Text(segments[i].label)),
                   Text(
                     '${segments[i].count}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
+                    style: context.text.titleMedium!,
                   ),
                 ],
               ),
@@ -135,8 +129,8 @@ class SegmentedBar extends StatelessWidget {
           ]
         else
           Wrap(
-            spacing: 14,
-            runSpacing: 6,
+            spacing: 16,
+            runSpacing: 8,
             children: [
               for (final s in segments)
                 Row(
@@ -146,7 +140,7 @@ class SegmentedBar extends StatelessWidget {
                     const SizedBox(width: Space.sm),
                     Text(
                       '${s.count} ${s.label}',
-                      style: const TextStyle(fontSize: 12),
+                      style: context.text.bodySmall!,
                     ),
                   ],
                 ),

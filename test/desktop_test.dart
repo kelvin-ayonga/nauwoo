@@ -7,6 +7,7 @@ import 'package:nauwoo/data/store.dart';
 import 'package:nauwoo/main.dart';
 import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/app_commands.dart';
+import 'package:nauwoo/ui/app_navigation.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:nauwoo/ui/nav_menu.dart';
 import 'package:provider/provider.dart';
@@ -91,7 +92,13 @@ void main() {
       expect(find.text('25:00'), findsOneWidget);
       await _chord(tester, LogicalKeyboardKey.keyF);
       expect(find.text('25:00'), findsNothing);
-      expect(find.text('PERSONAL / LIBRARY'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TopBar),
+          matching: find.text('Library'),
+        ),
+        findsOneWidget,
+      );
       expect(_searchHasFocus(tester), isTrue);
     });
 

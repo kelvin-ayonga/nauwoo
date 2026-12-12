@@ -5,11 +5,11 @@ import '../core/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../state/app_state.dart';
 import 'folders_tab.dart' show openFolder;
 import 'library_screen.dart' show openDeck;
 import 'nav_menu.dart';
+import '../theme/app_color_scheme.dart';
 
 /// One thing the palette can do.
 class _Entry {
@@ -30,7 +30,7 @@ Future<void> showCommandPalette(
   required VoidCallback importDeck,
 }) => showDialog<void>(
   context: context,
-  barrierColor: Colors.black.withValues(alpha: 0.4),
+  barrierColor: context.colors.scrim.withValues(alpha: 0.4),
   builder: (_) => ChangeNotifierProvider.value(
     value: context.read<AppState>(),
     child: CommandPalette(
@@ -145,11 +145,7 @@ class _CommandPaletteState extends State<CommandPalette> {
     final sel = entries.isEmpty ? 0 : _selected.clamp(0, entries.length - 1);
     return Dialog(
       alignment: const Alignment(0, -0.5),
-      backgroundColor: NauwooColors.paper,
       insetPadding: const EdgeInsets.all(Space.lg),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.xl),
-      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 460),
         child: Column(
@@ -177,11 +173,13 @@ class _CommandPaletteState extends State<CommandPalette> {
             const Divider(height: 1),
             Flexible(
               child: entries.isEmpty
-                  ? const Padding(
+                  ? Padding(
                       padding: EdgeInsets.all(Space.lg),
                       child: Text(
                         'Nothing matches that.',
-                        style: TextStyle(color: NauwooColors.muted),
+                        style: TextStyle(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
                     )
                   : ListView.builder(
@@ -191,9 +189,8 @@ class _CommandPaletteState extends State<CommandPalette> {
                       itemBuilder: (_, i) => ListTile(
                         dense: true,
                         selected: i == sel,
-                        selectedTileColor: NauwooColors.tint.withValues(
-                          alpha: 0.6,
-                        ),
+                        selectedTileColor: context.colors.secondaryContainer
+                            .withValues(alpha: 0.6),
                         leading: Icon(entries[i].icon, size: 20),
                         title: Text(
                           entries[i].title,
@@ -202,9 +199,8 @@ class _CommandPaletteState extends State<CommandPalette> {
                         ),
                         trailing: Text(
                           entries[i].subtitle,
-                          style: const TextStyle(
-                            color: NauwooColors.muted,
-                            fontSize: 12,
+                          style: context.text.bodySmall!.copyWith(
+                            color: context.colors.onSurfaceVariant,
                           ),
                         ),
                         onTap: entries[i].run,

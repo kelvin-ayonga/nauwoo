@@ -1,0 +1,322 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/tokens.dart';
+import '../state/app_state.dart';
+import '../theme/app_color_scheme.dart';
+import '../theme/app_tokens.dart';
+import 'nav_menu.dart';
+import 'shortcuts_reference.dart' show modifierLabel;
+
+/// One place you can go from the main navigation.
+typedef _Dest = ({NavItem item, String label, IconData icon, IconData filled});
+
+const _library = (
+  item: NavItem.dashboard,
+  label: 'Library',
+  icon: Icons.menu_book_outlined,
+  filled: Icons.menu_book,
+);
+const _cards = (
+  item: NavItem.flashcards,
+  label: 'Cards',
+  icon: Icons.layers_outlined,
+  filled: Icons.layers,
+);
+const _quizzes = (
+  item: NavItem.quizzes,
+  label: 'Quizzes',
+  icon: Icons.checklist_outlined,
+  filled: Icons.checklist,
+);
+const _focus = (
+  item: NavItem.focus,
+  label: 'Focus',
+  icon: Icons.timer_outlined,
+  filled: Icons.timer,
+);
+const _myDecks = (
+  item: NavItem.myDecks,
+  label: 'My decks',
+  icon: Icons.local_library_outlined,
+  filled: Icons.local_library,
+);
+const _analytics = (
+  item: NavItem.analytics,
+  label: 'Analytics',
+  icon: Icons.bar_chart_outlined,
+  filled: Icons.bar_chart,
+);
+const _settings = (
+  item: NavItem.settings,
+  label: 'Settings',
+  icon: Icons.settings_outlined,
+  filled: Icons.settings,
+);
+
+/// Phones: the five most used places (Material 3 allows 3 to 5).
+const _compactDestinations = <_Dest>[
+  _library,
+  _cards,
+  _quizzes,
+  _focus,
+  _analytics,
+];
+
+/// Tablets: a rail with every place.
+const _mediumDestinations = <_Dest>[
+  _library,
+  _cards,
+  _quizzes,
+  _focus,
+  _analytics,
+  _settings,
+];
+
+/// Large windows: a drawer with every place and its full name.
+const _expandedDestinations = <_Dest>[
+  _library,
+  _cards,
+  _quizzes,
+  _focus,
+  _myDecks,
+  _analytics,
+  _settings,
+];
+
+/// Folders, Audio and the deck list are all part of the Library.
+NavItem _group(NavItem i) => switch (i) {
+  NavItem.folders || NavItem.podcasts || NavItem.myDecks => NavItem.dashboard,
+  _ => i,
+};
+
+int? _indexOf(List<_Dest> list, NavItem selected) {
+  final i = list.indexWhere((d) => d.item == selected);
+  if (i >= 0) return i;
+  final g = list.indexWhere((d) => d.item == _group(selected));
+  return g >= 0 ? g : null;
+}
+
+/// A dot on Cards when cards are due.
+Widget _cardsIcon(BuildContext context, Widget icon, int due) =>
+    due > 0 ? Badge(smallSize: 8, child: icon) : icon;
+
+/// Material 3 bottom navigation for compact windows (under 600dp).
+class NavBar extends StatelessWidget {
+  const NavBar({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+    required this.dueBadge,
+  });
+  final NavItem selected;
+  final ValueChanged<NavItem> onSelect;
+  final int dueBadge;
+
+  @override
+  Widget build(BuildContext context) {
+    final list = _compactDestinations;
+    final index = _indexOf(list, selected);
+    return NavigationBar(
+      selectedIndex: index ?? 0,
+      indicatorColor: index == null ? Colors.transparent : null,
+      onDestinationSelected: (i) => onSelect(list[i].item),
+      destinations: [
+        for (final d in list)
+          NavigationDestination(
+            icon: d.item == NavItem.flashcards
+                ? _cardsIcon(context, Icon(d.icon), dueBadge)
+                : Icon(d.icon),
+            selectedIcon: d.item == NavItem.flashcards
+                ? _cardsIcon(context, Icon(d.filled), dueBadge)
+                : Icon(d.filled),
+            label: d.label,
+          ),
+      ],
+    );
+  }
+}
+
+/// The side navigation: a Material 3 navigation rail on medium windows
+/// (600 to 839dp) and a navigation drawer on expanded ones (840dp and up).
+class NavRail extends StatelessWidget {
+  const NavRail({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+    required this.dueBadge,
+  });
+  final NavItem selected;
+  final ValueChanged<NavItem> onSelect;
+
+  /// Cards due, shown as a badge on Cards when above zero.
+  final int dueBadge;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = WindowSize.ofContext(context);
+    return size == WindowSize.expanded ? _drawer(context) : _rail(context);
+  }
+
+  Widget _rail(BuildContext context) {
+    final list = _mediumDestinations;
+    final index = _indexOf(list, selected);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(right: BorderSide(color: context.colors.outlineVariant)),
+      ),
+      child: NavigationRail(
+        selectedIndex: index,
+        onDestinationSelected: (i) => onSelect(list[i].item),
+        groupAlignment: -1,
+        destinations: [
+          for (final d in list)
+            NavigationRailDestination(
+              icon: d.item == NavItem.flashcards
+                  ? _cardsIcon(context, Icon(d.icon), dueBadge)
+                  : Icon(d.icon),
+              selectedIcon: d.item == NavItem.flashcards
+                  ? _cardsIcon(context, Icon(d.filled), dueBadge)
+                  : Icon(d.filled),
+              label: Text(d.label),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _drawer(BuildContext context) {
+    final list = _expandedDestinations;
+    final index = _indexOf(list, selected);
+    return SizedBox(
+      width: 304,
+      child: NavigationDrawer(
+        selectedIndex: index,
+        onDestinationSelected: (i) => onSelect(list[i].item),
+        children: [
+          const SizedBox(height: AppSpacing.sm),
+          for (final d in list)
+            NavigationDrawerDestination(
+              icon: d.item == NavItem.flashcards
+                  ? _cardsIcon(context, Icon(d.icon), dueBadge)
+                  : Icon(d.icon),
+              selectedIcon: d.item == NavItem.flashcards
+                  ? _cardsIcon(context, Icon(d.filled), dueBadge)
+                  : Icon(d.filled),
+              label: Text(d.label),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The top app bar of the medium and expanded layouts: wordmark, where you
+/// are, search, streak and profile. A Material 3 small `AppBar`, so it takes
+/// the tonal shift when content scrolls under it.
+class TopBar extends StatelessWidget implements PreferredSizeWidget {
+  const TopBar({
+    super.key,
+    required this.where,
+    required this.streak,
+    this.onSearch,
+    required this.onStreak,
+    required this.onProfile,
+  });
+
+  /// Names the current page, e.g. "Library".
+  final String where;
+  final int streak;
+
+  /// Null hides the search: it only belongs on the Library.
+  final VoidCallback? onSearch;
+
+  /// Opens the progress page.
+  final VoidCallback onStreak;
+  final VoidCallback onProfile;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(64);
+
+  @override
+  Widget build(BuildContext context) {
+    final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.roomy;
+    final keyboard = switch (Theme.of(context).platform) {
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux => true,
+      _ => false,
+    };
+    return AppBar(
+      automaticallyImplyLeading: false,
+      titleSpacing: AppSpacing.lg,
+      title: Row(
+        children: [
+          const NauwooWordmark(size: 28),
+          const SizedBox(width: AppSpacing.md),
+          SizedBox(
+            height: 28,
+            child: VerticalDivider(
+              width: 1,
+              color: context.colors.outlineVariant,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              where,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.titleMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        if (onSearch != null)
+          IconButton(
+            tooltip: keyboard
+                ? 'Search everywhere  ${modifierLabel(context)} K'
+                : 'Search everywhere',
+            icon: const Icon(Icons.search),
+            onPressed: onSearch,
+          ),
+        if (roomy)
+          Tooltip(
+            message: streak == 0
+                ? 'Review a card today to start a streak.'
+                : '$streak-day study streak. See your progress.',
+            child: TextButton(
+              onPressed: onStreak,
+              child: Text(
+                'Streak ${streak.toString().padLeft(2, '0')} '
+                '${streak == 1 ? 'day' : 'days'}',
+              ),
+            ),
+          ),
+        IconButton(
+          tooltip: 'Profile and settings',
+          onPressed: onProfile,
+          icon: CircleAvatar(
+            radius: 16,
+            backgroundColor: context.colors.secondaryContainer,
+            child: Text(
+              'G',
+              style: context.text.labelLarge!.copyWith(
+                color: context.colors.onSecondaryContainer,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+      ],
+    );
+  }
+}
+
+/// Count of cards due, for the shell.
+int dueCount(BuildContext context) =>
+    context.select<AppState, int>((s) => s.dueCards().length);

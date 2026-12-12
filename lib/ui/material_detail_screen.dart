@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../core/format.dart';
 import '../core/layout.dart';
-import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../domain/models.dart';
 import '../domain/stats.dart';
@@ -25,6 +24,7 @@ import 'podcasts_page.dart';
 import 'quiz_screen.dart';
 import 'study_screen.dart';
 import 'tutor_chat.dart';
+import '../theme/app_color_scheme.dart';
 
 enum DeckTab { notes, flashcards, quiz, tutor, podcast, analytics }
 
@@ -107,7 +107,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen> {
       }) {
         final c = danger
             ? Theme.of(context).colorScheme.error
-            : NauwooColors.ink;
+            : context.colors.onSurface;
         return PopupMenuItem(
           value: v,
           child: Row(
@@ -233,26 +233,10 @@ class _Head extends StatelessWidget {
     final crumb = Row(
       children: [
         if (wide)
-          InkWell(
-            onTap: () => Navigator.of(context).maybePop(),
-            borderRadius: BorderRadius.circular(Radii.sm),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: Space.xs),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.arrow_back, size: 18),
-                  SizedBox(width: Space.sm),
-                  Text(
-                    'Library',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: NauwooColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Library'),
           ),
         if (wide) const SizedBox(width: Space.md),
         Expanded(
@@ -260,13 +244,18 @@ class _Head extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: InkWell(
               onTap: () => showFolderPickerSheet(context, deck.id),
-              child: Text(
-                wide
-                    ? '${where.toUpperCase()} / SELECTED DECK'
-                    : where.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: mono(color: NauwooColors.muted),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.md),
+                child: Text(
+                  wide
+                      ? '${where.toUpperCase()} / SELECTED DECK'
+                      : where.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
               ),
             ),
           ),
@@ -288,33 +277,28 @@ class _Head extends StatelessWidget {
       height: 52,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: NauwooColors.card,
+        color: context.colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(Radii.sm),
-        border: Border.all(color: NauwooColors.accentDeep),
+        border: Border.all(color: context.colors.primary),
       ),
       child: Text(
         monogram(deck.title),
-        style: mono(size: 13, color: NauwooColors.ink),
+        style: context.text.labelLarge!.copyWith(
+          color: context.colors.onSurface,
+        ),
       ),
     );
 
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          deck.title,
-          style: const TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w500,
-            height: 1.15,
-          ),
-        ),
+        Text(deck.title, style: context.text.headlineLarge!),
         const SizedBox(height: Space.sm),
         Text(
           '${deck.kind.source} · Created ${shortDate(deck.createdAt, year: true)}'
           ' · Last studied '
           '${lastStudied == null ? '—' : formatLastStudied(lastStudied, s.now)}',
-          style: const TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
       ],
     );
@@ -326,18 +310,20 @@ class _Head extends StatelessWidget {
       children: [
         Text(
           stats.masteryLabel.toUpperCase(),
-          style: mono(color: NauwooColors.muted),
+          style: context.text.labelSmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: Space.sm),
         Text(
           '${stats.mastered} / ${stats.total} mastered · ${stats.reviewed} reviewed',
-          style: const TextStyle(color: NauwooColors.muted),
+          style: TextStyle(color: context.colors.onSurfaceVariant),
         ),
       ],
     );
 
     return Container(
-      color: NauwooColors.paper,
+      color: context.colors.surface,
       padding: EdgeInsets.fromLTRB(side, Space.md, side, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -410,8 +396,8 @@ class _TabStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: NauwooColors.line)),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.colors.outlineVariant)),
     ),
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -426,12 +412,12 @@ class _TabStrip extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: Motion.fast,
                   margin: const EdgeInsets.only(right: Space.lg),
-                  padding: const EdgeInsets.symmetric(vertical: Space.compact),
+                  padding: const EdgeInsets.symmetric(vertical: Space.md),
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
                         color: t == tab
-                            ? NauwooColors.accent
+                            ? context.colors.primary
                             : Colors.transparent,
                         width: 2,
                       ),
@@ -443,7 +429,9 @@ class _TabStrip extends StatelessWidget {
                       Icon(
                         _labels[t]!.$2,
                         size: 18,
-                        color: t == tab ? NauwooColors.ink : NauwooColors.muted,
+                        color: t == tab
+                            ? context.colors.onSurface
+                            : context.colors.onSurfaceVariant,
                       ),
                       const SizedBox(width: Space.sm),
                       Text(
@@ -453,17 +441,17 @@ class _TabStrip extends StatelessWidget {
                               ? FontWeight.w700
                               : FontWeight.w400,
                           color: t == tab
-                              ? NauwooColors.ink
-                              : NauwooColors.muted,
+                              ? context.colors.onSurface
+                              : context.colors.onSurfaceVariant,
                         ),
                       ),
                       if (t == DeckTab.flashcards && cards > 0) ...[
                         const SizedBox(width: Space.sm),
-                        Text('$cards', style: _count(t == tab)),
+                        Text('$cards', style: _count(context, t == tab)),
                       ],
                       if (t == DeckTab.quiz && questions > 0) ...[
                         const SizedBox(width: Space.sm),
-                        Text('$questions', style: _count(t == tab)),
+                        Text('$questions', style: _count(context, t == tab)),
                       ],
                     ],
                   ),
@@ -475,8 +463,8 @@ class _TabStrip extends StatelessWidget {
     ),
   );
 
-  TextStyle _count(bool on) => TextStyle(
-    color: on ? NauwooColors.ink : NauwooColors.muted,
+  TextStyle _count(BuildContext context, bool on) => TextStyle(
+    color: on ? context.colors.onSurface : context.colors.onSurfaceVariant,
     fontWeight: on ? FontWeight.w700 : FontWeight.w400,
   );
 }
@@ -526,14 +514,11 @@ class _Empty extends StatelessWidget {
     padding: const EdgeInsets.all(Space.xl),
     child: Column(
       children: [
-        Icon(icon, size: 40, color: NauwooColors.mintDeep),
+        Icon(icon, size: 40, color: context.colors.secondary),
         const SizedBox(height: Space.compact),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        ),
+        Text(title, style: context.text.titleMedium!),
         const SizedBox(height: Space.xs),
-        Text(body, style: const TextStyle(color: NauwooColors.muted)),
+        Text(body, style: TextStyle(color: context.colors.onSurfaceVariant)),
         const SizedBox(height: Space.md),
         Wrap(
           spacing: Space.sm,
@@ -620,10 +605,10 @@ class _NotesTabState extends State<_NotesTab> {
             controller: _text,
             minLines: 12,
             maxLines: 30,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: 'Use ## for headings and - for bullet points',
               filled: true,
-              fillColor: NauwooColors.card,
+              fillColor: context.colors.surfaceContainerLowest,
               border: OutlineInputBorder(),
             ),
           ),
@@ -727,9 +712,11 @@ class _NotesTabState extends State<_NotesTab> {
                     const Eyebrow('In these notes'),
                     const SizedBox(height: Space.sm),
                     if (headings.isEmpty)
-                      const Text(
+                      Text(
                         'These notes have no headings yet.',
-                        style: TextStyle(color: NauwooColors.muted),
+                        style: TextStyle(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       )
                     else
                       for (var i = 0; i < headings.length; i++)
@@ -742,7 +729,9 @@ class _NotesTabState extends State<_NotesTab> {
                             children: [
                               Text(
                                 (i + 1).toString().padLeft(2, '0'),
-                                style: mono(color: NauwooColors.muted),
+                                style: context.text.labelSmall!.copyWith(
+                                  color: context.colors.onSurfaceVariant,
+                                ),
                               ),
                               const SizedBox(width: Space.compact),
                               Expanded(child: Text(headings[i])),
@@ -755,7 +744,7 @@ class _NotesTabState extends State<_NotesTab> {
                       '${cards == 1 ? 'flashcard' : 'flashcards'} and '
                       '${deck.quiz.length} quiz '
                       '${deck.quiz.length == 1 ? 'question' : 'questions'}.',
-                      style: const TextStyle(color: NauwooColors.muted),
+                      style: TextStyle(color: context.colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -779,7 +768,7 @@ class _NotesTabState extends State<_NotesTab> {
                     const SizedBox(height: Space.sm),
                     Text(
                       'Created ${shortDate(deck.createdAt, year: true)}',
-                      style: const TextStyle(color: NauwooColors.muted),
+                      style: TextStyle(color: context.colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -787,9 +776,9 @@ class _NotesTabState extends State<_NotesTab> {
               const SizedBox(height: Space.md),
               const Eyebrow('A question to carry forward'),
               const SizedBox(height: Space.sm),
-              const Text(
+              Text(
                 'How would you explain this to a friend in one minute?',
-                style: TextStyle(fontSize: 18, height: 1.35),
+                style: context.text.titleMedium!,
               ),
               const SizedBox(height: Space.sm),
               ArrowLink(
@@ -954,12 +943,12 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
           const SizedBox(height: Space.lg),
         ],
         if (cards.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: Space.xl),
             child: Center(
               child: Text(
                 'No flashcards yet.',
-                style: TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
             ),
           )
@@ -1001,14 +990,18 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                     prefixIcon: const Icon(Icons.search, size: 18),
                     isDense: true,
                     filled: true,
-                    fillColor: NauwooColors.card,
+                    fillColor: context.colors.surfaceContainerLowest,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(Radii.md),
-                      borderSide: const BorderSide(color: NauwooColors.line),
+                      borderSide: BorderSide(
+                        color: context.colors.outlineVariant,
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(Radii.md),
-                      borderSide: const BorderSide(color: NauwooColors.line),
+                      borderSide: BorderSide(
+                        color: context.colors.outlineVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -1034,16 +1027,16 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
           const SizedBox(height: Space.md),
           Container(
             decoration: BoxDecoration(
-              color: NauwooColors.card,
+              color: context.colors.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: NauwooColors.line),
+              border: Border.all(color: context.colors.outlineVariant),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  color: NauwooColors.panel,
+                  color: context.colors.surfaceContainer,
                   padding: const EdgeInsets.symmetric(
                     horizontal: Space.md + 4,
                     vertical: Space.compact,
@@ -1055,29 +1048,35 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                           'QUESTION & ANSWER / ORIGINAL ORDER',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: mono(color: NauwooColors.muted),
+                          style: context.text.labelSmall!.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                       if (shown.isNotEmpty)
                         Text(
                           'CARDS ${two(from + 1)}–${two(from + slice.length)} OF ${shown.length}',
-                          style: mono(color: NauwooColors.muted),
+                          style: context.text.labelSmall!.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
                         ),
                     ],
                   ),
                 ),
                 if (slice.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(Space.xl),
                     child: Center(
                       child: Text(
                         'No cards match.',
-                        style: TextStyle(color: NauwooColors.muted),
+                        style: TextStyle(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ),
                 for (var i = 0; i < slice.length; i++) ...[
-                  const Divider(height: 1, color: NauwooColors.line),
+                  Divider(height: 1, color: context.colors.outlineVariant),
                   _CardTile(
                     index: from + i + 1,
                     card: slice[i],
@@ -1086,7 +1085,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                     onDelete: () => _confirmDeleteCard(context, s, slice[i]),
                   ),
                 ],
-                const Divider(height: 1, color: NauwooColors.line),
+                Divider(height: 1, color: context.colors.outlineVariant),
                 Padding(
                   padding: const EdgeInsets.all(Space.md),
                   child: Row(
@@ -1094,27 +1093,26 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
                       Expanded(
                         child: Text(
                           'Showing ${slice.length} of ${shown.length} cards',
-                          style: const TextStyle(
-                            color: NauwooColors.muted,
-                            fontSize: Type.caption + 1,
+                          style: context.text.bodyMedium!.copyWith(
+                            color: context.colors.onSurfaceVariant,
                           ),
                         ),
                       ),
                       if (pages > 1) ...[
-                        DeskButton(
-                          label: 'Previous',
-                          icon: Icons.chevron_left,
+                        TextButton.icon(
                           onPressed: page > 0
                               ? () => setState(() => _page = page - 1)
                               : null,
+                          icon: const Icon(Icons.chevron_left),
+                          label: const Text('Previous'),
                         ),
-                        const SizedBox(width: Space.sm),
-                        DeskButton(
-                          label: 'Next',
-                          icon: Icons.chevron_right,
+                        TextButton.icon(
                           onPressed: page < pages - 1
                               ? () => setState(() => _page = page + 1)
                               : null,
+                          icon: const Icon(Icons.chevron_right),
+                          iconAlignment: IconAlignment.end,
+                          label: const Text('Next'),
                         ),
                       ],
                     ],
@@ -1124,12 +1122,14 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
             ),
           ),
           const SizedBox(height: Space.md),
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  'STUDY / ${s.socratic ? 'SOCRATIC GUIDANCE ON' : 'SOCRATIC GUIDANCE OFF'}',
-                  style: mono(color: NauwooColors.muted),
+              Text(
+                'STUDY / ${s.socratic ? 'SOCRATIC GUIDANCE ON' : 'SOCRATIC GUIDANCE OFF'}',
+                style: context.text.labelSmall!.copyWith(
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
               ArrowLink(
@@ -1181,7 +1181,9 @@ class _CardTile extends StatelessWidget {
                 width: 36,
                 child: Text(
                   index.toString().padLeft(2, '0'),
-                  style: mono(color: NauwooColors.muted),
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
               if (isImage) ...[
@@ -1205,17 +1207,14 @@ class _CardTile extends StatelessWidget {
                       card.front,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                      ),
+                      style: context.text.titleMedium!,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       card.back,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: NauwooColors.muted),
+                      style: TextStyle(color: context.colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -1230,23 +1229,24 @@ class _CardTile extends StatelessWidget {
                       cardTypeLabel(card.type).toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: mono(size: 10, color: NauwooColors.muted),
+                      style: context.text.labelSmall!.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         CircleAvatar(
                           radius: 3,
-                          backgroundColor: levelColor(card.level),
+                          backgroundColor: levelColor(context, card.level),
                         ),
                         const SizedBox(width: Space.sm),
                         Flexible(
                           child: Text(
                             card.level.label,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: Type.caption + 1,
-                              color: NauwooColors.muted,
+                            style: context.text.bodyMedium!.copyWith(
+                              color: context.colors.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -1387,7 +1387,7 @@ class _QuizTabState extends State<_QuizTab> {
                   InkWell(
                     onTap: () => setState(() => _showKey = !_showKey),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1396,12 +1396,14 @@ class _QuizTabState extends State<_QuizTab> {
                                 ? Icons.check_box_outlined
                                 : Icons.check_box_outline_blank,
                             size: 16,
-                            color: NauwooColors.muted,
+                            color: context.colors.onSurfaceVariant,
                           ),
                           const SizedBox(width: Space.sm),
                           Text(
                             'SHOW ANSWER KEY',
-                            style: mono(color: NauwooColors.muted),
+                            style: context.text.labelSmall!.copyWith(
+                              color: context.colors.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -1449,24 +1451,20 @@ class _QuizTabState extends State<_QuizTab> {
                   children: [
                     const Eyebrow('Start a session'),
                     const SizedBox(height: Space.sm),
-                    const Text(
-                      'A fresh check-in',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    Text('A fresh check-in', style: context.text.titleLarge!),
                     const SizedBox(height: Space.sm),
                     Text(
                       'Work through all ${quiz.length} questions at your own pace.',
-                      style: const TextStyle(color: NauwooColors.muted),
+                      style: TextStyle(color: context.colors.onSurfaceVariant),
                     ),
                     const Divider(height: Space.xl),
                     _SettingRow(
                       label: 'Questions',
                       child: Text(
                         '${quiz.length}',
-                        style: mono(color: NauwooColors.ink),
+                        style: context.text.labelSmall!.copyWith(
+                          color: context.colors.onSurface,
+                        ),
                       ),
                     ),
                     _SettingRow(
@@ -1498,12 +1496,11 @@ class _QuizTabState extends State<_QuizTab> {
                       ),
                     ),
                     const SizedBox(height: Space.md),
-                    const Text(
+                    Text(
                       'Hints, reveal and explanations are available when you '
                       'need them.',
-                      style: TextStyle(
-                        color: NauwooColors.muted,
-                        fontSize: Type.caption + 1,
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -1518,7 +1515,7 @@ class _QuizTabState extends State<_QuizTab> {
                           '${results.length == 1 ? 'attempt' : 'attempts'} · '
                           'last ${(results.last.score * 100).round()}% in '
                           '${clock(results.last.seconds)}',
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
             ],
           ),
@@ -1561,21 +1558,23 @@ class _Toggle extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: Space.compact,
-          vertical: Space.sm,
+          vertical: 14,
         ),
         decoration: BoxDecoration(
-          color: on ? NauwooColors.tint : NauwooColors.card,
+          color: on
+              ? context.colors.secondaryContainer
+              : context.colors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(Radii.sm),
           border: Border.all(
-            color: on ? NauwooColors.accent : NauwooColors.line,
+            color: on ? context.colors.primary : context.colors.outlineVariant,
           ),
         ),
         child: Text(
           on ? 'On' : 'Off',
-          style: TextStyle(
-            fontSize: Type.caption + 1,
-            color: on ? NauwooColors.accentDeep : NauwooColors.muted,
-            fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+          style: context.text.titleSmall!.copyWith(
+            color: on
+                ? context.colors.primary
+                : context.colors.onSurfaceVariant,
           ),
         ),
       ),
@@ -1636,16 +1635,13 @@ class _QuestionCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(right: Space.md),
-            child: Text(
-              q.question,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
-            ),
+            child: Text(q.question, style: context.text.titleMedium!),
           ),
           const SizedBox(height: Space.compact),
           for (var o = 0; o < q.options.length; o++)
             if (open || (showKey && o == q.correctIndex))
               Padding(
-                padding: const EdgeInsets.only(bottom: 6, right: Space.md),
+                padding: const EdgeInsets.only(bottom: 8, right: Space.md),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1655,8 +1651,8 @@ class _QuestionCard extends StatelessWidget {
                           : Icons.radio_button_unchecked,
                       size: 16,
                       color: showKey && o == q.correctIndex
-                          ? Status.success
-                          : NauwooColors.muted,
+                          ? context.status.success
+                          : context.colors.onSurfaceVariant,
                     ),
                     const SizedBox(width: Space.sm),
                     Expanded(
@@ -1667,8 +1663,8 @@ class _QuestionCard extends StatelessWidget {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: showKey && o == q.correctIndex
-                              ? Status.success
-                              : NauwooColors.ink,
+                              ? context.status.success
+                              : context.colors.onSurface,
                         ),
                       ),
                     ),

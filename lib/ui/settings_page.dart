@@ -13,6 +13,7 @@ import '../ai/llm_settings.dart';
 import 'desk.dart' show DeskButton, Eyebrow, FilterChipButton, Headline;
 import 'toast.dart';
 import 'shortcuts_reference.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Preferences for this device: how the app looks, how studying behaves, and
 /// the keyboard shortcuts.
@@ -42,17 +43,14 @@ class _SettingsPageState extends State<SettingsPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: Type.section,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text(title, style: context.text.titleMedium!),
         if (sub != null)
           Padding(
             padding: const EdgeInsets.only(top: Space.xs),
-            child: Text(sub, style: const TextStyle(color: NauwooColors.muted)),
+            child: Text(
+              sub,
+              style: TextStyle(color: context.colors.onSurfaceVariant),
+            ),
           ),
         const SizedBox(height: Space.md),
         ...rows,
@@ -77,9 +75,8 @@ class _SettingsPageState extends State<SettingsPage> {
               if (hint != null)
                 Text(
                   hint,
-                  style: const TextStyle(
-                    color: NauwooColors.muted,
-                    fontSize: Type.caption,
+                  style: context.text.bodySmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
             ],

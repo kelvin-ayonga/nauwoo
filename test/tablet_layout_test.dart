@@ -58,9 +58,9 @@ void main() {
         final (s, _) = await _seed(tester);
         await _pump(tester, s, const HomeShell(), phone);
         expect(find.byType(FloatingActionButton), findsOneWidget);
-        expect(tester.getRect(find.byType(FloatingActionButton)).right, 370);
+        expect(tester.getRect(find.byType(FloatingActionButton)).right, 374);
 
-        await _pump(tester, s, const HomeShell(), tablet);
+        await _pump(tester, s, const HomeShell(), const Size(1200, 1300));
         expect(find.byType(FloatingActionButton), findsNothing);
         expect(find.text('Create deck from notes'), findsOneWidget);
       },
@@ -82,10 +82,12 @@ void main() {
   group('Study screen', () {});
 
   group('Editor', () {
-    testWidgets('form width: 350 on phone, 640 on tablet', (tester) async {
+    testWidgets('form width: 358 on phone (16dp margins), 640 on tablet', (
+      tester,
+    ) async {
       final (s, id) = await _seed(tester);
       await _pump(tester, s, CardEditorScreen(materialId: id), phone);
-      expect(tester.getSize(find.byType(SegmentedButton<CardType>)).width, 350);
+      expect(tester.getSize(find.byType(SegmentedButton<CardType>)).width, 358);
 
       await _pump(tester, s, CardEditorScreen(materialId: id), tablet);
       expect(tester.getSize(find.byType(SegmentedButton<CardType>)).width, 640);

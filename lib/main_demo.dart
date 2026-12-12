@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 import 'ai/ai_service.dart';
 import 'core/dark_mode.dart';
 import 'core/theme.dart';
+import 'theme/app_theme.dart';
 import 'data/store.dart';
 import 'domain/models.dart';
 import 'services/speech.dart';
@@ -57,11 +58,7 @@ Future<String> _diagram() async {
     final tp = TextPainter(
       text: TextSpan(
         text: label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 38,
-          fontWeight: FontWeight.w800,
-        ),
+        style: const TextStyle(color: Colors.white, fontSize: 36),
       ),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: r.width - 20);
@@ -278,10 +275,12 @@ void main() async {
       value: s,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: darkMode.value ? ThemeMode.dark : ThemeMode.light,
         builder: (c, child) => RepaintBoundary(
           key: _shotKey,
-          child: DarkModeScope(child: PaperBackground(child: child!)),
+          child: PaperBackground(child: child!),
         ),
         home: _screen == 'tour'
             ? _Tour(names: _tourNames, build: screenFor)

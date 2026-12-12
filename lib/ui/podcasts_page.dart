@@ -16,6 +16,7 @@ import 'desk.dart';
 import 'library_screen.dart';
 import 'podcast_player.dart';
 import 'quiz_screen.dart' show clock;
+import '../theme/app_color_scheme.dart';
 
 /// Asks which deck to turn into a podcast and makes it. Returns the new
 /// podcast, or null if cancelled.
@@ -65,9 +66,9 @@ class _NewPodcastDialogState extends State<_NewPodcastDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Choose a study deck to generate a two-host study podcast.',
-              style: TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             const SizedBox(height: Space.md),
             DropdownButtonFormField<String>(
@@ -98,7 +99,9 @@ class _NewPodcastDialogState extends State<_NewPodcastDialog> {
         ),
         FilledButton(
           onPressed: _deck == null ? null : () => Navigator.pop(context, _deck),
-          style: FilledButton.styleFrom(backgroundColor: NauwooColors.accent),
+          style: FilledButton.styleFrom(
+            backgroundColor: context.colors.primary,
+          ),
           child: const Text('Generate'),
         ),
       ],
@@ -175,7 +178,9 @@ class _PodcastsPageState extends State<PodcastsPage> {
     final selected =
         shown.where((p) => p.id == _selectedId).firstOrNull ??
         shown.firstOrNull;
-    final label = mono(color: NauwooColors.muted);
+    final label = context.text.labelSmall!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     // Filters and search are noise for a short list.
     final showTools = all.length > 4;
 
@@ -205,24 +210,21 @@ class _PodcastsPageState extends State<PodcastsPage> {
     if (all.isEmpty) {
       body = _generating
           ? const SizedBox.shrink()
-          : const Padding(
+          : Padding(
               padding: EdgeInsets.symmetric(vertical: Space.xxl),
               child: Column(
                 children: [
                   Icon(
                     Icons.headphones,
                     size: 48,
-                    color: NauwooColors.mintDeep,
+                    color: context.colors.secondary,
                   ),
                   SizedBox(height: Space.compact),
-                  Text(
-                    'No podcasts yet',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
+                  Text('No podcasts yet', style: context.text.titleMedium!),
                   SizedBox(height: Space.xs),
                   Text(
                     'Tap "New podcast" to turn a deck into a conversation.',
-                    style: TextStyle(color: NauwooColors.muted),
+                    style: TextStyle(color: context.colors.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -271,7 +273,7 @@ class _PodcastsPageState extends State<PodcastsPage> {
                   onPressed: () => setState(_search.clear),
                 ),
           filled: true,
-          fillColor: NauwooColors.card,
+          fillColor: context.colors.surfaceContainerLowest,
           contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),
         ),
       );
@@ -445,10 +447,14 @@ class _DeckFilter extends StatelessWidget {
         ),
         constraints: const BoxConstraints(maxWidth: 240),
         decoration: BoxDecoration(
-          color: current == null ? NauwooColors.card : NauwooColors.tint,
+          color: current == null
+              ? context.colors.surfaceContainerLowest
+              : context.colors.secondaryContainer,
           borderRadius: BorderRadius.circular(Radii.md),
           border: Border.all(
-            color: current == null ? NauwooColors.line : NauwooColors.accent,
+            color: current == null
+                ? context.colors.outlineVariant
+                : context.colors.primary,
           ),
         ),
         child: Row(
@@ -459,9 +465,8 @@ class _DeckFilter extends StatelessWidget {
                 current?.$2 ?? 'All decks',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: Type.caption + 1,
-                  color: NauwooColors.ink,
+                style: context.text.bodyMedium!.copyWith(
+                  color: context.colors.onSurface,
                 ),
               ),
             ),
@@ -492,11 +497,11 @@ class _EpisodeRow extends StatelessWidget {
     final deck = s.materialById(podcast.materialId);
     return Container(
       decoration: BoxDecoration(
-        color: selected ? NauwooColors.tint : null,
+        color: selected ? context.colors.secondaryContainer : null,
         border: Border(
-          top: const BorderSide(color: NauwooColors.line),
+          top: BorderSide(color: context.colors.outlineVariant),
           left: BorderSide(
-            color: selected ? NauwooColors.accent : Colors.transparent,
+            color: selected ? context.colors.primary : Colors.transparent,
             width: 2,
           ),
         ),
@@ -515,11 +520,11 @@ class _EpisodeRow extends StatelessWidget {
               IconButton.outlined(
                 tooltip: 'Play ${podcast.title}',
                 onPressed: onPlay,
-                color: NauwooColors.accent,
+                color: context.colors.primary,
                 style: IconButton.styleFrom(
                   shape: const CircleBorder(),
-                  side: const BorderSide(color: NauwooColors.line),
-                  backgroundColor: NauwooColors.card,
+                  side: BorderSide(color: context.colors.outlineVariant),
+                  backgroundColor: context.colors.surfaceContainerLowest,
                 ),
                 icon: const Icon(Icons.play_arrow_outlined),
               ),
@@ -532,20 +537,16 @@ class _EpisodeRow extends StatelessWidget {
                       podcast.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: Type.bodyLarge,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: context.text.titleMedium!,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       'From ${deck?.title ?? 'a deleted deck'} · '
                       '${timeAgo(podcast.createdAt, s.now)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: NauwooColors.muted,
-                        fontSize: Type.caption + 1,
+                      style: context.text.bodyMedium!.copyWith(
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -553,7 +554,7 @@ class _EpisodeRow extends StatelessWidget {
               ),
               Text(
                 clock(podcast.seconds),
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
               EpisodeMenu(podcast: podcast, onPlay: onPlay),
             ],
@@ -621,7 +622,9 @@ class _SelectedRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final deck = s.materialById(podcast.materialId);
-    final onDark = mono(color: Colors.white70);
+    final onDark = context.text.labelSmall!.copyWith(
+      color: context.colors.onPrimary.withValues(alpha: 0.7),
+    );
     final secs = podcast.seconds;
     final why = podcast.offlineReason;
     return Column(
@@ -631,7 +634,7 @@ class _SelectedRail extends StatelessWidget {
           key: const ValueKey('episode-card'),
           padding: const EdgeInsets.all(Space.lg),
           decoration: BoxDecoration(
-            color: NauwooColors.accent,
+            color: context.colors.primary,
             borderRadius: BorderRadius.circular(Radii.card),
           ),
           child: Column(
@@ -640,7 +643,11 @@ class _SelectedRail extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: Text('NAUWOO / AUDIO STUDY', style: onDark)),
-                  const Icon(Icons.headphones, size: 16, color: Colors.white70),
+                  Icon(
+                    Icons.headphones,
+                    size: 16,
+                    color: context.colors.onPrimary.withValues(alpha: 0.7),
+                  ),
                 ],
               ),
               const SizedBox(height: Space.lg),
@@ -648,11 +655,8 @@ class _SelectedRail extends StatelessWidget {
                 podcast.title,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 30,
-                  height: 1.2,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w400,
+                style: context.text.headlineLarge!.copyWith(
+                  color: context.colors.onPrimary,
                 ),
               ),
               const SizedBox(height: Space.lg),
@@ -695,16 +699,14 @@ class _SelectedRail extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: Space.md),
-              const Divider(height: 1, color: NauwooColors.line),
+              Divider(height: 1, color: context.colors.outlineVariant),
               const SizedBox(height: Space.md),
               if (why == null)
-                const Text(
+                Text(
                   'AI-generated audio. Check important details against your '
                   'source.',
-                  style: TextStyle(
-                    color: NauwooColors.muted,
-                    fontSize: Type.caption + 1,
-                    height: 1.4,
+                  style: context.text.bodyMedium!.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
                 )
               else
@@ -816,8 +818,8 @@ class _Waveform extends StatelessWidget {
               width: 4,
               height: 8 + rnd.nextInt(37).toDouble(),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
-                borderRadius: BorderRadius.circular(2),
+                color: context.colors.onPrimary.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(Radii.xs),
               ),
             ),
         ],
@@ -851,7 +853,7 @@ class PodcastRow extends StatelessWidget {
             IconButton.outlined(
               tooltip: 'Play ${podcast.title}',
               onPressed: play,
-              color: NauwooColors.accent,
+              color: context.colors.primary,
               icon: const Icon(Icons.play_arrow),
             ),
             const SizedBox(width: Space.sm),
@@ -865,14 +867,13 @@ class PodcastRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     'From ${deck?.title ?? 'a deleted deck'}, ${timeAgo(podcast.createdAt, s.now)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: NauwooColors.muted,
-                      fontSize: 12,
+                    style: context.text.bodySmall!.copyWith(
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -880,7 +881,9 @@ class PodcastRow extends StatelessWidget {
             ),
             Text(
               clock(podcast.seconds),
-              style: const TextStyle(color: NauwooColors.muted, fontSize: 14),
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             PopupMenuButton<String>(
               tooltip: 'Podcast options',

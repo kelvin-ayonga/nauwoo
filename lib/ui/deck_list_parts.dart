@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/layout.dart';
-import '../core/theme.dart';
 import '../core/tokens.dart';
+import '../theme/app_tokens.dart';
 import 'desk.dart';
+import '../theme/app_color_scheme.dart';
 
 /// The shared shape of the Cards and Quizzes pages: a headline, the decks
 /// to study, and, only when there are enough decks to need it, a toolbar.
@@ -106,13 +107,17 @@ class ToolbarChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.md),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: Control.height),
+        constraints: const BoxConstraints(minHeight: AppControl.minTarget),
         padding: const EdgeInsets.symmetric(horizontal: Space.compact),
         decoration: BoxDecoration(
-          color: selected ? NauwooColors.tint : NauwooColors.card,
+          color: selected
+              ? context.colors.secondaryContainer
+              : context.colors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(Radii.md),
           border: Border.all(
-            color: selected ? NauwooColors.accent : NauwooColors.line,
+            color: selected
+                ? context.colors.primary
+                : context.colors.outlineVariant,
           ),
         ),
         child: Center(
@@ -121,15 +126,13 @@ class ToolbarChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (selected) ...[
-                const Icon(Icons.check, size: 14, color: NauwooColors.accent),
+                Icon(Icons.check, size: 14, color: context.colors.primary),
                 const SizedBox(width: Space.sm),
               ],
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: Type.caption + 1,
-                  color: NauwooColors.ink,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                style: context.text.titleSmall!.copyWith(
+                  color: context.colors.onSurface,
                 ),
               ),
             ],
@@ -155,9 +158,9 @@ class DeckListPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: NauwooColors.card,
+      color: context.colors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: NauwooColors.line),
+      border: Border.all(color: context.colors.outlineVariant),
     ),
     clipBehavior: Clip.antiAlias,
     child: Column(
@@ -168,8 +171,10 @@ class DeckListPanel extends StatelessWidget {
             horizontal: Space.lg - 4,
             vertical: Space.compact,
           ),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: NauwooColors.line)),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: context.colors.outlineVariant),
+            ),
           ),
           child: Row(
             children: [
@@ -178,19 +183,23 @@ class DeckListPanel extends StatelessWidget {
                   left.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: mono(color: NauwooColors.muted),
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
               if (right != null)
                 Text(
                   right!.toUpperCase(),
-                  style: mono(color: NauwooColors.muted),
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
             ],
           ),
         ),
         for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0) const Divider(height: 1, color: NauwooColors.line),
+          if (i > 0) Divider(height: 1, color: context.colors.outlineVariant),
           rows[i],
         ],
       ],
@@ -219,10 +228,8 @@ class DeckRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final small = const TextStyle(
-      fontSize: Type.body,
-      color: NauwooColors.muted,
-      height: 1.4,
+    final small = context.text.bodyMedium!.copyWith(
+      color: context.colors.onSurfaceVariant,
     );
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -237,13 +244,15 @@ class DeckRow extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: NauwooColors.card,
+                color: context.colors.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(Radii.sm),
-                border: Border.all(color: NauwooColors.line),
+                border: Border.all(color: context.colors.outlineVariant),
               ),
               child: Text(
                 deckInitials(title),
-                style: mono(color: NauwooColors.ink, spacing: 0),
+                style: context.text.labelSmall!.copyWith(
+                  color: context.colors.onSurface,
+                ),
               ),
             ),
             const SizedBox(width: Space.md),
@@ -255,11 +264,8 @@ class DeckRow extends StatelessWidget {
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      color: NauwooColors.ink,
-                      height: 1.2,
+                    style: context.text.titleLarge!.copyWith(
+                      color: context.colors.onSurface,
                     ),
                   ),
                   const SizedBox(height: Space.xs),
@@ -270,15 +276,7 @@ class DeckRow extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text('$detail · ', style: small),
-                        InkWell(
-                          onTap: onOpen,
-                          child: Text(
-                            openLabel,
-                            style: small.copyWith(
-                              color: NauwooColors.accentDeep,
-                            ),
-                          ),
-                        ),
+                        TextButton(onPressed: onOpen, child: Text(openLabel)),
                       ],
                     ),
                 ],
@@ -369,7 +367,12 @@ class DeckSearch extends StatelessWidget {
       suffixIcon: controller.text.isEmpty
           ? Padding(
               padding: const EdgeInsets.all(Space.compact),
-              child: Text('/', style: mono(color: NauwooColors.muted)),
+              child: Text(
+                '/',
+                style: context.text.labelSmall!.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
             )
           : IconButton(
               tooltip: 'Clear search',
@@ -380,15 +383,15 @@ class DeckSearch extends StatelessWidget {
               },
             ),
       filled: true,
-      fillColor: NauwooColors.card,
+      fillColor: context.colors.surfaceContainerLowest,
       isDense: true,
       constraints: const BoxConstraints(minHeight: Control.height),
       prefixIconConstraints: const BoxConstraints(
-        minWidth: 44,
+        minWidth: 48,
         minHeight: Control.height,
       ),
       suffixIconConstraints: const BoxConstraints(
-        minWidth: 44,
+        minWidth: 48,
         minHeight: Control.height,
       ),
       contentPadding: const EdgeInsets.symmetric(vertical: Space.compact),

@@ -6,13 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/layout.dart';
-import '../core/theme.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'create_material_sheet.dart';
 import 'folders_tab.dart';
 import 'library_screen.dart';
 import 'today_banner.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Default view: "All decks" and "Folders" tabs.
 class DashboardScreen extends StatefulWidget {
@@ -105,13 +105,13 @@ class DashboardScreenState extends State<DashboardScreen>
                   // The desktop header already shows the streak.
                   if (streak > 0 && widget.showCreateButton)
                     Chip(
-                      avatar: const Icon(
+                      avatar: Icon(
                         Icons.local_fire_department,
-                        color: NauwooColors.accent,
+                        color: context.colors.primary,
                         size: 18,
                       ),
                       label: Text('$streak day${streak == 1 ? '' : 's'}'),
-                      backgroundColor: NauwooColors.tint,
+                      backgroundColor: context.colors.secondaryContainer,
                       side: BorderSide.none,
                     ),
                 ],
@@ -154,7 +154,7 @@ class DashboardScreenState extends State<DashboardScreen>
                             onPressed: _clearSearch,
                           ),
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.8),
+                    fillColor: context.colors.onPrimary.withValues(alpha: 0.8),
                     contentPadding: const EdgeInsets.symmetric(
                       vertical: Space.compact,
                     ),
@@ -198,8 +198,8 @@ class DashboardScreenState extends State<DashboardScreen>
             right: sidePadding(context, maxWidth: kWideContentMaxWidth),
             bottom: 20,
             child: FloatingActionButton.extended(
-              backgroundColor: NauwooColors.accent,
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.primary,
+              foregroundColor: context.colors.onPrimary,
               onPressed: () => showCreateMaterialSheet(context),
               icon: const Icon(Icons.add),
               label: const Text('Create deck'),

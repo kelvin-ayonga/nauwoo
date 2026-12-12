@@ -13,6 +13,7 @@ import '../state/app_state.dart';
 import 'common.dart';
 import 'image_pick.dart';
 import 'occlusion.dart';
+import '../theme/app_color_scheme.dart';
 
 String cardTypeLabel(CardType t) => switch (t) {
   CardType.basic => 'Basic',
@@ -121,10 +122,6 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
     final r = await showModalBottomSheet<_MaskEdit>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: NauwooColors.paper,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
-      ),
       builder: (_) => _MaskSheet(index: i, mask: _masks[i]),
     );
     if (r == null || !mounted) return;
@@ -298,7 +295,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
 
   Widget _hint(String text) => Padding(
     padding: const EdgeInsets.only(bottom: Space.compact),
-    child: Text(text, style: const TextStyle(color: NauwooColors.muted)),
+    child: Text(text, style: TextStyle(color: context.colors.onSurfaceVariant)),
   );
 
   Widget _basicForm() => Column(
@@ -378,9 +375,9 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         ),
         const SizedBox(height: Space.md),
         if (nums.isEmpty)
-          const Text(
+          Text(
             'No hidden words yet.',
-            style: TextStyle(color: NauwooColors.muted),
+            style: TextStyle(color: context.colors.onSurfaceVariant),
           )
         else ...[
           Text(
@@ -397,9 +394,8 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
                     children: [
                       TextSpan(
                         text: 'Card $n  ',
-                        style: const TextStyle(
-                          color: NauwooColors.muted,
-                          fontSize: 12,
+                        style: context.text.bodySmall!.copyWith(
+                          color: context.colors.onSurfaceVariant,
                         ),
                       ),
                       TextSpan(text: clozeFront(_cloze.text, n)),
@@ -425,9 +421,11 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         duration: const Duration(milliseconds: 120),
         padding: const EdgeInsets.all(Space.xs),
         decoration: BoxDecoration(
-          color: _dropping ? NauwooColors.mint.withValues(alpha: 0.3) : null,
+          color: _dropping
+              ? context.colors.secondaryContainer.withValues(alpha: 0.3)
+              : null,
           border: Border.all(
-            color: _dropping ? NauwooColors.mintDeep : Colors.transparent,
+            color: _dropping ? context.colors.secondary : Colors.transparent,
             width: 2,
           ),
           borderRadius: BorderRadius.circular(Radii.xl),
@@ -450,10 +448,10 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
           padding: const EdgeInsets.symmetric(vertical: Space.xxl),
           child: Column(
             children: [
-              const Icon(
+              Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 40,
-                color: NauwooColors.mintDeep,
+                color: context.colors.secondary,
               ),
               const SizedBox(height: Space.sm),
               Text(
@@ -519,12 +517,11 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
                   children: [
                     CircleAvatar(
                       radius: 12,
-                      backgroundColor: NauwooColors.accent,
+                      backgroundColor: context.colors.primary,
                       child: Text(
                         '${i + 1}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
+                        style: context.text.bodySmall!.copyWith(
+                          color: context.colors.onPrimary,
                         ),
                       ),
                     ),
@@ -538,15 +535,15 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: _masks[i].question.trim().isEmpty
-                              ? NauwooColors.muted
-                              : NauwooColors.ink,
+                              ? context.colors.onSurfaceVariant
+                              : context.colors.onSurface,
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      color: NauwooColors.muted,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ],
                 ),
@@ -602,13 +599,13 @@ class _MaskSheetState extends State<_MaskSheet> {
           children: [
             Text(
               'Hidden area ${widget.index + 1}',
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
+              style: context.text.titleMedium!,
             ),
             const SizedBox(height: Space.xs),
-            const Text(
+            Text(
               'The question is shown on the card instead of a number. '
               'The answer is optional; the image itself is revealed either way.',
-              style: TextStyle(color: NauwooColors.muted),
+              style: TextStyle(color: context.colors.onSurfaceVariant),
             ),
             const SizedBox(height: Space.md),
             TextField(

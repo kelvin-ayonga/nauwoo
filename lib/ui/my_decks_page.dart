@@ -4,12 +4,12 @@ import '../core/tokens.dart';
 
 import 'package:provider/provider.dart';
 
-import '../core/theme.dart';
 import '../domain/models.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'create_material_sheet.dart';
 import 'library_screen.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Every deck, with search, folder and source filters, and grid or list view.
 class MyDecksPage extends StatefulWidget {
@@ -54,7 +54,7 @@ class _MyDecksPageState extends State<MyDecksPage> {
             label: const Text('Create deck'),
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, Control.height),
-              backgroundColor: NauwooColors.accent,
+              backgroundColor: context.colors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(Radii.card),
               ),
@@ -94,12 +94,12 @@ class _MyDecksPageState extends State<MyDecksPage> {
         ),
         const SizedBox(height: Space.md),
         if (s.materials.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: Space.xxl),
             child: Center(
               child: Text(
                 'You have no decks yet. Create one to get started.',
-                style: TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
             ),
           )
@@ -123,9 +123,9 @@ class _MyDecksPageState extends State<MyDecksPage> {
 
   Widget _viewToggle() => Container(
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.85),
+      color: context.colors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(Radii.lg),
-      border: Border.all(color: NauwooColors.line),
+      border: Border.all(color: context.colors.outlineVariant),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -136,8 +136,9 @@ class _MyDecksPageState extends State<MyDecksPage> {
         ])
           IconButton(
             tooltip: tip,
-            visualDensity: VisualDensity.compact,
-            color: _grid == grid ? NauwooColors.accent : NauwooColors.muted,
+            color: _grid == grid
+                ? context.colors.primary
+                : context.colors.onSurfaceVariant,
             onPressed: () => setState(() => _grid = grid),
             icon: Icon(icon, size: 20),
           ),

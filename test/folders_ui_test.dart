@@ -6,7 +6,7 @@ import 'package:nauwoo/state/app_state.dart';
 import 'package:nauwoo/ui/home_shell.dart';
 import 'package:provider/provider.dart';
 
-const tablet = Size(1000, 1300);
+const tablet = Size(1200, 1300);
 
 Future<(AppState, String)> _seed(
   WidgetTester tester, {

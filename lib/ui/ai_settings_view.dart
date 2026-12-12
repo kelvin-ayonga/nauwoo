@@ -10,9 +10,10 @@ import '../core/tokens.dart';
 import '../state/app_state.dart';
 import 'common.dart';
 import 'desk.dart';
+import '../theme/app_color_scheme.dart';
 
 /// Text inside the AI settings fields: body size, not the larger default.
-const _fieldStyle = TextStyle(fontSize: Type.body, color: NauwooColors.ink);
+TextStyle? _fieldStyle(BuildContext context) => context.text.bodyMedium;
 
 /// Compact decoration for fields that sit in aligned rows.
 InputDecoration _dense({String? label, String? hint, Widget? suffix}) =>
@@ -36,9 +37,11 @@ class _Block extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(Space.md),
     decoration: BoxDecoration(
-      color: NauwooColors.card,
+      color: context.colors.surfaceContainerLowest,
       border: Border.all(
-        color: highlight ? NauwooColors.accent : NauwooColors.line,
+        color: highlight
+            ? context.colors.primary
+            : context.colors.outlineVariant,
       ),
       borderRadius: BorderRadius.circular(Radii.card),
     ),
@@ -46,18 +49,12 @@ class _Block extends StatelessWidget {
   );
 }
 
-Widget _title(String t, String sub) => Column(
+Widget _title(BuildContext context, String t, String sub) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    Text(
-      t,
-      style: const TextStyle(
-        fontSize: Type.section,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
+    Text(t, style: context.text.titleMedium!),
     const SizedBox(height: Space.xs),
-    Text(sub, style: const TextStyle(color: NauwooColors.muted)),
+    Text(sub, style: TextStyle(color: context.colors.onSurfaceVariant)),
   ],
 );
 
@@ -77,6 +74,7 @@ class AiModelsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _title(
+                context,
                 'Providers',
                 'Connect the models that will process what you upload. Keys '
                     'stay on this device and are never part of a backup or a '
@@ -88,10 +86,10 @@ class AiModelsView extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
                         size: 18,
-                        color: NauwooColors.accentDeep,
+                        color: context.colors.primary,
                       ),
                       const SizedBox(width: Space.sm),
                       Expanded(
@@ -121,19 +119,20 @@ class AiModelsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _title(
+                context,
                 'Model routing',
                 'Pick which model handles each kind of file. Mix providers '
                     'freely, for example Gemini for video and Claude for decks.',
               ),
               const SizedBox(height: Space.md),
               if (ai.connected.isEmpty)
-                const _Block(
+                _Block(
                   child: Row(
                     children: [
                       Icon(
                         Icons.info_outline,
                         size: 18,
-                        color: NauwooColors.accentDeep,
+                        color: context.colors.primary,
                       ),
                       SizedBox(width: Space.sm),
                       Expanded(
@@ -150,7 +149,7 @@ class AiModelsView extends StatelessWidget {
               for (final t in AiTask.values) ...[
                 _RouteRow(key: ValueKey(t), task: t),
                 if (t != AiTask.values.last)
-                  const Divider(height: 1, color: NauwooColors.line),
+                  Divider(height: 1, color: context.colors.outlineVariant),
               ],
             ],
           ),
@@ -209,7 +208,9 @@ class _RouteHeader extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       if (box.maxWidth < _routeWide) return const SizedBox.shrink();
-      final style = mono(color: NauwooColors.muted);
+      final style = context.text.labelSmall!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      );
       return Padding(
         padding: const EdgeInsets.only(bottom: Space.sm),
         child: Row(
@@ -241,21 +242,17 @@ class _ProviderMark extends StatelessWidget {
     height: 40,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: connected ? NauwooColors.mint : NauwooColors.tint,
+      color: connected
+          ? context.colors.secondaryContainer
+          : context.colors.secondaryContainer,
       borderRadius: BorderRadius.circular(Radii.md),
     ),
     child: provider == LlmProvider.custom
-        ? const Icon(
-            Icons.dns_outlined,
-            size: 20,
-            color: NauwooColors.accentDeep,
-          )
+        ? Icon(Icons.dns_outlined, size: 20, color: context.colors.primary)
         : Text(
             provider.label.characters.first,
-            style: const TextStyle(
-              fontSize: Type.bodyLarge,
-              fontWeight: FontWeight.w700,
-              color: NauwooColors.accentDeep,
+            style: context.text.titleMedium!.copyWith(
+              color: context.colors.primary,
             ),
           ),
   );
@@ -379,9 +376,8 @@ class _ProviderCardState extends State<_ProviderCard> {
                     ),
                     Text(
                       p.blurb,
-                      style: const TextStyle(
-                        color: NauwooColors.muted,
-                        fontSize: Type.caption,
+                      style: context.text.bodySmall!.copyWith(
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -393,9 +389,13 @@ class _ProviderCardState extends State<_ProviderCard> {
                   vertical: Space.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: connected ? NauwooColors.tint : Colors.transparent,
+                  color: connected
+                      ? context.colors.secondaryContainer
+                      : Colors.transparent,
                   border: Border.all(
-                    color: connected ? NauwooColors.accent : NauwooColors.line,
+                    color: connected
+                        ? context.colors.primary
+                        : context.colors.outlineVariant,
                   ),
                   borderRadius: BorderRadius.circular(Radii.md),
                 ),
@@ -408,17 +408,17 @@ class _ProviderCardState extends State<_ProviderCard> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: connected
-                            ? NauwooColors.accent
-                            : NauwooColors.muted,
+                            ? context.colors.primary
+                            : context.colors.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(width: Space.sm - 2),
                     Text(
                       connected ? 'CONNECTED' : 'NOT CONNECTED',
-                      style: mono(
+                      style: context.text.labelSmall!.copyWith(
                         color: connected
-                            ? NauwooColors.accentDeep
-                            : NauwooColors.muted,
+                            ? context.colors.primary
+                            : context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -430,7 +430,7 @@ class _ProviderCardState extends State<_ProviderCard> {
           TextField(
             key: ValueKey('key-${p.name}'),
             controller: _key,
-            style: _fieldStyle,
+            style: _fieldStyle(context),
             obscureText: !_show,
             enableSuggestions: false,
             autocorrect: false,
@@ -453,7 +453,7 @@ class _ProviderCardState extends State<_ProviderCard> {
             TextField(
               key: ValueKey('url-${p.name}'),
               controller: _url,
-              style: _fieldStyle,
+              style: _fieldStyle(context),
               autocorrect: false,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
@@ -507,8 +507,8 @@ class _ProviderCardState extends State<_ProviderCard> {
               padding: const EdgeInsets.all(Space.compact),
               decoration: BoxDecoration(
                 color: _ok
-                    ? NauwooColors.tint
-                    : Status.danger.withValues(alpha: 0.08),
+                    ? context.colors.secondaryContainer
+                    : context.colors.error.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(Radii.md),
               ),
               child: Row(
@@ -517,15 +517,16 @@ class _ProviderCardState extends State<_ProviderCard> {
                   Icon(
                     _ok ? Icons.check_circle_outline : Icons.error_outline,
                     size: 16,
-                    color: _ok ? NauwooColors.accentDeep : Status.danger,
+                    color: _ok ? context.colors.primary : context.colors.error,
                   ),
                   const SizedBox(width: Space.sm),
                   Expanded(
                     child: Text(
                       _result!,
-                      style: TextStyle(
-                        fontSize: Type.caption + 1,
-                        color: _ok ? NauwooColors.accentDeep : Status.danger,
+                      style: context.text.bodyMedium!.copyWith(
+                        color: _ok
+                            ? context.colors.primary
+                            : context.colors.error,
                       ),
                     ),
                   ),
@@ -604,7 +605,7 @@ class _RouteRowState extends State<_RouteRow> {
       key: ValueKey('model-${t.name}-$current-${pool.length}'),
       initialValue: current.isEmpty ? null : current,
       isExpanded: true,
-      style: _fieldStyle,
+      style: _fieldStyle(context),
       decoration: _dense(label: wide ? null : 'Model', hint: 'Choose a model'),
       items: [
         for (final m in pool)
@@ -641,8 +642,7 @@ class _RouteRowState extends State<_RouteRow> {
   /// load the list.
   List<Widget> _modelHelp(AiSettings ai, TaskRoute route) {
     final listed = ai.modelsFor(route.provider);
-    final style = TextStyle(
-      fontSize: Type.caption,
+    final style = context.text.bodySmall!.copyWith(
       color: Theme.of(context).colorScheme.error,
     );
     return [
@@ -658,12 +658,14 @@ class _RouteRowState extends State<_RouteRow> {
           ),
         ),
       if (listed.isEmpty && route.provider.suggestedModels.isNotEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: Space.sm),
           child: Text(
             'Press Test connection on the provider to load its current '
             'models.',
-            style: TextStyle(color: NauwooColors.muted, fontSize: Type.caption),
+            style: context.text.bodySmall!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
     ];
@@ -682,12 +684,11 @@ class _RouteRowState extends State<_RouteRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(t.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           t.blurb,
-          style: const TextStyle(
-            color: NauwooColors.muted,
-            fontSize: Type.caption,
+          style: context.text.bodySmall!.copyWith(
+            color: context.colors.onSurfaceVariant,
           ),
         ),
       ],
@@ -698,7 +699,9 @@ class _RouteRowState extends State<_RouteRow> {
           : 'None of your connected providers handle this. '
                 '${[for (final p in LlmProvider.values)
                   if (p.tasks.contains(t)) p.label].join(', ')} can.',
-      style: const TextStyle(color: NauwooColors.muted, fontSize: Type.caption),
+      style: context.text.bodySmall!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
     );
     return LayoutBuilder(
       builder: (context, box) {
@@ -707,7 +710,7 @@ class _RouteRowState extends State<_RouteRow> {
           key: ValueKey('route-${t.name}-${route?.provider.name}'),
           initialValue: route?.provider,
           isExpanded: true,
-          style: _fieldStyle,
+          style: _fieldStyle(context),
           decoration: _dense(
             label: wide ? null : 'Provider',
             hint: 'Offline generator',
@@ -743,11 +746,10 @@ class _RouteRowState extends State<_RouteRow> {
                     Expanded(
                       flex: 4,
                       child: route == null
-                          ? const Text(
+                          ? Text(
                               'Uses the offline generator',
-                              style: TextStyle(
-                                color: NauwooColors.muted,
-                                fontSize: Type.caption,
+                              style: context.text.bodySmall!.copyWith(
+                                color: context.colors.onSurfaceVariant,
                               ),
                             )
                           : _modelPicker(ai, route, wide: true),
@@ -885,6 +887,7 @@ class _PromptsViewState extends State<PromptsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _title(
+                context,
                 'Prompts',
                 'The exact instructions Nauwoo sends to the model. Edit them '
                     'to change the tone, depth or format of what it makes.',
@@ -905,7 +908,7 @@ class _PromptsViewState extends State<PromptsView> {
               const SizedBox(height: Space.md),
               Text(
                 _kind.blurb,
-                style: const TextStyle(color: NauwooColors.muted),
+                style: TextStyle(color: context.colors.onSurfaceVariant),
               ),
               const SizedBox(height: Space.sm),
               Wrap(
@@ -913,10 +916,15 @@ class _PromptsViewState extends State<PromptsView> {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text('INSERT', style: mono(color: NauwooColors.muted)),
+                  Text(
+                    'INSERT',
+                    style: context.text.labelSmall!.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
                   for (final v in _kind.variables)
                     ActionChip(
-                      label: Text('{{$v}}', style: mono(size: 12)),
+                      label: Text('{{$v}}', style: context.text.labelMedium!),
                       onPressed: () => _insert(v),
                     ),
                 ],
@@ -927,7 +935,7 @@ class _PromptsViewState extends State<PromptsView> {
                 controller: _text,
                 minLines: 10,
                 maxLines: 22,
-                style: mono(size: 12.5, spacing: 0),
+                style: context.text.labelMedium!,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
                   helperText: unknown.isEmpty
@@ -970,10 +978,17 @@ class _PromptsViewState extends State<PromptsView> {
                   if (dirty)
                     Text(
                       'Unsaved changes',
-                      style: mono(color: NauwooColors.accentDeep),
+                      style: context.text.labelSmall!.copyWith(
+                        color: context.colors.primary,
+                      ),
                     )
                   else if (edited)
-                    Text('EDITED', style: mono(color: NauwooColors.accentDeep)),
+                    Text(
+                      'EDITED',
+                      style: context.text.labelSmall!.copyWith(
+                        color: context.colors.primary,
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -986,6 +1001,7 @@ class _PromptsViewState extends State<PromptsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _title(
+                context,
                 'Preview',
                 'This is the full text sent to the model, with your deck '
                     'filled in. It updates as you type.',
@@ -1022,13 +1038,15 @@ class _PromptsViewState extends State<PromptsView> {
                       ),
                     )
                   else
-                    const Text(
+                    Text(
                       'No decks yet, so this uses a sample.',
-                      style: TextStyle(color: NauwooColors.muted),
+                      style: TextStyle(color: context.colors.onSurfaceVariant),
                     ),
                   Text(
                     '${preview.length} characters · about ${(preview.length / 4).ceil()} tokens',
-                    style: mono(color: NauwooColors.muted),
+                    style: context.text.labelSmall!.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                   DeskButton(
                     label: 'Copy',
@@ -1049,17 +1067,15 @@ class _PromptsViewState extends State<PromptsView> {
                 padding: const EdgeInsets.all(Space.md),
                 constraints: const BoxConstraints(maxHeight: 420),
                 decoration: BoxDecoration(
-                  color: NauwooColors.panel,
-                  border: Border.all(color: NauwooColors.line),
+                  color: context.colors.surfaceContainer,
+                  border: Border.all(color: context.colors.outlineVariant),
                   borderRadius: BorderRadius.circular(Radii.md),
                 ),
                 child: SingleChildScrollView(
                   child: SelectableText(
                     preview,
-                    style: mono(
-                      size: 12.5,
-                      spacing: 0,
-                      color: NauwooColors.ink,
+                    style: context.text.labelMedium!.copyWith(
+                      color: context.colors.onSurface,
                     ),
                   ),
                 ),
