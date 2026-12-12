@@ -217,7 +217,7 @@ void main() {
           reason: v,
         );
       }
-      await tester.tap(find.byKey(const ValueKey('nav-folders')));
+      await tester.tap(find.byKey(const ValueKey('nav-dashboard-Folders')));
       await tester.pumpAndSettle();
       expect(find.text('Search folders'), findsOneWidget);
       // Tapping Library folds its views away; tapping again brings them back.
@@ -227,10 +227,10 @@ void main() {
       );
       await tester.tap(library);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('nav-podcasts')), findsNothing);
+      expect(find.byKey(const ValueKey('nav-dashboard-Audio')), findsNothing);
       await tester.tap(library);
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('nav-podcasts')), findsOneWidget);
+      expect(find.byKey(const ValueKey('nav-dashboard-Audio')), findsOneWidget);
     });
   });
 

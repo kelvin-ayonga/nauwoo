@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'nav_helpers.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -342,32 +344,41 @@ void main() {
         await tester.tap(find.byTooltip('Profile and settings'));
         await tester.pumpAndSettle();
         expect(find.text('General'), findsOneWidget);
+        await openLibraryView(tester, 'All decks');
         await tester.tap(
           find.descendant(
             of: find.byType(NavRail),
-            matching: find.text('Library'),
+            matching: find.byIcon(Icons.settings_outlined),
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.descendant(
-            of: find.byType(NavRail),
-            matching: find.text('Settings'),
-          ),
-        );
+        // The rail's Settings icon opens its sections; General is showing.
+        await tester.tap(find.widgetWithText(MenuItemButton, 'General'));
         await tester.pumpAndSettle();
         expect(find.text('General'), findsOneWidget);
-        await tester.tap(
-          find.descendant(
-            of: find.byType(NavRail),
-            matching: find.text('Library'),
-          ),
-        );
-        await tester.pumpAndSettle();
+        await openLibraryView(tester, 'All decks');
         await _ctrl(tester, LogicalKeyboardKey.comma);
         expect(find.text('General'), findsOneWidget);
       },
     );
+
+    testWidgets('the drawer lists the sections and the page drops its tabs', (
+      tester,
+    ) async {
+      await _pumpApp(tester);
+      await tester.tap(find.byTooltip('Profile and settings'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TabBar), findsNothing);
+      await tester.tap(find.byTooltip('Main menu'));
+      await tester.pumpAndSettle();
+      for (final v in ['General', 'AI models', 'Prompts']) {
+        expect(find.byKey(ValueKey('nav-settings-$v')), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const ValueKey('nav-settings-Prompts')));
+      await tester.pumpAndSettle();
+      expect(find.text('Study notes'), findsWidgets);
+      expect(find.text('SETTINGS'), findsOneWidget);
+    });
 
     testWidgets('theme, density and text size can be changed there', (
       tester,

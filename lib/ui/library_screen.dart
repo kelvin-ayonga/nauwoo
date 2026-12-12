@@ -90,7 +90,7 @@ class NoMatches extends StatelessWidget {
       children: [
         Icon(
           Icons.search_off,
-          size: 44,
+          size: 48,
           color: context.colors.onSurfaceVariant,
         ),
         const SizedBox(height: Space.compact),

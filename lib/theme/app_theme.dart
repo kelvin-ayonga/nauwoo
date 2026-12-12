@@ -218,7 +218,7 @@ class AppTheme {
 
       // ---- Inputs and selection.
       inputDecorationTheme: InputDecorationTheme(
-        isDense: true,
+        isDense: false,
         filled: false,
         border: OutlineInputBorder(
           borderRadius: AppShape.extraSmallBorder,

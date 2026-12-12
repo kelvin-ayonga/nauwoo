@@ -314,7 +314,7 @@ class DeckMeta extends StatelessWidget {
     Widget item(IconData icon, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: context.colors.onSurfaceVariant),
+        Icon(icon, size: 18, color: context.colors.onSurfaceVariant),
         const SizedBox(width: Space.xs),
         Text(
           text,

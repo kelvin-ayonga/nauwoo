@@ -19,8 +19,12 @@ import '../theme/app_color_scheme.dart';
 /// Preferences for this device: how the app looks, how studying behaves, and
 /// the keyboard shortcuts.
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.prefs});
+  const SettingsPage({super.key, required this.prefs, this.section});
   final Prefs prefs;
+
+  /// Which section to show, when the navigation picks it (0 General, 1 AI
+  /// models, 2 Prompts). Null: the page shows its own tabs.
+  final int? section;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -36,7 +40,10 @@ enum _SettingsTab {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  _SettingsTab _tab = _SettingsTab.general;
+  _SettingsTab _own = _SettingsTab.general;
+  _SettingsTab get _tab => widget.section == null
+      ? _own
+      : _SettingsTab.values[widget.section!.clamp(0, 2)];
   Prefs get prefs => widget.prefs;
 
   Widget _row(String label, String? hint, Widget control) => Padding(
@@ -96,15 +103,27 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Settings', style: context.text.headlineMedium),
-              const SizedBox(height: Space.md),
-              PillTabs(
-                scrollable: false,
-                labels: [for (final t in _SettingsTab.values) t.label],
-                selected: _SettingsTab.values.indexOf(_tab),
-                onSelected: (i) =>
-                    setState(() => _tab = _SettingsTab.values[i]),
+              if (widget.section != null)
+                Text(
+                  'SETTINGS',
+                  style: context.text.labelSmall!.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              Text(
+                widget.section == null ? 'Settings' : _tab.label,
+                style: context.text.headlineMedium,
               ),
+              if (widget.section == null) ...[
+                const SizedBox(height: Space.md),
+                PillTabs(
+                  scrollable: false,
+                  labels: [for (final t in _SettingsTab.values) t.label],
+                  selected: _SettingsTab.values.indexOf(_tab),
+                  onSelected: (i) =>
+                      setState(() => _own = _SettingsTab.values[i]),
+                ),
+              ],
             ],
           ),
         ),

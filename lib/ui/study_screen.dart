@@ -660,7 +660,7 @@ class _StudyScreenState extends State<StudyScreen> {
 
   Widget _hintLine(IconData icon, String text) => Row(
     children: [
-      Icon(icon, size: 13, color: context.colors.onSurfaceVariant),
+      Icon(icon, size: 18, color: context.colors.onSurfaceVariant),
       const SizedBox(width: Space.sm),
       Flexible(
         child: Text(

@@ -137,20 +137,22 @@ class NavBar extends StatelessWidget {
   }
 }
 
-/// The views inside the Library, shown under it in the drawer and in the
-/// rail's Library menu.
-const _libraryViews = <({NavItem item, String label, IconData icon})>[
-  (item: NavItem.dashboard, label: 'All decks', icon: Icons.style_outlined),
-  (item: NavItem.folders, label: 'Folders', icon: Icons.folder_outlined),
-  (item: NavItem.podcasts, label: 'Audio', icon: Icons.headphones_outlined),
-];
+/// A view inside a destination that holds several: shown under it in the
+/// drawer and in a small menu on the rail.
+typedef _View = ({String label, IconData icon, bool on, VoidCallback go});
 
-bool _inLibrary(NavItem i) => _libraryViews.any((v) => v.item == i);
+/// The Settings sections, in order.
+const settingsSections = <({String label, IconData icon})>[
+  (label: 'General', icon: Icons.tune),
+  (label: 'AI models', icon: Icons.smart_toy_outlined),
+  (label: 'Prompts', icon: Icons.edit_note),
+];
 
 /// The side navigation, collapsed to an icon rail by default and opened to a
 /// Material 3 navigation drawer from the top bar's menu button (as in Gmail).
-/// Library holds All decks, Folders and Audio: an expandable list in the
-/// drawer, a small menu on the rail.
+/// Library (All decks, Folders, Audio) and Settings (General, AI models,
+/// Prompts) hold views: an expandable list in the drawer, a small menu on
+/// the rail.
 class NavRail extends StatefulWidget {
   const NavRail({
     super.key,
@@ -158,6 +160,8 @@ class NavRail extends StatefulWidget {
     required this.onSelect,
     required this.dueBadge,
     this.expanded = false,
+    this.settingsSection = 0,
+    this.onSettingsSection,
   });
   final NavItem selected;
   final ValueChanged<NavItem> onSelect;
@@ -169,15 +173,58 @@ class NavRail extends StatefulWidget {
   /// every name. The hamburger in the top bar switches between them.
   final bool expanded;
 
+  /// Which Settings section is open, and how to change it.
+  final int settingsSection;
+  final ValueChanged<int>? onSettingsSection;
+
   @override
   State<NavRail> createState() => _NavRailState();
 }
 
 class _NavRailState extends State<NavRail> {
-  final _menu = MenuController();
-  late bool _libraryOpen = true;
+  final _menus = {
+    NavItem.dashboard: MenuController(),
+    NavItem.settings: MenuController(),
+  };
+  final _open = {NavItem.dashboard: true, NavItem.settings: true};
 
   NavItem get _selected => widget.selected;
+
+  /// The views of a destination, or none when it has no views here.
+  List<_View> _views(NavItem item) => switch (item) {
+    NavItem.dashboard => [
+      for (final v in const [
+        (NavItem.dashboard, 'All decks', Icons.style_outlined),
+        (NavItem.folders, 'Folders', Icons.folder_outlined),
+        (NavItem.podcasts, 'Audio', Icons.headphones_outlined),
+      ])
+        (
+          label: v.$2,
+          icon: v.$3,
+          on: _selected == v.$1,
+          go: () => widget.onSelect(v.$1),
+        ),
+    ],
+    NavItem.settings when widget.onSettingsSection != null => [
+      for (var i = 0; i < settingsSections.length; i++)
+        (
+          label: settingsSections[i].label,
+          icon: settingsSections[i].icon,
+          on: _selected == NavItem.settings && widget.settingsSection == i,
+          go: () {
+            widget.onSettingsSection!(i);
+            widget.onSelect(NavItem.settings);
+          },
+        ),
+    ],
+    _ => const [],
+  };
+
+  bool _holdsViews(NavItem item) => _views(item).isNotEmpty;
+
+  /// Whether [item] is the page you are on, views included.
+  bool _within(NavItem item) =>
+      item == NavItem.dashboard ? _group(_selected) == item : _selected == item;
 
   Widget _icon(BuildContext context, _Dest d, {bool filled = false}) {
     final icon = Icon(filled ? d.filled : d.icon);
@@ -201,20 +248,20 @@ class _NavRailState extends State<NavRail> {
         selectedIndex: index,
         onDestinationSelected: (i) {
           final d = list[i];
-          if (d.item != NavItem.dashboard) return widget.onSelect(d.item);
-          if (!_inLibrary(_selected)) widget.onSelect(NavItem.dashboard);
-          _menu.open();
+          if (!_holdsViews(d.item)) return widget.onSelect(d.item);
+          if (!_within(d.item)) widget.onSelect(d.item);
+          _menus[d.item]!.open();
         },
         groupAlignment: -1,
         labelType: NavigationRailLabelType.none,
         destinations: [
           for (final d in list)
             NavigationRailDestination(
-              icon: d.item == NavItem.dashboard
-                  ? _libraryMenu(context, d, filled: false)
+              icon: _holdsViews(d.item)
+                  ? _viewsMenu(context, d, filled: false)
                   : _icon(context, d),
-              selectedIcon: d.item == NavItem.dashboard
-                  ? _libraryMenu(context, d, filled: true)
+              selectedIcon: _holdsViews(d.item)
+                  ? _viewsMenu(context, d, filled: true)
                   : _icon(context, d, filled: true),
               label: Text(d.label),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -224,21 +271,21 @@ class _NavRailState extends State<NavRail> {
     );
   }
 
-  /// The Library icon, anchoring the menu of its views.
-  Widget _libraryMenu(BuildContext context, _Dest d, {required bool filled}) =>
+  /// A destination's icon, anchoring the menu of its views.
+  Widget _viewsMenu(BuildContext context, _Dest d, {required bool filled}) =>
       MenuAnchor(
-        controller: _menu,
+        controller: _menus[d.item],
         alignmentOffset: const Offset(AppSpacing.xl, -AppSpacing.xl),
         menuChildren: [
-          for (final v in _libraryViews)
+          for (final v in _views(d.item))
             MenuItemButton(
               leadingIcon: Icon(v.icon),
-              style: _selected == v.item
+              style: v.on
                   ? MenuItemButton.styleFrom(
                       backgroundColor: context.colors.secondaryContainer,
                     )
                   : null,
-              onPressed: () => widget.onSelect(v.item),
+              onPressed: v.go,
               child: Text(v.label),
             ),
         ],
@@ -247,21 +294,23 @@ class _NavRailState extends State<NavRail> {
 
   Widget _drawer(BuildContext context) {
     final list = _expandedDestinations;
-    final inLibrary = _inLibrary(_selected);
-    // With the Library open its views carry the highlight, not the parent.
-    final index = inLibrary && _libraryOpen ? null : _indexOf(list, _selected);
+    // With a destination open, its views carry the highlight, not the parent.
+    final parentOpen = list.any(
+      (d) => _holdsViews(d.item) && _within(d.item) && _open[d.item]!,
+    );
+    final index = parentOpen ? null : _indexOf(list, _selected);
     return SizedBox(
       width: 304,
       child: NavigationDrawer(
         selectedIndex: index,
         onDestinationSelected: (i) {
           final d = list[i];
-          if (d.item != NavItem.dashboard) return widget.onSelect(d.item);
-          if (!inLibrary) {
-            setState(() => _libraryOpen = true);
-            widget.onSelect(NavItem.dashboard);
+          if (!_holdsViews(d.item)) return widget.onSelect(d.item);
+          if (!_within(d.item)) {
+            setState(() => _open[d.item] = true);
+            widget.onSelect(d.item);
           } else {
-            setState(() => _libraryOpen = !_libraryOpen);
+            setState(() => _open[d.item] = !_open[d.item]!);
           }
         },
         children: [
@@ -270,14 +319,14 @@ class _NavRailState extends State<NavRail> {
             NavigationDrawerDestination(
               icon: _icon(context, d),
               selectedIcon: _icon(context, d, filled: true),
-              label: d.item == NavItem.dashboard
+              label: _holdsViews(d.item)
                   ? SizedBox(
                       width: 184,
                       child: Row(
                         children: [
                           Expanded(child: Text(d.label)),
                           Icon(
-                            _libraryOpen
+                            _open[d.item]!
                                 ? Icons.expand_less
                                 : Icons.expand_more,
                           ),
@@ -286,37 +335,31 @@ class _NavRailState extends State<NavRail> {
                     )
                   : Text(d.label),
             ),
-            if (d.item == NavItem.dashboard && _libraryOpen)
-              for (final v in _libraryViews) _viewTile(context, v),
+            if (_holdsViews(d.item) && _open[d.item]!)
+              for (final v in _views(d.item)) _viewTile(context, d.item, v),
           ],
         ],
       ),
     );
   }
 
-  Widget _viewTile(
-    BuildContext context,
-    ({NavItem item, String label, IconData icon}) v,
-  ) {
-    final on = _selected == v.item;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      child: ListTile(
-        key: ValueKey('nav-${v.item.name}'),
-        selected: on,
-        selectedTileColor: context.colors.secondaryContainer,
-        selectedColor: context.colors.onSecondaryContainer,
-        shape: const StadiumBorder(),
-        minTileHeight: 48,
-        contentPadding: const EdgeInsets.only(
-          left: AppSpacing.xl * 2,
-          right: AppSpacing.md,
-        ),
-        title: Text(v.label, style: context.text.labelLarge),
-        onTap: () => widget.onSelect(v.item),
+  Widget _viewTile(BuildContext context, NavItem parent, _View v) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+    child: ListTile(
+      key: ValueKey('nav-${parent.name}-${v.label}'),
+      selected: v.on,
+      selectedTileColor: context.colors.secondaryContainer,
+      selectedColor: context.colors.onSecondaryContainer,
+      shape: const StadiumBorder(),
+      minTileHeight: 48,
+      contentPadding: const EdgeInsets.only(
+        left: AppSpacing.xl * 2,
+        right: AppSpacing.md,
       ),
-    );
-  }
+      title: Text(v.label, style: context.text.labelLarge),
+      onTap: v.go,
+    ),
+  );
 }
 
 /// The top app bar of the medium and expanded layouts: wordmark, where you

@@ -67,6 +67,9 @@ class _HomeShellState extends State<HomeShell> {
       NavItem.values.asNameMap()[_prefs['page']] ??
       NavItem.dashboard;
   final _library = GlobalKey<LibraryPageState>();
+
+  /// The Settings section the navigation has open.
+  int _settingsSection = 0;
   late final AppCommands _commands = widget.commands ?? AppCommands();
   bool _sheetOpen = false;
 
@@ -229,7 +232,7 @@ class _HomeShellState extends State<HomeShell> {
         const QuizzesPage(),
         const AnalyticsPage(),
         const MyDecksPage(),
-        SettingsPage(prefs: _prefs),
+        SettingsPage(prefs: _prefs, section: wide ? _settingsSection : null),
       ],
     );
 
@@ -294,6 +297,8 @@ class _HomeShellState extends State<HomeShell> {
             children: [
               NavRail(
                 expanded: _navOpen,
+                settingsSection: _settingsSection,
+                onSettingsSection: (i) => setState(() => _settingsSection = i),
                 selected: _item,
                 onSelect: _select,
                 dueBadge: app.dueCards().length,
