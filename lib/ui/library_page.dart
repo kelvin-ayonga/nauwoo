@@ -356,7 +356,7 @@ class _ListPane extends StatelessWidget {
             for (final f in folders)
               if (f.name.toLowerCase().contains(q)) f,
           ];
-    return ColoredBox(
+    return Material(
       color: context.colors.surfaceContainerLow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,12 +448,9 @@ class _ListPane extends StatelessWidget {
                 : Focus(
                     focusNode: listFocus,
                     onKeyEvent: (_, e) => onKey(e),
-                    child: ListView.separated(
+                    child: ListView.builder(
+                      padding: _listPadding,
                       itemCount: decks.length,
-                      separatorBuilder: (_, _) => Divider(
-                        height: 1,
-                        color: context.colors.outlineVariant,
-                      ),
                       itemBuilder: (_, i) => _DeckRow(
                         deck: decks[i],
                         selected: decks[i].id == selected,
@@ -502,70 +499,23 @@ class _ListPane extends StatelessWidget {
       return const _ListEmpty('No podcasts yet. Turn a deck into one below.');
     }
     if (podcasts.isEmpty) return _ListEmpty('No episodes match "$q".');
-    return ListView.separated(
+    return ListView.builder(
+      padding: _listPadding,
       itemCount: podcasts.length,
-      separatorBuilder: (_, _) =>
-          Divider(height: 1, color: context.colors.outlineVariant),
       itemBuilder: (_, i) {
         final p = podcasts[i];
-        final on = p.id == selectedPodcast;
         final deck = s.materialById(p.materialId);
-        return InkWell(
-          onTap: () => onSelectPodcast(p.id),
+        return GestureDetector(
           onDoubleTap: () => onPlayPodcast(p),
-          child: Container(
-            decoration: BoxDecoration(
-              color: on
-                  ? context.colors.secondaryContainer
-                  : Colors.transparent,
-              border: Border(
-                left: BorderSide(
-                  color: on ? context.colors.primary : Colors.transparent,
-                  width: 3,
-                ),
-              ),
-            ),
-            padding: const EdgeInsets.fromLTRB(
-              Gutter.pane - 4,
-              Space.md,
-              Space.sm,
-              Space.md,
-            ),
-            child: Row(
-              children: [
-                _Monogram(
-                  child: Icon(
-                    Icons.headphones,
-                    size: 20,
-                    color: context.colors.primary,
-                  ),
-                ),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        p.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.titleMedium!,
-                      ),
-                      Text(
-                        'From ${deck?.title ?? 'a deleted deck'} · '
-                        '${clock(p.seconds)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.bodyMedium!.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                EpisodeMenu(podcast: p, onPlay: () => onPlayPodcast(p)),
-              ],
-            ),
+          child: _ListItem(
+            leading: const Icon(Icons.headphones),
+            title: p.title,
+            supporting: [
+              'From ${deck?.title ?? 'a deleted deck'} · ${clock(p.seconds)}',
+            ],
+            trailing: EpisodeMenu(podcast: p, onPlay: () => onPlayPodcast(p)),
+            selected: p.id == selectedPodcast,
+            onTap: () => onSelectPodcast(p.id),
           ),
         );
       },
@@ -578,10 +528,9 @@ class _ListPane extends StatelessWidget {
       return const _ListEmpty('No folders yet. Group related decks in one.');
     }
     if (folders.isEmpty) return _ListEmpty('No folders match "$q".');
-    return ListView.separated(
+    return ListView.builder(
+      padding: _listPadding,
       itemCount: folders.length,
-      separatorBuilder: (_, _) =>
-          Divider(height: 1, color: context.colors.outlineVariant),
       itemBuilder: (_, i) {
         final f = folders[i];
         final n = s.decksIn(f.id).length;
@@ -609,54 +558,12 @@ class _ListPane extends StatelessWidget {
               destructive: true,
             ),
           ],
-          child: InkWell(
+          child: _ListItem(
+            leading: FolderBadge(f, size: 24),
+            title: f.name,
+            supporting: ['$n ${n == 1 ? 'deck' : 'decks'}'],
+            selected: f.id == selectedFolder,
             onTap: () => onSelectFolder(f.id),
-            child: Container(
-              decoration: BoxDecoration(
-                color: f.id == selectedFolder
-                    ? context.colors.secondaryContainer
-                    : Colors.transparent,
-                border: Border(
-                  left: BorderSide(
-                    color: f.id == selectedFolder
-                        ? context.colors.primary
-                        : Colors.transparent,
-                    width: 3,
-                  ),
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(
-                Gutter.pane - 4,
-                Space.md,
-                Gutter.pane,
-                Space.md,
-              ),
-              child: Row(
-                children: [
-                  _Monogram(child: FolderBadge(f, size: 20)),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          f.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.titleMedium!,
-                        ),
-                        Text(
-                          '$n ${n == 1 ? 'deck' : 'decks'}',
-                          style: context.text.bodyMedium!.copyWith(
-                            color: context.colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         );
       },
@@ -792,28 +699,83 @@ class _ListEmpty extends StatelessWidget {
   );
 }
 
-class _Monogram extends StatelessWidget {
-  const _Monogram({required this.child});
-  final Widget child;
+/// Padding around a list of items: 12dp from the pane edge, so the selected
+/// item's rounded container has room.
+const _listPadding = EdgeInsets.symmetric(
+  horizontal: AppSpacing.sm + AppSpacing.xs,
+  vertical: AppSpacing.sm,
+);
+
+/// A Material 3 list item: a 40dp circular leading element, a headline,
+/// up to two lines of supporting text, and an optional trailing control.
+/// One supporting line makes a two-line item (72dp); two make three (88dp).
+/// The selected item sits in a secondary container.
+class _ListItem extends StatelessWidget {
+  const _ListItem({
+    required this.leading,
+    required this.title,
+    required this.supporting,
+    required this.selected,
+    required this.onTap,
+    this.trailing,
+    this.supportingWidget,
+  });
+  final Widget leading;
+  final String title;
+  final List<String> supporting;
+
+  /// Replaces the supporting lines, e.g. while a deck is still being made.
+  final Widget? supportingWidget;
+  final Widget? trailing;
+  final bool selected;
+  final VoidCallback onTap;
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: 48,
-    height: 48,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      borderRadius: AppShape.mediumBorder,
-      color: context.colors.primaryContainer,
-    ),
-    child: DefaultTextStyle.merge(
-      style: context.text.labelLarge!.copyWith(
-        color: context.colors.onPrimaryContainer,
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final lines = supportingWidget == null
+        ? supporting.length
+        : supporting.length + 1;
+    return ListTile(
+      selected: selected,
+      selectedTileColor: colors.secondaryContainer,
+      selectedColor: colors.onSecondaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: AppShape.largeBorder),
+      isThreeLine: lines >= 2,
+      contentPadding: const EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.sm,
       ),
-      child: IconTheme.merge(
-        data: IconThemeData(color: context.colors.onPrimaryContainer),
-        child: child,
+      leading: CircleAvatar(
+        backgroundColor: selected
+            ? colors.surfaceContainerLowest
+            : colors.primaryContainer,
+        foregroundColor: colors.onPrimaryContainer,
+        child: IconTheme.merge(
+          data: IconThemeData(color: colors.onPrimaryContainer),
+          child: DefaultTextStyle.merge(
+            style: context.text.labelLarge!.copyWith(
+              color: colors.onPrimaryContainer,
+            ),
+            child: leading,
+          ),
+        ),
       ),
-    ),
-  );
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: lines == 0
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final l in supporting)
+                  Text(l, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ?supportingWidget,
+              ],
+            ),
+      trailing: trailing,
+      onTap: onTap,
+    );
+  }
 }
 
 String _count(int n, String one, String many) => n == 1 ? one : many;
@@ -854,13 +816,11 @@ class _DeckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    final label = context.text.labelSmall!.copyWith(
-      color: context.colors.onSurfaceVariant,
-    );
     final cards = s.cardsFor(deck.id).length;
     final folder = s.foldersOf(deck.id).firstOrNull;
     final processing = deck.status == MaterialStatus.processing;
     final due = s.dueCards(materialId: deck.id).length;
+    final questions = deck.quiz.length;
     return _KeepVisible(
       selected: selected,
       child: ContextMenuRegion(
@@ -890,106 +850,30 @@ class _DeckRow extends StatelessWidget {
             destructive: true,
           ),
         ],
-        child: Semantics(
-          button: true,
-          selected: selected,
-          label: deck.title,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              decoration: BoxDecoration(
-                color: selected
-                    ? context.colors.secondaryContainer
-                    : Colors.transparent,
-                border: Border(
-                  left: BorderSide(
-                    color: selected
-                        ? context.colors.primary
-                        : Colors.transparent,
-                    width: 3,
-                  ),
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(Gutter.pane - 4, 16, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+        child: _ListItem(
+          leading: Text(_initials(deck.title)),
+          title: deck.title,
+          supporting: [
+            '${kindLabel(deck.kind)} · ${folder?.name ?? 'Unsorted'}',
+            if (!processing)
+              '$cards ${_count(cards, 'card', 'cards')} · '
+                  '$questions ${_count(questions, 'question', 'questions')}',
+          ],
+          supportingWidget: processing
+              ? const Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.xs),
+                  child: Row(
                     children: [
-                      _Monogram(
-                        child: Text(
-                          _initials(deck.title),
-                          style: context.text.labelSmall!.copyWith(
-                            color: context.colors.onSurface,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: Space.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              deck.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.text.titleLarge!.copyWith(
-                                color: context.colors.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${kindLabel(deck.kind)} · ${folder?.name ?? 'Unsorted'}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.text.bodyMedium!.copyWith(
-                                color: context.colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (selected)
-                        Icon(
-                          Icons.arrow_forward,
-                          size: 18,
-                          color: context.colors.onSurface,
-                        )
-                      else
-                        DeckMenu(deck: deck, size: 20),
+                      Skeleton(width: 90, height: 10),
+                      SizedBox(width: AppSpacing.sm),
+                      Skeleton(width: 70, height: 10),
                     ],
                   ),
-                  const SizedBox(height: Space.compact),
-                  if (processing)
-                    const Row(
-                      children: [
-                        Skeleton(width: 90, height: 10),
-                        SizedBox(width: Space.compact),
-                        Skeleton(width: 70, height: 10),
-                      ],
-                    )
-                  else
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: Space.md,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          '$cards ${_count(cards, 'CARD', 'CARDS')}  /  '
-                          '${deck.quiz.length} '
-                          '${_count(deck.quiz.length, 'QUESTION', 'QUESTIONS')}',
-                          style: label,
-                        ),
-                        Text(
-                          _dayWord(s.lastStudied(deck.id), s.now),
-                          style: label,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ),
+                )
+              : null,
+          trailing: DeckMenu(deck: deck, size: 24),
+          selected: selected,
+          onTap: onTap,
         ),
       ),
     );

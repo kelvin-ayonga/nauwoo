@@ -181,9 +181,18 @@ void main() {
           'bo',
         );
         await tester.pump();
-        expect(find.widgetWithText(ListTile, 'Botany'), findsOneWidget);
-        expect(find.widgetWithText(ListTile, 'Biology'), findsNothing);
-        await tester.tap(find.widgetWithText(ListTile, 'Botany'));
+        // The library list behind the palette has rows too: look in the palette.
+        final palette = find.ancestor(
+          of: find.byKey(const ValueKey('palette-input')),
+          matching: find.byType(Dialog),
+        );
+        Finder row(String t) => find.descendant(
+          of: palette,
+          matching: find.widgetWithText(ListTile, t),
+        );
+        expect(row('Botany'), findsOneWidget);
+        expect(row('Biology'), findsNothing);
+        await tester.tap(row('Botany'));
         await tester.pumpAndSettle();
         expect(find.byType(MaterialDetailScreen), findsOneWidget);
       },
