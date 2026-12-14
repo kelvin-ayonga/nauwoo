@@ -247,6 +247,7 @@ void main() {
 
     LocalModelManager make({FakeDownloader? dl, int? free}) =>
         LocalModelManager(
+          includeVoices: false,
           rootDir: () async => root,
           downloader: dl ?? FakeDownloader(tiny.files),
           probe: FakeDeviceProbe(
@@ -413,6 +414,7 @@ void main() {
         File('${d.path}/${real.weights.name}.part')
             .writeAsBytesSync(Uint8List(1000));
         final m = LocalModelManager(
+          includeVoices: false,
           rootDir: () async => root,
           downloader: FakeDownloader({}),
           probe: FakeDeviceProbe(ramBytes: 8 * _gb, freeDiskBytes: 100 * _gb),
@@ -432,6 +434,7 @@ void main() {
         final rd = Directory('${root.path}/nauwoo_models/${real.id}')
           ..createSync(recursive: true);
         LocalModelManager mk() => LocalModelManager(
+          includeVoices: false,
           rootDir: () async => root,
           probe: FakeDeviceProbe(ramBytes: 8 * _gb),
         );

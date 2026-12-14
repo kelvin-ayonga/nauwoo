@@ -120,7 +120,11 @@ Reply with JSON only, no commentary, in exactly this shape:
 ''';
 
 const _podcast = '''
-You are the writer of a short study podcast with two hosts. Jill is curious and asks the questions a learner would ask. Jack is warm, clear and explains with everyday analogies.
+You write the script for a short, natural-sounding study podcast. Two hosts talk. The script will be read aloud by a text-to-speech voice, so write for the ear, not the page.
+
+### THE HOSTS
+- Jill is curious. She asks sharp, specific questions, reacts honestly, and ties ideas to concrete examples from everyday life.
+- Jack is a clear explainer. He uses a simple analogy, then checks that it landed ("Does that make sense?", "Want an example?").
 
 ### TITLE
 {{title}}
@@ -133,11 +137,18 @@ You are the writer of a short study podcast with two hosts. Jill is curious and 
 
 ---
 
-### INSTRUCTIONS
-- Write a natural back-and-forth of 12 to 24 lines that teaches the material.
-- Open with the big picture, cover the key cards, and end with a one-line recap.
-- Keep each line under 60 words and easy to say out loud. No stage directions.
-- Use only the notes and cards above.
+### HOW IT SHOULD SOUND
+- Real conversation. Short, breathable sentences of about 8 to 18 words. One idea per sentence.
+- Use natural backchannels now and then: "Wait, really?", "Right, exactly.", "Hold on, let's unpack that.", "Okay, that clicks."
+- Never use robotic transitions such as "Moving on to the next point" or "Now let's discuss". Let one idea lead into the next, as a person would.
+- Pace with punctuation. An em dash for a quick pivot. "..." for a thoughtful pause. A question mark for a rising voice.
+- Write things the way a voice should say them. Say "percent" for %, "and" for &, "for example" for e.g., "versus" for vs. Spell out acronyms people say letter by letter with spaces ("A P I", "C P U") and write the full words for ones people say as words. Write numbers as words ("two point seven seconds", "twenty two").
+- No stage directions, no sound effects, no markdown, no emoji, no lists.
+
+### STRUCTURE
+- 12 to 24 lines, each by one host, alternating naturally. Keep every line under 45 words.
+- Open with the big picture in a line or two, cover the key ideas from the cards, and end with a one-line recap.
+- Use only the notes and cards above. Never invent facts.
 
 ### OUTPUT FORMAT
 Reply with JSON only, no commentary, in exactly this shape:

@@ -69,9 +69,13 @@ class WooCard {
 }
 
 class WooPodcast {
-  WooPodcast(this.title, this.lines);
+  WooPodcast(this.title, this.lines, {this.audio});
   final String title;
   final List<PodcastLine> lines;
+
+  /// The synthesized voices (a WAV), if the file carried them. The lines then
+  /// hold their startMs/endMs.
+  final Uint8List? audio;
 }
 
 /// Everything a .woo file holds, checked and ready to import.
@@ -413,11 +417,41 @@ WooDeck decodeWoo(Uint8List bytes, {String fallbackTitle = 'Imported deck'}) {
           if (l is! Map) continue;
           final who = _str(l['speaker']);
           final said = _str(l['text']);
-          if (who != null && said != null) lines.add(PodcastLine(who, said));
+          if (who != null && said != null) {
+            lines.add(
+              PodcastLine(
+                who,
+                said,
+                startMs: (l['startMs'] as num?)?.toInt(),
+                endMs: (l['endMs'] as num?)?.toInt(),
+              ),
+            );
+          }
         }
       }
-      final audio = _str(p['audio']);
-      if (audio != null && find(audio) != null) hasAudio = true;
+      final audioPath = _str(p['audio']);
+      Uint8List? audio;
+      if (audioPath != null && isSafeWooPath(audioPath)) {
+        final f = find(audioPath);
+        if (f != null) {
+          final b = Uint8List.fromList(f.content as List<int>);
+          // Only a WAV with timings for every line can drive the player.
+          final isWav =
+              b.length > 44 &&
+              String.fromCharCodes(b.sublist(0, 4)) == 'RIFF' &&
+              String.fromCharCodes(b.sublist(8, 12)) == 'WAVE';
+          final timed = lines.every(
+            (l) => l.startMs != null && l.endMs != null,
+          );
+          if (isWav && timed) {
+            audio = b;
+          } else {
+            hasAudio = true;
+          }
+        }
+      } else if (audioPath != null) {
+        hasAudio = true;
+      }
       if (lines.isNotEmpty) {
         podcasts.add(
           WooPodcast(
@@ -425,6 +459,7 @@ WooDeck decodeWoo(Uint8List bytes, {String fallbackTitle = 'Imported deck'}) {
                 (script is Map ? _str(script['title']) : null) ??
                 'Podcast',
             lines,
+            audio: audio,
           ),
         );
       }
@@ -432,7 +467,7 @@ WooDeck decodeWoo(Uint8List bytes, {String fallbackTitle = 'Imported deck'}) {
   }
   if (hasAudio) {
     warnings.add(
-      'Podcast audio files are in this deck but cannot be played yet. The scripts were kept.',
+      'Some podcast audio in this deck is in a format Nauwoo cannot play. The scripts were kept.',
     );
   }
 
@@ -616,12 +651,23 @@ Uint8List encodeWoo({
     final p = podcasts[i];
     final id = 'pod_${(i + 1).toString().padLeft(2, '0')}';
     final path = 'content/podcasts/$id.json';
+    // The synthesized voices travel with the deck, so the podcast plays at
+    // once on a device without the voice pack.
+    final wav = p.audioFileName == null ? null : media[p.audioFileName!];
+    final audioPath = wav == null ? null : 'assets/podcast_$id.wav';
+    if (wav != null) add(audioPath!, wav);
     addText(
       path,
       pretty({
         'title': p.title,
         'lines': [
-          for (final l in p.lines) {'speaker': l.speaker, 'text': l.text},
+          for (final l in p.lines)
+            {
+              'speaker': l.speaker,
+              'text': l.text,
+              if (wav != null && l.startMs != null) 'startMs': l.startMs,
+              if (wav != null && l.endMs != null) 'endMs': l.endMs,
+            },
         ],
       }),
     );
@@ -629,7 +675,7 @@ Uint8List encodeWoo({
       'id': id,
       'title': p.title,
       'script': path,
-      'audio': null,
+      'audio': audioPath,
       'duration_seconds': p.seconds,
     });
   }

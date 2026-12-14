@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import '../domain/stats.dart';
 import '../domain/models.dart';
 import '../domain/scheduler.dart';
 import '../services/dictation.dart';
+import '../services/kokoro_podcast_synthesizer.dart';
 import '../services/sources.dart';
 
 /// Things taken out by a delete, kept so the delete can be undone.
@@ -41,7 +43,9 @@ class AppState extends ChangeNotifier {
     SourceReader? sources,
     Dictation? dictation,
     Future<double?> Function(Uint8List bytes)? imageAspect,
-  }) : scheduler = scheduler ?? AnkiScheduler(),
+    PodcastAudioSynthesizer? synthesizer,
+  }) : synthesizer = synthesizer ?? const UnavailableSynthesizer(),
+       scheduler = scheduler ?? AnkiScheduler(),
        sources = sources ?? DeviceSourceReader(),
        // ignore: prefer_initializing_formals
        _dictation = dictation,
@@ -50,6 +54,18 @@ class AppState extends ChangeNotifier {
 
   final Store store;
   final AiService ai;
+
+  /// Makes natural-sounding audio for podcasts, offline. Unavailable until
+  /// the voices are installed.
+  final PodcastAudioSynthesizer synthesizer;
+
+  /// Podcasts whose voices are being made right now, with progress 0..1.
+  final Map<String, double> _synthesizing = {};
+  bool isSynthesizing(String podcastId) => _synthesizing.containsKey(podcastId);
+  double? synthesisProgress(String podcastId) => _synthesizing[podcastId];
+
+  /// Why the last voice synthesis failed, per podcast; shown quietly.
+  final Map<String, String> synthesisErrors = {};
 
   /// Reads PDFs, web pages and YouTube captions.
   final SourceReader sources;
@@ -587,8 +603,76 @@ class AppState extends ChangeNotifier {
     );
     podcasts.insert(0, p);
     notifyListeners();
+    // The script is saved and shown at once; the voices follow in the
+    // background and attach themselves when done.
     await _persist();
+    if (synthesizer.isAvailable) unawaited(synthesizePodcastAudio(p.id));
     return p;
+  }
+
+  /// Absolute path of the podcast's synthesized audio, or null when it has
+  /// none or the file is gone.
+  String? podcastAudioPath(Podcast p) {
+    final n = p.audioFileName;
+    if (n == null) return null;
+    final path = store.mediaPath(n);
+    return File(path).existsSync() ? path : null;
+  }
+
+  /// Makes (or remakes) the voices for [podcastId] and attaches them with the
+  /// line timings. Also the "Regenerate audio" action for text-only podcasts.
+  Future<void> synthesizePodcastAudio(String podcastId) async {
+    final p = podcasts.where((p) => p.id == podcastId).firstOrNull;
+    if (p == null || isSynthesizing(podcastId) || !synthesizer.isAvailable) {
+      return;
+    }
+    _synthesizing[podcastId] = 0;
+    synthesisErrors.remove(podcastId);
+    notifyListeners();
+    File? temp;
+    try {
+      temp = File(
+        '${Directory.systemTemp.path}/podcast_${p.id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_')}.wav',
+      );
+      final audio = await synthesizer.synthesize(
+        p.lines,
+        outputPath: temp.path,
+        onProgress: (v) {
+          _synthesizing[podcastId] = v;
+          notifyListeners();
+        },
+      );
+      // The podcast may have been deleted or rewritten meanwhile.
+      final still = podcasts.where((x) => x.id == podcastId).firstOrNull;
+      if (still == null) return;
+      final name = await store.saveMedia(audio.wavFilePath);
+      final old = still.audioFileName;
+      final byLine = {for (final seg in audio.segments) seg.lineIndex: seg};
+      still.lines = [
+        for (var i = 0; i < still.lines.length; i++)
+          byLine[i] == null
+              ? still.lines[i]
+              : still.lines[i].timed(byLine[i]!.startMs, byLine[i]!.endMs),
+      ];
+      still.audioFileName = name;
+      if (old != null) await store.deleteMedia(old);
+      await _persist();
+    } on SynthesisException catch (e) {
+      synthesisErrors[podcastId] = e.message;
+    } catch (e) {
+      synthesisErrors[podcastId] = 'The voices could not be made. ($e)';
+    } finally {
+      _synthesizing.remove(podcastId);
+      try {
+        // A store that keeps the file where it is (in memory, in tests) must
+        // not lose it.
+        final kept = p.audioFileName == null
+            ? null
+            : store.mediaPath(p.audioFileName!);
+        if (temp != null && kept != temp.path) await temp.delete();
+      } catch (_) {}
+      notifyListeners();
+    }
   }
 
   Future<void> regeneratePodcast(String podcastId) async {
@@ -597,12 +681,19 @@ class AppState extends ChangeNotifier {
     if (p == null || m == null) return;
     p.lines = await _script(m);
     p.offlineReason = ai.offlineReason;
+    // The old audio belongs to the old script.
+    final old = p.audioFileName;
+    p.audioFileName = null;
+    if (old != null) await store.deleteMedia(old);
     notifyListeners();
     await _persist();
+    if (synthesizer.isAvailable) unawaited(synthesizePodcastAudio(p.id));
   }
 
   Future<void> deletePodcast(String id) async {
+    final audio = podcasts.where((p) => p.id == id).firstOrNull?.audioFileName;
     podcasts.removeWhere((p) => p.id == id);
+    if (audio != null) await store.deleteMedia(audio);
     notifyListeners();
     await _persist();
   }
@@ -1005,6 +1096,12 @@ class AppState extends ChangeNotifier {
       final b = await store.readMedia(n);
       if (b != null) media[n] = b;
     }
+    for (final pod in podcastsFor(id)) {
+      final n = pod.audioFileName;
+      if (n == null) continue;
+      final b = await store.readMedia(n);
+      if (b != null) media[n] = b;
+    }
     return encodeWoo(
       deck: m,
       cards: mine,
@@ -1098,6 +1195,10 @@ class AppState extends ChangeNotifier {
       }
     }
     for (final p in d.podcasts) {
+      // Voices that came in the file play at once, even without Kokoro here.
+      final audio = p.audio == null
+          ? null
+          : await store.saveMediaBytes(p.audio!, '.wav');
       podcasts.add(
         Podcast(
           id: _newId(),
@@ -1105,6 +1206,7 @@ class AppState extends ChangeNotifier {
           title: p.title,
           lines: p.lines,
           createdAt: now,
+          audioFileName: audio,
         ),
       );
     }

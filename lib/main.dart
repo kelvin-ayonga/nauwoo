@@ -20,6 +20,7 @@ import 'core/theme.dart';
 import 'data/prefs.dart';
 import 'data/store.dart';
 import 'services/dictation.dart';
+import 'services/kokoro_podcast_synthesizer.dart';
 import 'services/sources.dart';
 import 'services/speech.dart';
 import 'state/app_state.dart';
@@ -46,7 +47,12 @@ class NauwooApp extends StatefulWidget {
     this.dictation,
     this.localModels,
     this.localEngine,
+    this.synthesizer,
   });
+
+  /// Makes the podcast voices; offline Kokoro through sherpa-onnx when not
+  /// given.
+  final PodcastAudioSynthesizer? synthesizer;
 
   /// Downloads and stores the built-in AI model; a real one when not given.
   final LocalModelManager? localModels;
@@ -147,6 +153,9 @@ class _NauwooAppState extends State<NauwooApp> {
           ai: _ai,
           sources: widget.sources,
           dictation: widget.dictation,
+          synthesizer:
+              widget.synthesizer ??
+              KokoroPodcastSynthesizer(() => _local.kokoroPaths),
         )..init(),
       ),
     ],

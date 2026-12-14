@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../ai/kokoro_bundle_installer.dart';
 import '../ai/llama_backend.dart';
 import '../ai/local_model_catalog.dart';
 import '../ai/local_model_manager.dart';
@@ -231,4 +232,135 @@ class _Advanced extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Offline Kokoro voices for podcasts: install on their own (for people who
+/// already have the Gemma model), see progress, remove.
+class NaturalVoicesCard extends StatelessWidget {
+  const NaturalVoicesCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.watch<LocalModelManager>();
+    final text = context.text;
+    final colors = context.colors;
+    final s = m.voiceState;
+    Widget quiet(String t) => Text(
+      t,
+      style: text.bodyMedium!.copyWith(color: colors.onSurfaceVariant),
+    );
+    final size = formatBytes(kKokoroBundle.totalBytes);
+    final body = switch (s) {
+      NotInstalled() => [
+        quiet(
+          'Podcasts sound like a real conversation, with two natural voices '
+          'made on this device. $size, works offline.',
+        ),
+        const SizedBox(height: Space.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: DeskButton(
+            label: 'Install Natural Voices',
+            icon: Icons.record_voice_over_outlined,
+            primary: !m.isReady,
+            onPressed: m.installNaturalVoicesOnly,
+          ),
+        ),
+      ],
+      CheckingStorage() || Verifying() => [
+        quiet(m.voicePendingReason ?? 'Setting up natural voices…'),
+        const SizedBox(height: Space.sm),
+        const LinearProgressIndicator(semanticsLabel: 'Setting up voices'),
+      ],
+      Downloading(:final progress, :final bytesReceived, :final totalBytes) => [
+        quiet('Downloading natural voices'),
+        const SizedBox(height: Space.sm),
+        LinearProgressIndicator(
+          value: progress,
+          semanticsLabel: 'Natural voices download',
+        ),
+        const SizedBox(height: Space.sm),
+        Text(
+          '${(progress * 100).floor()}% · ${formatBytes(bytesReceived)} of '
+          '${formatBytes(totalBytes)}',
+          style: text.labelLarge,
+        ),
+        const SizedBox(height: Space.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: DeskButton(label: 'Cancel', onPressed: m.cancelNaturalVoices),
+        ),
+      ],
+      Ready() => [
+        quiet(
+          'Installed. New podcasts are voiced by Jill and Jack on this '
+          'device.',
+        ),
+        const SizedBox(height: Space.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () async {
+              final ok = await confirmAction(
+                context,
+                title: 'Delete the natural voices?',
+                message:
+                    'This frees $size. Podcasts that already have audio keep '
+                    'it. New ones use the device voice until you install '
+                    'the voices again.',
+              );
+              if (ok) await m.deleteNaturalVoices();
+            },
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Delete from this device'),
+            style: TextButton.styleFrom(foregroundColor: colors.error),
+          ),
+        ),
+      ],
+      LocalModelError(:final message) => [
+        Text(message, style: text.bodyMedium!.copyWith(color: colors.error)),
+        const SizedBox(height: Space.md),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: DeskButton(
+            label: 'Try again',
+            icon: Icons.refresh,
+            primary: true,
+            onPressed: m.installNaturalVoicesOnly,
+          ),
+        ),
+      ],
+    };
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.record_voice_over_outlined, color: colors.primary),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Text('Natural voices', style: text.titleMedium),
+                ),
+                if (s is Ready)
+                  Chip(
+                    avatar: Icon(
+                      Icons.check_circle,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                    label: const Text('Ready'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Space.sm),
+            ...body,
+          ],
+        ),
+      ),
+    );
+  }
 }

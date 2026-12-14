@@ -8,6 +8,10 @@ import 'package:provider/provider.dart';
 
 import '../core/layout.dart';
 import '../domain/models.dart';
+import '../ai/local_model_catalog.dart';
+import '../ai/local_model_manager.dart';
+import '../ai/kokoro_bundle_installer.dart';
+import '../services/podcast_audio_player.dart';
 import '../services/speech.dart';
 import '../state/app_state.dart';
 import '../core/tokens.dart';
@@ -22,9 +26,14 @@ Future<void> openPodcast(
   BuildContext context,
   String podcastId, {
   SpeechService? speech,
+  PodcastAudioPlayer Function()? audioPlayer,
 }) => showModalPanel<void>(
   context,
-  (_) => PodcastPlayer(podcastId: podcastId, speech: speech),
+  (_) => PodcastPlayer(
+    podcastId: podcastId,
+    speech: speech,
+    audioPlayer: audioPlayer,
+  ),
 );
 
 /// Copies "Jill: …\nJack: …" to the clipboard.
@@ -49,9 +58,14 @@ class PodcastPlayer extends StatefulWidget {
     this.embedded = false,
     this.autoPlay,
     this.fill = false,
+    this.audioPlayer,
   });
   final String podcastId;
   final SpeechService? speech;
+
+  /// Makes the player for synthesized audio (a fake in tests); the real
+  /// `just_audio` one is made only when a podcast has audio.
+  final PodcastAudioPlayer Function()? audioPlayer;
 
   /// Sits inside a page (the deck's Podcast tab): no header, does not start
   /// playing by itself, and the transcript scrolls with the page.
@@ -75,6 +89,13 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   final _lineWatch = Stopwatch();
   Timer? _ticker;
 
+  PodcastAudioPlayer? _audio;
+  String? _loadedPath;
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<void>? _doneSub;
+  int _posMs = 0;
+  int? _durationMs;
+
   int _index = 0;
   bool _playing = false;
   bool _ended = false;
@@ -87,7 +108,15 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
       if (_playing && mounted) setState(() {});
     });
     if (widget.autoPlay ?? !widget.embedded) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        // Recorded voices never start by themselves unless asked to.
+        final p = _podcast;
+        if (p != null && widget.autoPlay != true && _audioPath(p) != null) {
+          return;
+        }
+        _play();
+      });
     }
   }
 
@@ -95,6 +124,9 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   void dispose() {
     _token++;
     _ticker?.cancel();
+    _posSub?.cancel();
+    _doneSub?.cancel();
+    _audio?.dispose();
     _speech.stop();
     if (widget.speech == null) _speech.dispose();
     _scroll.dispose();
@@ -107,9 +139,60 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
       .where((p) => p.id == widget.podcastId)
       .firstOrNull;
 
+  /// The synthesized WAV for [p], when it has one and the file is there.
+  String? _audioPath(Podcast p) => context.read<AppState>().podcastAudioPath(p);
+
+  /// Opens the WAV once and follows its position so the transcript highlights
+  /// the line being spoken.
+  Future<PodcastAudioPlayer> _audioFor(Podcast p, String path) async {
+    final player = _audio ??=
+        (widget.audioPlayer ?? JustAudioPodcastPlayer.new)();
+    if (_loadedPath != path) {
+      _loadedPath = path;
+      final d = await player.load(path);
+      _durationMs = d?.inMilliseconds;
+      await _posSub?.cancel();
+      await _doneSub?.cancel();
+      _posSub = player.positionStream.listen((pos) {
+        if (!mounted) return;
+        final cur = _podcast;
+        if (cur == null) return;
+        _posMs = pos.inMilliseconds;
+        final i = lineAtPosition(cur.lines, _posMs);
+        setState(() {
+          if (i >= 0 && i != _index) {
+            _index = i;
+            _scrollToCurrent();
+          }
+        });
+      });
+      _doneSub = player.completedStream.listen((_) {
+        if (!mounted) return;
+        setState(() {
+          _playing = false;
+          _ended = true;
+        });
+      });
+    }
+    return player;
+  }
+
   Future<void> _play() async {
     final p = _podcast;
     if (p == null || _playing || p.lines.isEmpty) return;
+    final wav = _audioPath(p);
+    if (wav != null) {
+      final player = await _audioFor(p, wav);
+      if (!mounted) return;
+      if (_ended) {
+        _ended = false;
+        _index = 0;
+        await player.seek(Duration.zero);
+      }
+      setState(() => _playing = true);
+      player.play();
+      return;
+    }
     if (_ended) {
       _index = 0;
       _ended = false;
@@ -136,6 +219,11 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   }
 
   Future<void> _pause() async {
+    if (_audio != null && _loadedPath != null) {
+      await _audio!.pause();
+      if (mounted) setState(() => _playing = false);
+      return;
+    }
     _token++;
     _lineWatch.stop();
     await _speech.stop();
@@ -146,6 +234,21 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   Future<void> _seek(int to) async {
     final p = _podcast;
     if (p == null || p.lines.isEmpty) return;
+    final wav = _audioPath(p);
+    if (wav != null && p.lines.first.startMs != null) {
+      // Jump inside the audio; it keeps playing if it was playing.
+      final i = to.clamp(0, p.lines.length - 1);
+      final player = await _audioFor(p, wav);
+      await player.seek(Duration(milliseconds: p.lines[i].startMs!));
+      if (!mounted) return;
+      setState(() {
+        _index = i;
+        _posMs = p.lines[i].startMs!;
+        _ended = false;
+      });
+      _scrollToCurrent();
+      return;
+    }
     final wasPlaying = _playing;
     _token++;
     await _speech.stop();
@@ -173,8 +276,21 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
     });
   }
 
+  /// Seconds in the podcast: the audio's length when it has audio, else a
+  /// reading-speed estimate.
+  int _total(Podcast p) {
+    final end = p.lines.isEmpty ? null : p.lines.last.endMs;
+    if (p.audioFileName != null && (_durationMs ?? end) != null) {
+      return ((_durationMs ?? end!) / 1000).ceil();
+    }
+    return p.seconds;
+  }
+
   /// Estimated seconds played so far.
   double _elapsed(Podcast p) {
+    if (_loadedPath != null && _audioPath(p) != null) {
+      return _posMs / 1000;
+    }
     var done = 0.0;
     for (var i = 0; i < _index && i < p.lines.length; i++) {
       done += spokenDuration(p.lines[i].text).inMilliseconds / 1000;
@@ -192,6 +308,9 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
     await s.regeneratePodcast(widget.podcastId);
     if (!mounted) return;
     setState(() {
+      _loadedPath = null; // the audio belonged to the old script
+      _posMs = 0;
+      _durationMs = null;
       _index = 0;
       _ended = false;
       _keys.clear();
@@ -299,7 +418,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   /// One full-width card: what is playing, the progress, the controls and
   /// Regenerate.
   Widget _headerCard(BuildContext context, AppState s, Podcast p) {
-    final total = p.seconds;
+    final total = _total(p);
     final elapsed = _elapsed(p).round();
     final soft = context.colors.onSurfaceVariant;
     final controls = Row(
@@ -411,6 +530,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             ],
           ),
           const SizedBox(height: Space.md),
+          _VoiceStatus(podcast: p),
           LayoutBuilder(
             builder: (context, box) => box.maxWidth >= 640
                 ? Row(
@@ -438,7 +558,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
 
   /// The dark cover card and the player controls under it.
   Widget _playerPanel(BuildContext context, AppState s, Podcast p) {
-    final total = p.seconds;
+    final total = _total(p);
     final elapsed = _elapsed(p).round();
     final label = context.text.labelSmall!.copyWith(
       color: context.colors.onSurfaceVariant,
@@ -604,6 +724,7 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               ),
           ],
         ),
+        _VoiceStatus(podcast: p),
         const SizedBox(height: Space.md),
         Text(
           'AI-generated audio based on this deck. Check important details '
@@ -688,6 +809,99 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One quiet line about the voices: being made, installable, or upgradable.
+/// Never a modal and never blocks the transcript.
+class _VoiceStatus extends StatelessWidget {
+  const _VoiceStatus({required this.podcast});
+  final Podcast podcast;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    final soft = context.text.bodySmall!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
+    if (s.isSynthesizing(podcast.id)) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Synthesizing voices…', style: soft),
+            const SizedBox(height: Space.xs),
+            LinearProgressIndicator(
+              value: (s.synthesisProgress(podcast.id) ?? 0) == 0
+                  ? null
+                  : s.synthesisProgress(podcast.id),
+              semanticsLabel: 'Synthesizing voices',
+            ),
+          ],
+        ),
+      );
+    }
+    if (s.podcastAudioPath(podcast) != null) return const SizedBox.shrink();
+    LocalModelManager? voices;
+    try {
+      voices = Provider.of<LocalModelManager>(context);
+    } on ProviderNotFoundException {
+      return const SizedBox.shrink();
+    }
+    final error = s.synthesisErrors[podcast.id];
+    final Widget action;
+    final String message;
+    if (voices.hasNaturalVoices || s.synthesizer.isAvailable) {
+      message = 'This podcast uses the device voice.';
+      action = TextButton(
+        onPressed: () => s.synthesizePodcastAudio(podcast.id),
+        child: const Text('Regenerate audio'),
+      );
+    } else if (voices.voiceState is Downloading ||
+        voices.voiceState is Verifying ||
+        voices.voiceState is CheckingStorage) {
+      final st = voices.voiceState;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(voices.voicePendingReason ?? '', style: soft),
+            const SizedBox(height: Space.xs),
+            LinearProgressIndicator(
+              value: st is Downloading ? st.progress : null,
+              semanticsLabel: 'Downloading natural voices',
+            ),
+          ],
+        ),
+      );
+    } else {
+      message =
+          'Natural voices make this sound like a real conversation '
+          '(${formatBytes(kKokoroBundle.totalBytes)}, works offline).';
+      action = FilledButton.tonal(
+        onPressed: voices.installNaturalVoicesOnly,
+        child: const Text('Install Natural Voices'),
+      );
+    }
+    final failed = voices.voiceState is LocalModelError
+        ? (voices.voiceState as LocalModelError).message
+        : error;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.md),
+      child: Wrap(
+        spacing: Space.md,
+        runSpacing: Space.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(message, style: soft),
+          action,
+          if (failed != null)
+            Text(failed, style: soft.copyWith(color: context.colors.error)),
         ],
       ),
     );

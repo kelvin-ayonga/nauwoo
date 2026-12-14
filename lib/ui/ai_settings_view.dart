@@ -93,9 +93,11 @@ class ProviderDetail extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (ai.lastError != null) _LastError(ai.lastError!),
-        if (provider.isLocal)
-          const BuiltInAiCard()
-        else
+        if (provider.isLocal) ...[
+          const BuiltInAiCard(),
+          const SizedBox(height: Space.md),
+          const NaturalVoicesCard(),
+        ] else
           _ProviderCard(key: ValueKey(provider), provider: provider),
       ],
     );

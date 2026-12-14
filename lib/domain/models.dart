@@ -282,13 +282,30 @@ class QuizResult {
 }
 
 class PodcastLine {
-  const PodcastLine(this.speaker, this.text);
+  const PodcastLine(this.speaker, this.text, {this.startMs, this.endMs});
   final String speaker;
   final String text;
 
-  Map<String, dynamic> toJson() => {'speaker': speaker, 'text': text};
-  factory PodcastLine.fromJson(Map<String, dynamic> j) =>
-      PodcastLine(j['speaker'] as String, j['text'] as String);
+  /// Where this line starts and ends in the podcast's synthesized audio, in
+  /// milliseconds. Null until audio has been made (or for older podcasts).
+  final int? startMs;
+  final int? endMs;
+
+  PodcastLine timed(int start, int end) =>
+      PodcastLine(speaker, text, startMs: start, endMs: end);
+
+  Map<String, dynamic> toJson() => {
+    'speaker': speaker,
+    'text': text,
+    if (startMs != null) 'startMs': startMs,
+    if (endMs != null) 'endMs': endMs,
+  };
+  factory PodcastLine.fromJson(Map<String, dynamic> j) => PodcastLine(
+    j['speaker'] as String,
+    j['text'] as String,
+    startMs: (j['startMs'] as num?)?.toInt(),
+    endMs: (j['endMs'] as num?)?.toInt(),
+  );
 }
 
 /// A generated two-host study podcast.
@@ -300,11 +317,16 @@ class Podcast {
     required this.lines,
     required this.createdAt,
     this.offlineReason,
+    this.audioFileName,
   });
 
   final String id;
   final String materialId;
   String title;
+
+  /// The synthesized voices, a WAV in the media folder; null when the
+  /// podcast is text only and plays through the device voice.
+  String? audioFileName;
 
   /// Why this was written by the offline generator instead of an AI model;
   /// null when a model wrote it.
@@ -328,6 +350,7 @@ class Podcast {
     'lines': lines.map((l) => l.toJson()).toList(),
     'createdAt': createdAt.millisecondsSinceEpoch,
     'offlineReason': offlineReason,
+    if (audioFileName != null) 'audioFileName': audioFileName,
   };
 
   factory Podcast.fromJson(Map<String, dynamic> j) => Podcast(
@@ -339,6 +362,7 @@ class Podcast {
         .toList(),
     createdAt: DateTime.fromMillisecondsSinceEpoch(j['createdAt'] as int),
     offlineReason: j['offlineReason'] as String?,
+    audioFileName: j['audioFileName'] as String?,
   );
 }
 

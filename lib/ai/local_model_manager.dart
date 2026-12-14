@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'device_probe.dart';
+import 'kokoro_bundle_installer.dart';
 import 'llm_settings.dart';
 import 'local_model_catalog.dart';
 import 'model_downloader.dart';
@@ -78,9 +79,20 @@ class LocalModelManager extends ChangeNotifier {
     ModelDownloader? downloader,
     DeviceProbe? probe,
     this.settings,
-  }) : _rootDir = rootDir ?? getApplicationSupportDirectory,
+    KokoroBundle? voicePack,
+    this.includeVoices = true,
+    KokoroBundleInstaller? voiceInstaller,
+  }) : voicePack = voicePack ?? kKokoroBundle,
+       _voiceInstaller = voiceInstaller ?? const KokoroBundleInstaller(),
+       _rootDir = rootDir ?? getApplicationSupportDirectory,
        _downloader = downloader ?? HttpModelDownloader(),
        _probe = probe ?? const NativeDeviceProbe();
+
+  /// The offline Kokoro voices, and whether the one-click setup installs
+  /// them too (off in tests).
+  final KokoroBundle voicePack;
+  final bool includeVoices;
+  final KokoroBundleInstaller _voiceInstaller;
 
   final Future<Directory> Function() _rootDir;
   final ModelDownloader _downloader;
@@ -147,6 +159,7 @@ class LocalModelManager extends ChangeNotifier {
   Future<void> _init(bool isTablet) async {
     final root = await _models();
     _capability = await _probe.read(root.path, isTablet: isTablet);
+    await _initVoices();
     for (final m in kLocalModels) {
       if (await _isInstalled(m)) {
         _model = m;
@@ -394,10 +407,157 @@ class LocalModelManager extends ChangeNotifier {
       }
       emit(const Ready());
       settings?.useBuiltInLocal(m.id);
+      // The one-click setup includes the natural voices. A failure here is
+      // shown on the voices, never on the model that already works.
+      if (includeVoices && !hasNaturalVoices) {
+        await installNaturalVoicesOnly();
+      }
     } on DownloadException catch (e) {
       if (!_cancelled && !control.isStopped) emit(LocalModelError(e.message));
     } on FileSystemException catch (e) {
       emit(LocalModelError('Could not write the model files. (${e.message})'));
     }
+  }
+
+  // ---- Natural voices (Kokoro) ---------------------------------------------
+  //
+  // Kept in nauwoo_models/kokoro/, apart from the Gemma folders, so changing
+  // the Gemma tier never downloads the voices again.
+
+  LocalModelState _voiceState = const NotInstalled();
+  LocalModelState get voiceState => _voiceState;
+  KokoroModelPaths? _kokoroPaths;
+
+  bool get hasNaturalVoices => _kokoroPaths != null;
+
+  /// Where the installed voice pack is, or null.
+  KokoroModelPaths? get kokoroPaths => _kokoroPaths;
+
+  DownloadControl? _voiceControl;
+  Future<void>? _voiceRunning;
+
+  /// "Downloading natural voices (42%)…" while the pack is on its way.
+  String? get voicePendingReason => switch (_voiceState) {
+    Downloading(:final progress) =>
+      'Downloading natural voices (${(progress * 100).floor()}%)…',
+    Verifying() || CheckingStorage() => 'Setting up natural voices…',
+    _ => null,
+  };
+
+  @protected
+  void emitVoices(LocalModelState s) {
+    _voiceState = s;
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<Directory> _voiceDir() async =>
+      Directory('${(await _models()).path}/kokoro');
+
+  Future<void> _initVoices() async {
+    _kokoroPaths = KokoroModelPaths.at((await _voiceDir()).path);
+    emitVoices(_kokoroPaths != null ? const Ready() : const NotInstalled());
+  }
+
+  /// Downloads and unpacks the voice pack alone, for people who already have
+  /// Gemma. Safe to call twice; the second call joins the first.
+  Future<void> installNaturalVoicesOnly() {
+    final running = _voiceRunning;
+    if (running != null) return running;
+    if (hasNaturalVoices) return Future.value();
+    return _voiceRunning = _installVoices().whenComplete(
+      () => _voiceRunning = null,
+    );
+  }
+
+  Future<void> _installVoices() async {
+    final pack = voicePack;
+    emitVoices(const CheckingStorage());
+    try {
+      final target = await _voiceDir();
+      final work = Directory('${target.parent.path}/.kokoro-download');
+      await work.create(recursive: true);
+      var have = 0;
+      for (final f in pack.files) {
+        final part = File('${work.path}/${f.name}.part');
+        if (await part.exists()) have += await part.length();
+      }
+      final free = (await _probe.read(
+        work.path,
+        isTablet: _capability.isTablet,
+      )).freeDiskBytes;
+      final need = pack.requiredFreeBytes - have;
+      if (free != null && free < need) {
+        emitVoices(
+          LocalModelError(
+            'Not enough space for the natural voices. They need '
+            '${formatBytes(need)} free and this device has '
+            '${formatBytes(free)}.',
+          ),
+        );
+        return;
+      }
+      final control = _voiceControl = DownloadControl();
+      var done = 0;
+      for (final f in pack.files) {
+        final part = File('${work.path}/${f.name}.part');
+        await _downloader.fetch(
+          f.url,
+          part,
+          expectedBytes: f.bytes,
+          control: control,
+          onBytes: (onDisk) {
+            if (control.isStopped) return;
+            emitVoices(
+              Downloading(
+                bytesReceived: done + onDisk,
+                totalBytes: pack.totalBytes,
+                currentFile: f.name,
+              ),
+            );
+          },
+        );
+        if (control.isStopped) return;
+        if (await part.length() != f.bytes) {
+          throw DownloadException('${f.name} ended early. Try again.');
+        }
+        done += f.bytes;
+      }
+      emitVoices(const Verifying());
+      final arch = File('${work.path}/${pack.archive.name}');
+      final lex = File('${work.path}/${pack.lexicon.name}');
+      await File('${arch.path}.part').rename(arch.path);
+      await File('${lex.path}.part').rename(lex.path);
+      _kokoroPaths = await _voiceInstaller.install(
+        archive: arch,
+        lexicon: lex,
+        target: target,
+        bundle: pack,
+      );
+      if (await work.exists()) await work.delete(recursive: true);
+      emitVoices(const Ready());
+    } on DownloadException catch (e) {
+      emitVoices(LocalModelError(e.message));
+    } on KokoroInstallException catch (e) {
+      emitVoices(LocalModelError(e.message));
+    } on FileSystemException catch (e) {
+      emitVoices(
+        LocalModelError('Could not write the voice files. (${e.message})'),
+      );
+    }
+  }
+
+  /// Stops a voice download and keeps what arrived.
+  void cancelNaturalVoices() {
+    _voiceControl?.stop();
+    if (_voiceState is! Ready) emitVoices(const NotInstalled());
+  }
+
+  Future<void> deleteNaturalVoices() async {
+    _voiceControl?.stop();
+    await _voiceRunning;
+    final d = await _voiceDir();
+    if (await d.exists()) await d.delete(recursive: true);
+    _kokoroPaths = null;
+    emitVoices(const NotInstalled());
   }
 }
