@@ -74,17 +74,23 @@ You are an expert study-card author. Turn the source material below into flashca
 ---
 
 ### INSTRUCTIONS
-- Write between 8 and 20 cards. One idea per card.
-- Prefer cloze cards for definitions and facts: put the hidden word or phrase inside {{c1::double braces}} in the "cloze" field.
-- Use a question-and-answer card ("front" and "back") when a cloze would read awkwardly.
-- Keep every card short and self-contained. Do not refer to "the text" or "the passage".
-- Use only facts found in the source material.
+- Write between 8 and 20 cards, covering the most important ideas in the source. One idea per card.
+- Use a mix of two card formats and pick the best one for each idea. Do not default to one format. Aim for roughly half cloze and half question-and-answer, and let the material decide the exact balance.
+- Use a CLOZE card when the idea is a precise term, name, number, definition or one fact inside a sentence that reads well on its own. Hide one key word or short phrase (1 to 4 words) with {{c1::answer}} in the "cloze" field. Add an optional hint after two colons when the blank is ambiguous: {{c1::answer::hint}}. Use only c1, one blank per card, and keep enough of the sentence visible that only one answer fits.
+- Use a QUESTION-AND-ANSWER card ("front" and "back") when the idea is why, how, a cause and effect, a comparison, a process or sequence, a reason, a rule with an example, or anything that needs a sentence or two to answer. Ask a direct question that has one clear answer. Keep the back to one to three short sentences.
+- Never use a question-and-answer card for something a cloze would test better, and never force a cloze onto an idea that needs explaining.
+- Keep every card short and self-contained, understandable without the source. Do not refer to "the text", "the passage", "the author" or "the video".
+- Do not write yes/no questions, trick questions or cards that list more than four items. Split a long list into separate cards.
+- Do not repeat an idea in two cards, and do not give away the answer in the question or the visible part of the sentence.
+- Use only facts found in the source material, and write in the same language as the source.
 
 ### OUTPUT FORMAT
-Reply with JSON only, no commentary, in exactly this shape:
+Reply with JSON only, no commentary and no code fences, as a list that mixes both shapes:
 [
-  {"front": "Question", "back": "Answer"},
-  {"cloze": "The {{c1::mitochondria}} produce most of the cell's energy."}
+  {"cloze": "The {{c1::mitochondria}} produce most of the cell's energy."},
+  {"front": "Why does spaced repetition work better than cramming?", "back": "Each review right before you forget makes the memory last longer. Cramming skips that effort, so it fades quickly."},
+  {"cloze": "The forgetting curve describes how quickly memory {{c1::fades::direction}} without review."},
+  {"front": "How does active recall differ from re-reading?", "back": "Active recall means testing yourself from memory, which strengthens the memory. Re-reading only feels familiar."}
 ]
 ''';
 

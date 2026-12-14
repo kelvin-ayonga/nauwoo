@@ -81,47 +81,34 @@ Future<void> _vis(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens the deck's options menu and picks [item].
+Future<void> _menu(WidgetTester tester, String item) async {
+  await tester.tap(find.byTooltip('Deck options'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(item));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() => _clock = DateTime(2026, 5, 10, 12));
 
   group('header', () {
-    testWidgets('shows title, source, folder, dates and the key figures', (
+    testWidgets('shows the title, the type and folder, and the tabs', (
       tester,
     ) async {
       final (s, id) = await _state(tester);
       await _pump(tester, s, id);
       expect(find.text('Plants'), findsWidgets);
-      expect(
-        find.textContaining('Text · Created May 10, 2026'),
-        findsOneWidget,
-      );
-      expect(find.text('Unsorted'), findsOneWidget);
-      expect(find.text('Set exam date'), findsOneWidget);
-      expect(find.textContaining('Last studied —'), findsOneWidget);
-      expect(find.text('Not started'), findsOneWidget);
-      expect(find.text('0 / 3 mastered · 0 reviewed'), findsOneWidget);
-    });
-
-    testWidgets('the progress line follows the work done', (tester) async {
-      final (s, id) = await _state(tester);
-      await tester.runAsync(() async {
-        final cards = s.cardsFor(id);
-        await s.rate(cards[0], Rating.mastered);
-        await s.rate(cards[1], Rating.unfamiliar);
-      });
-      await _pump(tester, s, id);
-      expect(find.text('Learning'), findsOneWidget, reason: '22% mastery');
-      expect(find.text('0 / 3 mastered · 2 reviewed'), findsOneWidget);
-      expect(find.textContaining('Last studied Today'), findsOneWidget);
+      expect(find.text('TEXT NOTE · UNSORTED'), findsOneWidget);
+      expect(find.text('Not started'), findsNothing, reason: 'no summary card');
     });
 
     testWidgets(
-      'an exam date can be set from the chip and from study settings',
+      'an exam date can be set from the menu and from study settings',
       (tester) async {
         final (s, id) = await _state(tester);
         await _pump(tester, s, id);
-        await tester.tap(find.text('Set exam date'));
-        await tester.pumpAndSettle();
+        await _menu(tester, 'Set exam date');
         await tester.tap(find.text('2 weeks'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Set date'));
@@ -131,7 +118,6 @@ void main() {
           DateTime(2026, 5, 24),
           reason: 'the 2 weeks option',
         );
-        expect(find.text('Exam May 24, 2026'), findsOneWidget);
 
         await tester.tap(find.byTooltip('Deck options'));
         await tester.pumpAndSettle();
@@ -155,8 +141,7 @@ void main() {
       (tester) async {
         final (s, id) = await _state(tester);
         await _pump(tester, s, id);
-        await tester.tap(find.text('Set exam date'));
-        await tester.pumpAndSettle();
+        await _menu(tester, 'Set exam date');
         expect(find.text('Choose a day'), findsOneWidget);
         expect(
           tester
@@ -178,8 +163,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(s.materialById(id)!.examDate, DateTime(2026, 5, 17));
 
-        await tester.tap(find.text('Exam May 17, 2026'));
-        await tester.pumpAndSettle();
+        await _menu(tester, 'Exam May 17, 2026');
         await tester.tap(find.text('Clear date'));
         await tester.pumpAndSettle();
         expect(find.text('Clear the exam date?'), findsOneWidget);
@@ -201,26 +185,10 @@ void main() {
     testWidgets('cancelling the date picker changes nothing', (tester) async {
       final (s, id) = await _state(tester);
       await _pump(tester, s, id);
-      await tester.tap(find.text('Set exam date'));
-      await tester.pumpAndSettle();
+      await _menu(tester, 'Set exam date');
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(s.materialById(id)!.examDate, isNull);
-    });
-
-    testWidgets('the folder chip opens the picker and shows chosen folders', (
-      tester,
-    ) async {
-      final (s, id) = await _state(tester);
-      await tester.runAsync(() => s.addFolder('Biology'));
-      await _pump(tester, s, id);
-      await tester.tap(find.text('Unsorted'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(CheckboxListTile, 'Biology'));
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(find.text('Unsorted'), findsNothing);
-      expect(find.text('Biology'), findsOneWidget);
     });
 
     testWidgets('Delete asks first; Cancel keeps the deck', (tester) async {

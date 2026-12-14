@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/format.dart';
 import '../core/layout.dart';
 import '../core/tokens.dart';
 import '../theme/app_tokens.dart';
@@ -17,7 +16,6 @@ import 'deck_analytics.dart';
 import 'deck_dialogs.dart';
 import 'ai_origin_banner.dart';
 import 'desk.dart';
-import 'folders_tab.dart';
 import 'library_screen.dart' show kindLabel;
 import 'markdown_lite.dart';
 import 'occlusion.dart';
@@ -117,6 +115,8 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
           await showExportDeck(context, m);
         case 'move':
           await showMoveDeck(context, m);
+        case 'exam':
+          await _pickExamDate(s, m);
         case 'delete':
           final deleted = await confirmDeleteDeck(context, s, m);
           if (deleted && mounted && !widget.embedded) Navigator.pop(context);
@@ -138,7 +138,13 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
             children: [
               Icon(icon, size: 18, color: c),
               const SizedBox(width: Space.compact),
-              Text(label, style: context.text.bodyMedium!.copyWith(color: c)),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodyMedium!.copyWith(color: c),
+                ),
+              ),
             ],
           ),
         );
@@ -150,6 +156,13 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
         item('rename', Icons.edit_outlined, 'Rename'),
         item('export', Icons.download_outlined, 'Export'),
         item('move', Icons.drive_file_move_outline, 'Move'),
+        item(
+          'exam',
+          Icons.event_outlined,
+          m.examDate == null
+              ? 'Set exam date'
+              : 'Exam ${shortDate(m.examDate!, year: true)}',
+        ),
         const PopupMenuDivider(),
         item('delete', Icons.delete_outline, 'Delete', danger: true),
       ];
@@ -191,17 +204,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(side, Space.md, side, 0),
-            child: _Summary(
-              deck: m,
-              stats: stats,
-              onExam: () => _pickExamDate(s, m),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xl),
+            padding: EdgeInsets.fromLTRB(side, Space.md, side, Space.xl),
             child: body,
           ),
         ),
@@ -337,115 +340,6 @@ class _DeckAppBar extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// What the deck is: cover, where it came from, where it is filed, the exam
-/// date and how far along it is.
-class _Summary extends StatelessWidget {
-  const _Summary({
-    required this.deck,
-    required this.stats,
-    required this.onExam,
-  });
-  final StudyMaterial deck;
-  final DeckStats stats;
-  final VoidCallback onExam;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.watch<AppState>();
-    final folders = s.foldersOf(deck.id);
-    final lastStudied = s.lastStudied(deck.id);
-    final where = folders.isEmpty
-        ? 'Unsorted'
-        : folders.map((f) => f.name).join(', ');
-    final exam = deck.examDate;
-    final progress = stats.total == 0 ? 0.0 : stats.mastered / stats.total;
-    final scheme = context.colors;
-
-    final cover = Container(
-      width: 56,
-      height: 56,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        borderRadius: AppShape.largeBorder,
-      ),
-      child: Text(
-        monogram(deck.title),
-        style: context.text.titleMedium!.copyWith(
-          color: scheme.onPrimaryContainer,
-        ),
-      ),
-    );
-
-    return Card.filled(
-      child: Padding(
-        padding: const EdgeInsets.all(Space.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                cover,
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        stats.masteryLabel,
-                        style: context.text.titleMedium!,
-                      ),
-                      Text(
-                        '${deck.kind.source} · Created '
-                        '${shortDate(deck.createdAt, year: true)} · Last '
-                        'studied ${lastStudied == null ? '—' : formatLastStudied(lastStudied, s.now)}',
-                        style: context.text.bodyMedium!.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.md),
-            LinearProgressIndicator(value: progress),
-            const SizedBox(height: Space.sm),
-            Text(
-              '${stats.mastered} / ${stats.total} mastered · '
-              '${stats.reviewed} reviewed',
-              style: context.text.bodySmall!.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: Space.sm),
-            Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
-              children: [
-                ActionChip(
-                  avatar: const Icon(Icons.folder_outlined),
-                  label: Text(where),
-                  onPressed: () => showFolderPickerSheet(context, deck.id),
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.event_outlined),
-                  label: Text(
-                    exam == null
-                        ? 'Set exam date'
-                        : 'Exam ${shortDate(exam, year: true)}',
-                  ),
-                  onPressed: onExam,
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }
