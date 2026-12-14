@@ -1,3 +1,5 @@
+import '../theme/app_tokens.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -299,13 +301,13 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
   Widget _headerCard(BuildContext context, AppState s, Podcast p) {
     final total = p.seconds;
     final elapsed = _elapsed(p).round();
-    final soft = context.colors.onPrimary.withValues(alpha: 0.85);
+    final soft = context.colors.onSurfaceVariant;
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           tooltip: 'Previous line',
-          color: context.colors.onPrimary,
+          color: context.colors.onSurfaceVariant,
           onPressed: () => _seek(_index - 1),
           icon: const Icon(Icons.replay_10),
         ),
@@ -313,16 +315,17 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
           tooltip: _playing ? 'Pause' : 'Play',
           iconSize: 28,
           style: IconButton.styleFrom(
-            backgroundColor: context.colors.onPrimary,
-            foregroundColor: context.colors.primary,
+            backgroundColor: context.colors.primary,
+            foregroundColor: context.colors.onPrimary,
             minimumSize: const Size(56, 56),
+            shape: RoundedRectangleBorder(borderRadius: AppShape.largeBorder),
           ),
           onPressed: _playing ? _pause : _play,
           icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
         ),
         IconButton(
           tooltip: 'Next line',
-          color: context.colors.onPrimary,
+          color: context.colors.onSurfaceVariant,
           onPressed: () => _seek(_index + 1),
           icon: const Icon(Icons.forward_10),
         ),
@@ -338,8 +341,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
             key: const ValueKey('podcast-progress'),
             value: total == 0 ? 0 : (elapsed / total).clamp(0.0, 1.0),
             minHeight: 4,
-            color: context.colors.onPrimary,
-            backgroundColor: context.colors.onPrimary.withValues(alpha: 0.3),
+            color: context.colors.primary,
+            backgroundColor: context.colors.surfaceContainerHighest,
           ),
         ),
         const SizedBox(height: Space.xs),
@@ -363,19 +366,13 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
       onPressed: () => _regenerate(s),
       icon: const Icon(Icons.refresh, size: 18),
       label: const Text('Regenerate'),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        foregroundColor: context.colors.onPrimary,
-        side: BorderSide(
-          color: context.colors.onPrimary.withValues(alpha: 0.6),
-        ),
-      ),
     );
     return Container(
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
-        color: context.colors.primary,
-        borderRadius: BorderRadius.circular(Radii.card),
+        color: context.colors.surfaceContainerLow,
+        border: Border.all(color: context.colors.outlineVariant),
+        borderRadius: AppShape.mediumBorder,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -391,8 +388,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                       p.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: context.text.headlineMedium!.copyWith(
-                        color: context.colors.onPrimary,
+                      style: context.text.titleLarge!.copyWith(
+                        color: context.colors.onSurface,
                       ),
                     ),
                     const SizedBox(height: Space.xs),
@@ -452,8 +449,8 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
         Container(
           padding: const EdgeInsets.all(Space.lg),
           decoration: BoxDecoration(
-            color: context.colors.primary,
-            borderRadius: BorderRadius.circular(Radii.card),
+            color: context.colors.primaryContainer,
+            borderRadius: AppShape.mediumBorder,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,14 +461,14 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                     child: Text(
                       'NAUWOO / AUDIO STUDY',
                       style: context.text.labelSmall!.copyWith(
-                        color: context.colors.onPrimary.withValues(alpha: 0.8),
+                        color: context.colors.onPrimaryContainer,
                       ),
                     ),
                   ),
                   Icon(
                     Icons.headphones,
-                    color: context.colors.onPrimary,
-                    size: 20,
+                    color: context.colors.onPrimaryContainer,
+                    size: 24,
                   ),
                 ],
               ),
@@ -479,21 +476,18 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
               Text(
                 p.title,
                 style: context.text.headlineMedium!.copyWith(
-                  color: context.colors.onPrimary,
+                  color: context.colors.onPrimaryContainer,
                 ),
               ),
               const SizedBox(height: Space.sm),
               Text(
                 'From ${s.materialById(p.materialId)?.title ?? 'a deleted deck'}',
                 style: context.text.bodyMedium!.copyWith(
-                  color: context.colors.onPrimary.withValues(alpha: 0.85),
+                  color: context.colors.onPrimaryContainer,
                 ),
               ),
               const SizedBox(height: Space.lg),
-              Container(
-                height: 1,
-                color: context.colors.onPrimary.withValues(alpha: 0.3),
-              ),
+              Container(height: 1, color: context.colors.outlineVariant),
               const SizedBox(height: Space.md),
               Row(
                 children: [
@@ -501,14 +495,14 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
                     child: Text(
                       'JILL + JACK',
                       style: context.text.labelSmall!.copyWith(
-                        color: context.colors.onPrimary.withValues(alpha: 0.8),
+                        color: context.colors.onPrimaryContainer,
                       ),
                     ),
                   ),
                   Text(
                     clock(total),
                     style: context.text.labelSmall!.copyWith(
-                      color: context.colors.onPrimary.withValues(alpha: 0.8),
+                      color: context.colors.onPrimaryContainer,
                     ),
                   ),
                 ],
@@ -629,27 +623,17 @@ class _PodcastPlayerState extends State<PodcastPlayer> {
           key: _keys.putIfAbsent(i, GlobalKey.new),
           padding: const EdgeInsets.only(bottom: Space.xs),
           child: InkWell(
-            borderRadius: BorderRadius.circular(Radii.sm),
+            borderRadius: AppShape.largeBorder,
             onTap: () => _seek(i),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(
-                horizontal: Space.compact,
-                vertical: 14,
+                horizontal: Space.md,
+                vertical: Space.compact,
               ),
               decoration: BoxDecoration(
-                color: i == _index
-                    ? context.colors.secondaryContainer
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(Radii.sm),
-                border: Border(
-                  left: BorderSide(
-                    color: i == _index
-                        ? context.colors.primary
-                        : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
+                color: i == _index ? context.colors.secondaryContainer : null,
+                borderRadius: AppShape.largeBorder,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

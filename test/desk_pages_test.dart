@@ -133,21 +133,21 @@ void main() {
         s,
         MaterialDetailScreen(materialId: id, initialTab: DeckTab.flashcards),
       );
-      expect(find.text('CARDS 01–10 OF 25'), findsOneWidget);
+      expect(find.text('Showing 1–10 of 25 cards'), findsOneWidget);
       await _vis(tester, find.text('Next'));
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('CARDS 11–20 OF 25'), findsOneWidget);
+      expect(find.text('Showing 11–20 of 25 cards'), findsOneWidget);
 
       await tester.tap(find.text('Familiar 1'));
       await tester.pumpAndSettle();
-      expect(find.text('CARDS 01–01 OF 1'), findsOneWidget);
+      expect(find.text('Showing 1–1 of 1 card'), findsOneWidget);
 
       await tester.tap(find.text('All 25'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'question 7?');
       await tester.pumpAndSettle();
-      expect(find.text('CARDS 01–01 OF 1'), findsOneWidget);
+      expect(find.text('Showing 1–1 of 1 card'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'zzz');
       await tester.pumpAndSettle();
       expect(find.text('No cards match.'), findsOneWidget);

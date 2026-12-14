@@ -282,7 +282,10 @@ void main() {
         await _tab(tester, 'Quiz');
         expect(find.text('No quiz yet'), findsOneWidget);
         await _tab(tester, 'AI Tutor');
-        expect(find.text('Think it through, together.'), findsOneWidget);
+        expect(
+          find.text('Ask about this deck. Answers use only your notes.'),
+          findsOneWidget,
+        );
         await _tab(tester, 'Podcast');
         expect(find.text('Generate podcast'), findsOneWidget);
         await _tab(tester, 'Analytics');
@@ -301,7 +304,10 @@ void main() {
       await _vis(tester, find.text('Explore with AI Tutor ↗'));
       await tester.tap(find.text('Explore with AI Tutor ↗'));
       await tester.pumpAndSettle();
-      expect(find.text('Think it through, together.'), findsOneWidget);
+      expect(
+        find.text('Ask about this deck. Answers use only your notes.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('can open straight on any tab', (tester) async {
@@ -321,7 +327,7 @@ void main() {
       expect(find.text('Core Concept'), findsWidgets);
       expect(find.text('The Feynman Explanation'), findsWidgets);
       expect(find.text('Key Takeaways & Rules'), findsWidgets);
-      expect(find.text('Read for understanding.'), findsOneWidget);
+      expect(find.text('Read for understanding'), findsOneWidget);
       expect(find.text('IN THESE NOTES'), findsOneWidget);
       expect(find.textContaining('Chlorophyll absorbs'), findsWidgets);
     });
@@ -480,13 +486,10 @@ void main() {
       await tester.pumpAndSettle();
       final deck = s.materialById(id)!;
       expect(deck.quiz.length, 3);
-      expect(
-        find.textContaining('3 multiple-choice questions'),
-        findsOneWidget,
-      );
+      expect(find.text('3 questions'), findsOneWidget);
       expect(find.text('Start quiz'), findsOneWidget);
       expect(
-        find.byIcon(Icons.check_circle),
+        find.byIcon(Icons.check),
         findsNWidgets(3),
         reason: 'the right option of each question',
       );

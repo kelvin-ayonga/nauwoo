@@ -194,9 +194,10 @@ class _TutorChatState extends State<TutorChat> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Headline(
-          title: 'Think it through, together.',
+          size: 22,
+          title: 'AI Tutor',
           sub: messages.isEmpty
-              ? 'A new conversation grounded in this deck. No previous messages.'
+              ? 'Ask about this deck. Answers use only your notes.'
               : 'Grounded in this deck · ${messages.length} '
                     '${messages.length == 1 ? 'message' : 'messages'}',
         ),
@@ -339,7 +340,18 @@ class _Bubble extends StatelessWidget {
         color: fromUser
             ? context.colors.primaryContainer
             : context.colors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(borderRadius: AppShape.largeBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(AppShape.large),
+            topRight: const Radius.circular(AppShape.large),
+            bottomLeft: fromUser
+                ? const Radius.circular(AppShape.large)
+                : const Radius.circular(AppShape.extraSmall),
+            bottomRight: fromUser
+                ? const Radius.circular(AppShape.extraSmall)
+                : const Radius.circular(AppShape.large),
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Space.md,
