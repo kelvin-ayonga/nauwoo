@@ -33,6 +33,13 @@ enum LlmProvider {
     'http://localhost:11434/v1',
     [],
     {AiTask.text, AiTask.vision, AiTask.audio},
+  ),
+  builtInLocal(
+    'Built-in Local AI',
+    'Gemma running on this device. No account, works offline',
+    '',
+    [],
+    {AiTask.text, AiTask.vision, AiTask.audio, AiTask.video},
   );
 
   const LlmProvider(
@@ -52,6 +59,9 @@ enum LlmProvider {
 
   /// Local servers usually need no key.
   bool get keyOptional => this == custom;
+
+  /// Runs on this device through the model Nauwoo downloaded itself.
+  bool get isLocal => this == builtInLocal;
 }
 
 /// A job Nauwoo hands to a model. Each can use a different provider.
@@ -195,6 +205,7 @@ class AiSettings extends ChangeNotifier {
   bool isConnected(LlmProvider p) {
     final c = _providers[p];
     if (c == null) return false;
+    if (p.isLocal) return true;
     return c.apiKey.trim().isNotEmpty ||
         (p.keyOptional && c.baseUrl.trim().isNotEmpty);
   }
@@ -220,6 +231,17 @@ class AiSettings extends ChangeNotifier {
         p,
         p.suggestedModels.isEmpty ? '' : p.suggestedModels.first,
       );
+    }
+    lastError = null;
+    _save();
+  }
+
+  /// Routes every job to the downloaded on-device model [modelId]. Called by
+  /// the model manager once the files are installed and verified.
+  void useBuiltInLocal(String modelId) {
+    _providers[LlmProvider.builtInLocal] = const ProviderConfig();
+    for (final t in AiTask.values) {
+      _routes[t] = TaskRoute(LlmProvider.builtInLocal, modelId);
     }
     lastError = null;
     _save();

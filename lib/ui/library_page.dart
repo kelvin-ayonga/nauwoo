@@ -15,11 +15,11 @@ import 'context_menu.dart';
 import 'create_material_sheet.dart';
 import 'dashboard_screen.dart';
 import 'deck_actions.dart';
-import 'deck_analytics.dart';
 import 'deck_dialogs.dart';
 import 'desk.dart' show DeskButton;
 import 'folders_tab.dart';
 import 'library_screen.dart';
+import 'material_detail_screen.dart';
 import 'nav_menu.dart';
 import 'podcasts_page.dart';
 import 'quiz_screen.dart';
@@ -794,15 +794,6 @@ String _initials(String title) {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-String _dayWord(DateTime? t, DateTime now) {
-  if (t == null) return 'NOT STUDIED';
-  final today = DateTime(now.year, now.month, now.day);
-  final diff = today.difference(DateTime(t.year, t.month, t.day)).inDays;
-  if (diff == 0) return 'TODAY';
-  if (diff == 1) return 'YESTERDAY';
-  return shortDate(t).toUpperCase();
-}
-
 class _DeckRow extends StatelessWidget {
   const _DeckRow({
     required this.deck,
@@ -1051,152 +1042,13 @@ class _DetailPane extends StatelessWidget {
         ],
       );
     }
-    final stats = s.statsFor(deck.id);
-    final due = s.dueCards(materialId: deck.id);
-    final podcasts = s.podcastsFor(deck.id);
-    final summary = deck.summary.trim();
-    final blurb = summary.isEmpty
-        ? '${kindLabel(deck.kind)}, added ${shortDate(deck.createdAt, year: true)}.'
-        : summary.split(RegExp(r'(?<=[.!?])\s')).first;
-    final making = deck.status == MaterialStatus.processing;
-    final status = making
-        ? 'Making cards'
-        : stats.total == 0
-        ? 'No cards yet'
-        : due.isEmpty
-        ? 'Caught up'
-        : 'Ready to study';
-
-    // The one action: the deck's own page, where notes, flashcards, the
-    // quiz, the tutor, the podcast and the analytics live.
-    final VoidCallback? onAction = making
-        ? null
-        : () => openDeck(context, deck.id);
-
-    Widget fact(IconData icon, String text) =>
-        Chip(avatar: Icon(icon), label: Text(text));
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        Gutter.page,
-        Space.md,
-        Gutter.page,
-        Space.lg,
-      ),
-      children: [
-        Row(
-          children: [
-            showList,
-            Expanded(
-              child: Text(
-                'Selected deck',
-                style: context.text.labelLarge!.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            Chip(
-              label: Text(status),
-              backgroundColor: scheme.secondaryContainer,
-              labelStyle: context.text.labelMedium!.copyWith(
-                color: scheme.onSecondaryContainer,
-              ),
-              side: BorderSide.none,
-            ),
-            const SizedBox(width: Space.xs),
-            DeckMenu(deck: deck),
-          ],
-        ),
-        const SizedBox(height: Space.md),
-        LayoutBuilder(
-          builder: (context, box) {
-            final title = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  deck.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.headlineLarge!.copyWith(
-                    color: scheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: Space.sm),
-                Text(
-                  blurb,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodyLarge!.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            );
-            final action = FilledButton.icon(
-              onPressed: onAction,
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward),
-              label: Text(making ? 'Making cards…' : 'Open deck'),
-            );
-            return box.maxWidth >= 640
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: title),
-                      const SizedBox(width: Space.lg),
-                      action,
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      title,
-                      const SizedBox(height: Space.md),
-                      action,
-                    ],
-                  );
-          },
-        ),
-        const SizedBox(height: Space.md),
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.sm,
-          children: [
-            fact(
-              Icons.layers_outlined,
-              '${stats.total} ${_count(stats.total, 'flashcard', 'flashcards')}',
-            ),
-            fact(
-              Icons.checklist,
-              '${deck.quiz.length} '
-              '${_count(deck.quiz.length, 'question', 'questions')}',
-            ),
-            fact(
-              Icons.headphones,
-              '${podcasts.length} '
-              '${_count(podcasts.length, 'podcast', 'podcasts')}',
-            ),
-            fact(Icons.schedule, '${due.length} due'),
-          ],
-        ),
-        const SizedBox(height: Space.lg),
-        DeckAnalytics(deck: deck, embedded: true),
-        const SizedBox(height: Space.lg),
-        Text(
-          'Last studied: ${_lastStudied(s.lastStudied(deck.id), s.now)}',
-          style: context.text.labelMedium!.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+    // The whole deck page (notes, flashcards, quiz, tutor, podcast and
+    // analytics) lives here; there is no summary step in between.
+    return MaterialDetailScreen(
+      key: ValueKey(deck.id),
+      materialId: deck.id,
+      embedded: true,
+      onShowList: listOpen ? null : onShowList,
     );
-  }
-
-  String _lastStudied(DateTime? t, DateTime now) {
-    if (t == null) return 'never';
-    final h = t.hour.toString().padLeft(2, '0');
-    final m = t.minute.toString().padLeft(2, '0');
-    final day = _dayWord(t, now);
-    return '$day, $h:$m';
   }
 }

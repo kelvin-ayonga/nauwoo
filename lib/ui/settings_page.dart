@@ -140,9 +140,11 @@ class _SettingsPageState extends State<SettingsPage> {
               id: p.name,
               title: p.label,
               subtitle: p.blurb,
-              icon: p == LlmProvider.custom
-                  ? Icons.dns_outlined
-                  : Icons.smart_toy_outlined,
+              icon: switch (p) {
+                LlmProvider.custom => Icons.dns_outlined,
+                LlmProvider.builtInLocal => Icons.memory,
+                _ => Icons.smart_toy_outlined,
+              },
               trailing: ai.isConnected(p)
                   ? Icon(Icons.check_circle, color: context.colors.primary)
                   : null,

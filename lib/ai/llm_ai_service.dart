@@ -9,6 +9,7 @@ import '../services/sources.dart';
 import 'ai_service.dart';
 import 'llm_client.dart';
 import 'llm_settings.dart';
+import 'local_inference.dart';
 import 'prompts.dart';
 
 /// Sends deck generation, quizzes, podcasts and the tutor to the model chosen
@@ -20,8 +21,16 @@ import 'prompts.dart';
 /// none chosen they explain how to connect one; a failed call is reported as a
 /// [SourceException] so the person can paste the text instead.
 class LlmAiService implements AiService {
-  LlmAiService(this.settings, this.fallback, {LlmClient? client})
-    : _client = client ?? LlmClient(settings);
+  LlmAiService(
+    this.settings,
+    this.fallback, {
+    LlmClient? client,
+    this.pendingReason,
+  }) : _client = client ?? LlmClient(settings);
+
+  /// Why no model is answering yet, when one is on its way (for example
+  /// "Downloading built-in AI model (42%)…"). Null when nothing is pending.
+  final String? Function()? pendingReason;
   final AiSettings settings;
   final AiService fallback;
   final LlmClient _client;
@@ -43,7 +52,7 @@ class LlmAiService implements AiService {
     final route = _route;
     if (track) _offline = null;
     if (route == null) {
-      if (track) _offline = kNoModelReason;
+      if (track) _offline = pendingReason?.call() ?? kNoModelReason;
       return null;
     }
     try {
@@ -78,6 +87,7 @@ class LlmAiService implements AiService {
       final cardsJson = await _client.complete(
         route,
         _prompt(PromptKind.flashcards, vars),
+        format: LlmFormat.cards,
       );
       return (notes.trim(), _parseCards(cardsJson));
     });
@@ -120,6 +130,7 @@ class LlmAiService implements AiService {
           'cards': _cardList(cards),
           'count': '$max',
         }),
+        format: LlmFormat.quiz,
       );
       return _parseQuiz(raw).take(max).toList();
     });
@@ -147,6 +158,7 @@ class LlmAiService implements AiService {
           'notes': notes,
           'cards': _cardList(cards.take(12).toList()),
         }),
+        format: LlmFormat.podcast,
       );
       return _parsePodcast(raw);
     });
@@ -254,10 +266,36 @@ String _firstParagraph(String notes, String fallbackText) {
 List<dynamic> _jsonList(String raw) {
   final start = raw.indexOf('[');
   final end = raw.lastIndexOf(']');
-  if (start < 0 || end <= start) {
-    throw const FormatException('no JSON list');
+  var body = '';
+  Object? v;
+  if (start >= 0 && end > start) {
+    body = raw.substring(start, end + 1);
   }
-  final v = jsonDecode(raw.substring(start, end + 1));
+  if (start >= 0) {
+    try {
+      v = jsonDecode(body.isEmpty ? '!' : body);
+    } on FormatException {
+      // A reply cut off at the token limit: keep the items that are whole,
+      // closing the list after the last object that parses.
+      var at = raw.length;
+      for (var i = 0; i < 60 && v == null; i++) {
+        at = raw.lastIndexOf('}', at - 1);
+        if (at <= start) break;
+        try {
+          v = jsonDecode('${raw.substring(start, at + 1)}]');
+        } on FormatException {
+          v = null;
+        }
+      }
+    }
+  }
+  if (v == null) {
+    final t = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+    throw FormatException(
+      'no usable JSON list in: "${t.length > 120 ? '${t.substring(0, 120)}…' : t}"',
+    );
+  }
+
   if (v is! List) throw const FormatException('not a list');
   return v;
 }

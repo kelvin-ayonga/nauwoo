@@ -57,6 +57,15 @@ Finder _row(String title) => find.descendant(
   matching: find.text(title),
 );
 
+/// The deck the detail pane is showing.
+StudyMaterial _shownDeck(WidgetTester tester) {
+  final id = tester
+      .widget<MaterialDetailScreen>(find.byType(MaterialDetailScreen))
+      .materialId;
+  final ctx = tester.element(find.byType(MaterialDetailScreen));
+  return Provider.of<AppState>(ctx, listen: false).materialById(id)!;
+}
+
 void main() {
   group('layout', () {
     testWidgets(
@@ -65,8 +74,8 @@ void main() {
         await _pumpApp(tester);
         expect(find.text('LIBRARY'), findsOneWidget);
         expect(find.text('All decks'), findsOneWidget);
-        expect(find.text('Selected deck'), findsOneWidget);
-        expect(find.text('Open deck'), findsOneWidget);
+        expect(find.byType(MaterialDetailScreen), findsOneWidget);
+        expect(find.text('Selected deck'), findsNothing);
       },
     );
 
@@ -251,10 +260,7 @@ void main() {
       await _pumpApp(tester);
       await tester.tap(_row('Deck 2 Marsh'));
       await tester.pumpAndSettle();
-      final big = find.byWidgetPredicate(
-        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 32,
-      );
-      expect(big, findsOneWidget);
+      expect(_shownDeck(tester).title, 'Deck 2 Marsh');
     });
 
     testWidgets('arrow keys move the selection and Enter opens the deck', (
@@ -266,12 +272,8 @@ void main() {
       // The list is newest first, so Deck 2 is one row up from Deck 1.
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pumpAndSettle();
-      final big = find.byWidgetPredicate(
-        (w) => w is Text && w.data == 'Deck 2 Marsh' && w.style?.fontSize == 32,
-      );
-      expect(big, findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
+      expect(_shownDeck(tester).title, 'Deck 2 Marsh');
+      // The whole deck page is already showing; Enter has nothing to open.
       expect(find.byType(MaterialDetailScreen), findsOneWidget);
     });
 
@@ -338,52 +340,44 @@ void main() {
         final empty = s.materials.last; // the oldest, Deck 1
         expect(empty.title, 'Deck 1 Marsh');
       });
-      final big = find.byWidgetPredicate(
-        (w) => w is Text && w.maxLines == 2 && w.style?.fontSize == 32,
-      );
-      final shown = tester.widget<Text>(big).data;
-      final due = s
-          .dueCards()
-          .map((c) => s.materialById(c.materialId)!.title)
-          .toSet();
+      final shown = _shownDeck(tester).id;
+      final due = s.dueCards().map((c) => c.materialId).toSet();
       expect(due, contains(shown));
     });
 
-    testWidgets('shows the deck counts and its analytics', (tester) async {
+    testWidgets('selecting a deck shows its whole page, tabs and all', (
+      tester,
+    ) async {
       await _pumpApp(tester);
-      expect(find.textContaining(RegExp(r'\d+ flashcards')), findsOneWidget);
-      expect(find.text('Exam readiness'), findsOneWidget);
-      expect(find.text('Flashcard accuracy'), findsOneWidget);
-      expect(find.text('Where your cards stand'), findsOneWidget);
+      final page = find.byType(MaterialDetailScreen);
+      expect(page, findsOneWidget);
+      for (final tab in [
+        'Notes',
+        'Flashcards',
+        'Quiz',
+        'AI Tutor',
+        'Podcast',
+        'Analytics',
+      ]) {
+        expect(
+          find.descendant(of: page, matching: find.textContaining(tab)),
+          findsWidgets,
+          reason: tab,
+        );
+      }
+      // No summary step with an Open deck button in between.
+      expect(find.text('Open deck'), findsNothing);
+      // Embedded: no back arrow that would pop the Library.
+      expect(find.byTooltip('Back to Library'), findsNothing);
     });
 
-    testWidgets(
-      'there is one action: open the deck; the rest is out of the way',
-      (tester) async {
-        await _pumpApp(tester);
-        expect(find.text('Open deck'), findsOneWidget);
-        for (final gone in [
-          'Reveal answer',
-          'Take a quiz',
-          'View notes',
-          'Make a podcast',
-          'Make time to focus',
-        ]) {
-          expect(find.text(gone), findsNothing, reason: gone);
-        }
-        expect(
-          find.textContaining(RegExp(r'^Study \d+ due')),
-          findsNothing,
-          reason: 'studying starts from the deck page',
-        );
-      },
-    );
-
-    testWidgets('Open deck opens the full deck page', (tester) async {
+    testWidgets('the page follows the selection', (tester) async {
       await _pumpApp(tester);
-      await tester.tap(find.text('Open deck'));
+      final before = _shownDeck(tester).title;
+      final other = before == 'Deck 1 Marsh' ? 'Deck 2 Marsh' : 'Deck 1 Marsh';
+      await tester.tap(_row(other));
       await tester.pumpAndSettle();
-      expect(find.byType(MaterialDetailScreen), findsOneWidget);
+      expect(_shownDeck(tester).title, other);
     });
 
     testWidgets('an empty library invites you to start', (tester) async {
@@ -400,7 +394,7 @@ void main() {
         s.materials.first.status = MaterialStatus.processing;
         s.notifyListeners();
         await tester.pump();
-        expect(find.text('Making cards'), findsOneWidget);
+        expect(find.byType(MaterialDetailScreen), findsOneWidget);
       },
     );
   });

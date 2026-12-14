@@ -39,9 +39,18 @@ class MaterialDetailScreen extends StatefulWidget {
     super.key,
     required this.materialId,
     this.initialTab = DeckTab.notes,
+    this.embedded = false,
+    this.onShowList,
   });
   final String materialId;
   final DeckTab initialTab;
+
+  /// Shown inside the Library's detail pane rather than as its own page: no
+  /// workspace frame, no back arrow, and deleting the deck does not pop.
+  final bool embedded;
+
+  /// With [embedded], brings the Library list back when it is hidden.
+  final VoidCallback? onShowList;
 
   @override
   State<MaterialDetailScreen> createState() => _MaterialDetailScreenState();
@@ -109,7 +118,7 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
           await showMoveDeck(context, m);
         case 'delete':
           final deleted = await confirmDeleteDeck(context, s, m);
-          if (deleted && mounted) Navigator.pop(context);
+          if (deleted && mounted && !widget.embedded) Navigator.pop(context);
       }
     },
     itemBuilder: (_) {
@@ -168,36 +177,37 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
       DeckTab.podcast => _PodcastTab(deck: m),
       DeckTab.analytics => DeckAnalytics(deck: m),
     };
-    return DeskFrame(
-      where: 'Learning workspace',
-      child: CustomScrollView(
-        slivers: [
-          _DeckAppBar(
-            deck: m,
-            stats: stats,
-            controller: _tabs,
-            onTab: _go,
-            menu: _optionsMenu(s, m),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(side, Space.md, side, 0),
-              child: _Summary(
-                deck: m,
-                stats: stats,
-                onExam: () => _pickExamDate(s, m),
-              ),
+    final page = CustomScrollView(
+      slivers: [
+        _DeckAppBar(
+          deck: m,
+          stats: stats,
+          controller: _tabs,
+          onTab: _go,
+          menu: _optionsMenu(s, m),
+          embedded: widget.embedded,
+          onShowList: widget.onShowList,
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, Space.md, side, 0),
+            child: _Summary(
+              deck: m,
+              stats: stats,
+              onExam: () => _pickExamDate(s, m),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xl),
-              child: body,
-            ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, Space.lg, side, Space.xl),
+            child: body,
           ),
-        ],
-      ),
+        ),
+      ],
     );
+    if (widget.embedded) return page;
+    return DeskFrame(where: 'Learning workspace', child: page);
   }
 }
 
@@ -229,7 +239,11 @@ class _DeckAppBar extends StatelessWidget {
     required this.controller,
     required this.onTab,
     required this.menu,
+    this.embedded = false,
+    this.onShowList,
   });
+  final bool embedded;
+  final VoidCallback? onShowList;
   final StudyMaterial deck;
   final DeckStats stats;
   final TabController controller;
@@ -255,11 +269,20 @@ class _DeckAppBar extends StatelessWidget {
       // The window's own top bar (or the status bar) is already above.
       primary: false,
       pinned: true,
-      leading: IconButton(
-        tooltip: 'Back to Library',
-        icon: const Icon(Icons.arrow_back),
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
+      automaticallyImplyLeading: false,
+      leading: embedded
+          ? (onShowList == null
+                ? null
+                : IconButton(
+                    tooltip: 'Show the list',
+                    icon: const Icon(Icons.vertical_split_outlined),
+                    onPressed: onShowList,
+                  ))
+          : IconButton(
+              tooltip: 'Back to Library',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
       title: Text(deck.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [
         menu,

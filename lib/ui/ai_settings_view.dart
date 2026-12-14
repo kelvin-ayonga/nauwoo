@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../theme/app_tokens.dart';
 import '../state/app_state.dart';
+import 'built_in_ai_card.dart';
 import 'common.dart';
 import 'desk.dart';
 import '../theme/app_color_scheme.dart';
@@ -92,7 +93,10 @@ class ProviderDetail extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (ai.lastError != null) _LastError(ai.lastError!),
-        _ProviderCard(key: ValueKey(provider), provider: provider),
+        if (provider.isLocal)
+          const BuiltInAiCard()
+        else
+          _ProviderCard(key: ValueKey(provider), provider: provider),
       ],
     );
   }

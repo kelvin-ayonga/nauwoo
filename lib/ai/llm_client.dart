@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import 'llm_settings.dart';
+import 'local_inference.dart';
+import 'local_llm_client.dart';
 
 /// A model call that failed; [message] is safe to show as it is.
 class LlmException implements Exception {
@@ -17,9 +19,18 @@ class LlmException implements Exception {
 /// Gemini and OpenAI-style servers each speak a different dialect; this hides
 /// that.
 class LlmClient {
-  LlmClient(this.settings, {http.Client? client})
+  LlmClient(this.settings, {http.Client? client, this.local})
     : _http = client ?? http.Client();
   final AiSettings settings;
+
+  /// The on-device model, used for [LlmProvider.builtInLocal] routes.
+  final LocalLlmClient? local;
+
+  LocalLlmClient _local(TaskRoute r) =>
+      local ??
+      (throw LlmException(
+        '${r.provider.label} is not available on this device.',
+      ));
   final http.Client _http;
 
   static const _timeout = Duration(seconds: 90);
@@ -28,8 +39,13 @@ class LlmClient {
     TaskRoute route,
     String prompt, {
     int maxTokens = 4096,
+    LlmFormat format = LlmFormat.text,
   }) async {
     final p = route.provider;
+    if (p.isLocal) {
+      return _local(route)
+          .complete(prompt, maxTokens: maxTokens, format: format);
+    }
     final cfg = settings.config(p);
     final base = settings.baseUrl(p);
     final key = cfg?.apiKey.trim() ?? '';
@@ -65,6 +81,8 @@ class LlmClient {
             },
           ],
         };
+      case LlmProvider.builtInLocal:
+        throw StateError('handled above');
       case LlmProvider.openai || LlmProvider.custom:
         url = Uri.parse('$base/chat/completions');
         if (key.isNotEmpty) headers['authorization'] = 'Bearer $key';
@@ -172,10 +190,13 @@ class LlmClient {
     String fileName,
     String prompt,
   ) async {
-    _needsModel(route);
     final p = route.provider;
+    if (p.isLocal) return _local(route).transcribe(bytes, fileName, prompt);
+    _needsModel(route);
     final base = settings.baseUrl(p);
     switch (p) {
+      case LlmProvider.builtInLocal:
+        throw StateError('handled above');
       case LlmProvider.anthropic:
         throw LlmException(
           'Anthropic cannot listen to audio. Choose OpenAI, Gemini or a '
@@ -226,8 +247,11 @@ class LlmClient {
     String prompt, {
     bool video = false,
   }) async {
-    _needsModel(route);
     final p = route.provider;
+    if (p.isLocal) {
+      return _local(route).look(bytes, fileName, prompt, video: video);
+    }
+    _needsModel(route);
     final base = settings.baseUrl(p);
     final mime = mimeFor(fileName, video ? 'video' : 'image');
     if (video && p != LlmProvider.gemini) {
@@ -237,6 +261,8 @@ class LlmClient {
     }
     final b64 = base64Encode(bytes);
     switch (p) {
+      case LlmProvider.builtInLocal:
+        throw StateError('handled above');
       case LlmProvider.gemini:
         _size(p, bytes, 18, video ? 'video' : 'image');
         return _gemini(route, prompt, bytes, mime);
@@ -357,6 +383,8 @@ class LlmClient {
     try {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       switch (p) {
+        case LlmProvider.builtInLocal:
+          throw StateError('handled above');
         case LlmProvider.anthropic:
           return [
             for (final b in j['content'] as List)
@@ -393,6 +421,7 @@ class LlmClient {
   /// The model names this account can use, as the provider lists them now.
   /// Also proves the key and address work.
   Future<List<String>> listModels(LlmProvider p) async {
+    if (p.isLocal) return const [];
     final base = settings.baseUrl(p);
     final url = switch (p) {
       LlmProvider.anthropic => Uri.parse('$base/v1/models?limit=100'),
