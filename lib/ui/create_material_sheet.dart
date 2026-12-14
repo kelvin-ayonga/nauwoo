@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../domain/models.dart';
 import '../services/pickers.dart';
+import '../domain/article.dart';
 import '../services/sources.dart';
 import '../state/app_state.dart';
 import 'woo_flows.dart';
@@ -68,6 +69,9 @@ class _CreateSheetState extends State<_CreateSheet> {
   MaterialKind _kind = MaterialKind.textNote;
   String _sourceRef = '';
 
+  /// The formatted copy of a fetched web page, kept with the deck.
+  ArticleCapture? _capture;
+
   /// True while a file or page is being read.
   bool _busy = false;
 
@@ -124,6 +128,7 @@ class _CreateSheetState extends State<_CreateSheet> {
   Future<void> _choose(MaterialKind kind) async {
     _kind = kind;
     _sourceRef = '';
+    _capture = null;
     _problem = null;
     switch (kind) {
       case MaterialKind.textNote:
@@ -180,6 +185,7 @@ class _CreateSheetState extends State<_CreateSheet> {
           ? await _app.sources.youtube(url)
           : await _app.sources.webArticle(url);
       _sourceRef = url;
+      _capture = r.article;
       _toReview(title: r.title, text: r.text);
     });
   }
@@ -601,6 +607,7 @@ class _CreateSheetState extends State<_CreateSheet> {
                     _title.text,
                     _body.text,
                     sourceRef: _sourceRef,
+                    article: _capture,
                   );
                   Navigator.pop(context);
                 },

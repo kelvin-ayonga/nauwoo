@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:html/dom.dart' as dom;
@@ -5,6 +6,10 @@ import 'package:html/parser.dart' as html;
 import 'package:http/http.dart' as http;
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
+
+import '../domain/article.dart';
+import 'article_extractor.dart';
+import 'article_images.dart';
 
 /// Something went wrong getting text out of a source; [message] is safe to
 /// show the person as it is.
@@ -17,9 +22,17 @@ class SourceException implements Exception {
 
 /// Text taken from a source, ready to be reviewed and turned into a deck.
 class ExtractedSource {
-  const ExtractedSource({required this.title, required this.text});
+  const ExtractedSource({
+    required this.title,
+    required this.text,
+    this.article,
+  });
   final String title;
   final String text;
+
+  /// For a web page: the formatted copy with its pictures, kept with the deck
+  /// so it can be read offline. [text] is its plain-text form.
+  final ArticleCapture? article;
 }
 
 /// Gets text out of the sources that need no AI: PDFs, web pages and YouTube
@@ -144,6 +157,15 @@ String cleanPdfText(String raw) {
   return out.toString().replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
 }
 
+const _userAgent = 'Mozilla/5.0 Nauwoo';
+
+/// The page text, decoded as UTF-8 unless the server names another charset.
+String _decodeBody(http.Response res) {
+  final type = res.headers['content-type'] ?? '';
+  if (type.toLowerCase().contains('charset=')) return res.body;
+  return utf8.decode(res.bodyBytes, allowMalformed: true);
+}
+
 /// The real thing: reads files and the network.
 class DeviceSourceReader implements SourceReader {
   DeviceSourceReader({this.client});
@@ -186,21 +208,40 @@ class DeviceSourceReader implements SourceReader {
     final c = client ?? http.Client();
     try {
       final res = await c
-          .get(uri, headers: const {'User-Agent': 'Mozilla/5.0 Nauwoo'})
+          .get(uri, headers: const {'User-Agent': _userAgent})
           .timeout(const Duration(seconds: 20));
       if (res.statusCode != 200) {
         throw SourceException(
           'The page answered with error ${res.statusCode}. Check the address and try again.',
         );
       }
-      final a = htmlToArticle(res.body, fallbackTitle: uri.host);
-      if (a.text.split(' ').length < 40) {
+      final pageUrl = res.request?.url ?? uri;
+      final body = _decodeBody(res);
+      final article = extractArticle(body, pageUrl);
+      final text = article.plainText;
+      if (text.split(RegExp(r'\s+')).length < 40) {
         throw SourceException(
           'Not enough readable text on that page. It may need you to sign in, '
           'or build itself in the browser.',
         );
       }
-      return a;
+      // Pictures are a bonus: failures leave the article without them.
+      var images = <String, CapturedImage>{};
+      try {
+        images = await downloadArticleImages(
+          [
+            for (final b in article.blocks)
+              if (b.type == BlockType.image) b.src,
+          ],
+          c,
+          headers: {'Referer': pageUrl.toString(), 'User-Agent': _userAgent},
+        );
+      } catch (_) {}
+      return ExtractedSource(
+        title: article.title,
+        text: text,
+        article: ArticleCapture(article, images),
+      );
     } on SourceException {
       rethrow;
     } catch (_) {

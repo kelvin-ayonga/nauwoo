@@ -207,7 +207,10 @@ class MemoryStore implements Store {
   String mediaPath(String name) => _media[name] ?? name;
 
   @override
-  Future<void> deleteMedia(String name) async => _media.remove(name);
+  Future<void> deleteMedia(String name) async {
+    _media.remove(name);
+    bytesOf.remove(name);
+  }
 
   @override
   Future<StoreSnapshot> load() async => _s;

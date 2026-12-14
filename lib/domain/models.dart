@@ -1,3 +1,5 @@
+import 'article.dart';
+
 enum CardType { basic, cloze, imageOcclusion }
 
 enum CardState { fresh, learning, review }
@@ -487,6 +489,7 @@ class StudyMaterial {
     this.originId = '',
     this.notes = '',
     this.examDate,
+    this.article,
     Map<String, String>? offline,
     Set<String>? offlineCardIds,
     StudySettings? settings,
@@ -515,6 +518,10 @@ class StudyMaterial {
 
   /// Structured study notes (light markdown: ## headings, - bullets).
   String notes;
+
+  /// For a web article deck: the formatted local copy, readable offline. Its
+  /// pictures are media files named in the article's image blocks.
+  Article? article;
 
   /// Date of the exam this deck is for, if any.
   DateTime? examDate;
@@ -547,6 +554,7 @@ class StudyMaterial {
     'originId': originId,
     'folderIds': folderIds.toList(),
     'notes': notes,
+    if (article != null) 'article': article!.toJson(),
     'examDate': examDate?.millisecondsSinceEpoch,
     'settings': settings.toJson(),
     'quiz': quiz.map((q) => q.toJson()).toList(),
@@ -567,6 +575,7 @@ class StudyMaterial {
     originId: j['originId'] as String? ?? '',
     folderIds: ((j['folderIds'] as List?) ?? const []).cast<String>().toSet(),
     notes: j['notes'] as String? ?? '',
+    article: Article.fromJson(j['article']),
     examDate: j['examDate'] == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(j['examDate'] as int),

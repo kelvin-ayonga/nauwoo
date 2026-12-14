@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
+import '../domain/article.dart';
 import '../domain/cloze.dart';
 import '../domain/models.dart';
 
@@ -87,6 +88,7 @@ class WooDeck {
     this.notes = '',
     this.sourceText = '',
     this.sourceRef = '',
+    this.article,
     this.kind = MaterialKind.textNote,
     this.examDate,
     this.settings,
@@ -106,6 +108,10 @@ class WooDeck {
   final String notes;
   final String sourceText;
   final String sourceRef;
+
+  /// The saved web article. Its image blocks name pictures by their path in
+  /// the file (see [media]).
+  final Article? article;
   final MaterialKind kind;
   final DateTime? examDate;
   final StudySettings? settings;
@@ -471,6 +477,25 @@ WooDeck decodeWoo(Uint8List bytes, {String fallbackTitle = 'Imported deck'}) {
     );
   }
 
+  // The saved web article, if the file has one: blocks plus their pictures.
+  Article? article;
+  final rawArticle = root['article'];
+  if (rawArticle is String && isSafeWooPath(rawArticle)) {
+    final a = Article.fromJson(json(rawArticle));
+    if (a != null && isWebUrl(a.url) && a.blocks.isNotEmpty) {
+      final blocks = <ArticleBlock>[];
+      for (final b in a.blocks.take(2000)) {
+        if (b.type != BlockType.image) {
+          blocks.add(b);
+          continue;
+        }
+        final n = b.name;
+        blocks.add(b.withImageName(n != null && mediaAt(n) != null ? n : null));
+      }
+      article = a.copyWith(blocks: blocks);
+    }
+  }
+
   // Where it came from.
   var kind = MaterialKind.textNote;
   var sourceRef = '';
@@ -506,7 +531,11 @@ WooDeck decodeWoo(Uint8List bytes, {String fallbackTitle = 'Imported deck'}) {
     warnings.add('The original source files are not imported; the text is.');
   }
 
-  if (cards.isEmpty && quiz.isEmpty && notes.isEmpty && podcasts.isEmpty) {
+  if (cards.isEmpty &&
+      quiz.isEmpty &&
+      notes.isEmpty &&
+      podcasts.isEmpty &&
+      article == null) {
     throw WooException(
       'There is nothing to import in this deck: no cards, notes, quiz or podcast.',
     );
@@ -554,6 +583,7 @@ WooDeck decodeWoo(Uint8List bytes, {String fallbackTitle = 'Imported deck'}) {
     notes: notes,
     sourceText: sourceText,
     sourceRef: sourceRef,
+    article: article,
     kind: kind,
     examDate: exam == null ? null : DateTime(exam.year, exam.month, exam.day),
     settings: settings,
@@ -602,6 +632,34 @@ Uint8List encodeWoo({
           'assets/media/img_${(mediaPaths.length + 1).toString().padLeft(3, '0')}.$ext';
       add(mediaPaths[n]!, media[n]!);
     }
+  }
+
+  // The saved article: its pictures too, and a copy of the blocks that names
+  // them by their path in the file instead of the app's own file names.
+  final art = deck.article;
+  if (art != null) {
+    final blocks = <ArticleBlock>[];
+    final paths = <String, String>{};
+    for (final b in art.blocks) {
+      final n = b.name;
+      if (b.type != BlockType.image || n == null || !media.containsKey(n)) {
+        blocks.add(b.type == BlockType.image ? b.withImageName(null) : b);
+        continue;
+      }
+      final e = _ext(n);
+      final ext = _imageTypes.contains(e) ? e : 'png';
+      final path = paths[n] ??= () {
+        final p =
+            'assets/media/article_${(paths.length + 1).toString().padLeft(3, '0')}.$ext';
+        add(p, media[n]!);
+        return p;
+      }();
+      blocks.add(b.withImageName(path));
+    }
+    addText(
+      'content/article.json',
+      pretty(art.copyWith(blocks: blocks).toJson()),
+    );
   }
 
   final groups = <String, String>{};
@@ -744,6 +802,7 @@ Uint8List encodeWoo({
     },
     'notes': deck.notes.trim().isEmpty ? null : 'content/notes.md',
     'quiz': deck.quiz.isEmpty ? null : 'content/quizzes.json',
+    'article': art == null ? null : 'content/article.json',
     'source_text': deck.sourceText.trim().isEmpty
         ? null
         : 'content/source_text.md',

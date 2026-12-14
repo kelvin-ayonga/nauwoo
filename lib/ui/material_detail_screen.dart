@@ -15,6 +15,7 @@ import 'deck_actions.dart';
 import 'deck_analytics.dart';
 import 'deck_dialogs.dart';
 import 'ai_origin_banner.dart';
+import 'article_reader.dart';
 import 'desk.dart';
 import 'library_screen.dart' show kindLabel;
 import 'markdown_lite.dart';
@@ -105,6 +106,8 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
     padding: EdgeInsets.zero,
     onSelected: (v) async {
       switch (v) {
+        case 'article':
+          await openArticleReader(context, m.id);
         case 'share':
           await shareDeck(context, m);
         case 'settings':
@@ -151,6 +154,8 @@ class _MaterialDetailScreenState extends State<MaterialDetailScreen>
       }
 
       return [
+        if (m.article != null)
+          item('article', Icons.chrome_reader_mode_outlined, 'Saved article'),
         item('share', Icons.ios_share, 'Share'),
         item('settings', Icons.tune, 'Study settings'),
         item('rename', Icons.edit_outlined, 'Rename'),
@@ -663,6 +668,21 @@ class _NotesTabState extends State<_NotesTab> {
                         color: context.colors.onSurfaceVariant,
                       ),
                     ),
+                    if (deck.article != null) ...[
+                      const SizedBox(height: Space.md),
+                      FilledButton.tonalIcon(
+                        onPressed: () => openArticleReader(context, deck.id),
+                        icon: const Icon(Icons.chrome_reader_mode_outlined),
+                        label: const Text('Read saved article'),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        'Saved on this device, readable offline.',
+                        style: context.text.bodySmall!.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

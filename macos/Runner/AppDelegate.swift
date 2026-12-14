@@ -35,6 +35,21 @@ class AppDelegate: FlutterAppDelegate {
         }
       }
       channel = ch
+
+      // Opens a web address in the default browser.
+      let urlChannel = FlutterMethodChannel(
+        name: "nauwoo/open_url",
+        binaryMessenger: controller.engine.binaryMessenger
+      )
+      urlChannel.setMethodCallHandler { call, result in
+        if call.method == "open", let s = call.arguments as? String,
+          let url = URL(string: s), url.scheme == "http" || url.scheme == "https"
+        {
+          result(NSWorkspace.shared.open(url))
+        } else {
+          result(FlutterMethodNotImplemented)
+        }
+      }
     }
     super.applicationDidFinishLaunching(notification)
   }

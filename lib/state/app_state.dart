@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../ai/ai_service.dart';
 import '../data/store.dart';
 import '../data/woo.dart';
+import '../domain/article.dart';
 import '../domain/cloze.dart';
 import '../domain/inline_syntax.dart';
 import '../domain/stats.dart';
@@ -719,7 +720,9 @@ class AppState extends ChangeNotifier {
     String title,
     String text, {
     String sourceRef = '',
+    ArticleCapture? article,
   }) async {
+    final saved = article == null ? null : await _saveArticle(article);
     final m = StudyMaterial(
       id: _newId(),
       title: title.trim().isEmpty ? 'Untitled note' : title.trim(),
@@ -728,6 +731,7 @@ class AppState extends ChangeNotifier {
       status: MaterialStatus.processing,
       sourceText: text,
       sourceRef: sourceRef,
+      article: saved,
     );
     materials.insert(0, m);
     final parsed = parseInlineCards(text);
@@ -743,6 +747,59 @@ class AppState extends ChangeNotifier {
     _generate(m, parsed.remainder);
     return m;
   }
+
+  /// Saves the pictures of a fetched article into app storage and returns the
+  /// article with its image blocks pointing at the local files. Pictures that
+  /// did not download keep no file name; the reader shows a placeholder.
+  Future<Article> _saveArticle(ArticleCapture capture) async {
+    final names = <String, String>{};
+    final blocks = <ArticleBlock>[];
+    for (final b in capture.article.blocks) {
+      if (b.type != BlockType.image) {
+        blocks.add(b);
+        continue;
+      }
+      final img = capture.images[b.src];
+      if (img == null) {
+        blocks.add(b.withImageName(null));
+        continue;
+      }
+      final name = names[b.src] ??= await store.saveMediaBytes(
+        img.bytes,
+        img.extension,
+      );
+      blocks.add(b.withImageName(name));
+    }
+    return capture.article.copyWith(blocks: blocks);
+  }
+
+  /// Fetches the article of deck [id] again from its address and replaces the
+  /// stored copy. Returns an error message to show, or null on success. The
+  /// deck's cards and notes are left alone.
+  Future<String?> refreshArticle(String id) async {
+    final m = materialById(id);
+    final old = m?.article;
+    if (m == null || old == null) return 'This deck has no saved article.';
+    try {
+      final r = await sources.webArticle(old.url);
+      final cap = r.article;
+      if (cap == null) return 'That page could not be read as an article.';
+      final fresh = await _saveArticle(cap);
+      m.article = fresh;
+      notifyListeners();
+      await _persist();
+      for (final n in old.imageNames.difference(_articleMediaInUse())) {
+        await store.deleteMedia(n);
+      }
+      return null;
+    } on SourceException catch (e) {
+      return e.message;
+    }
+  }
+
+  Set<String> _articleMediaInUse() => {
+    for (final m in materials) ...?m.article?.imageNames,
+  };
 
   final _notices = StreamController<String>.broadcast();
 
@@ -1074,8 +1131,14 @@ class AppState extends ChangeNotifier {
 
   /// Deletes image files only the removed cards used. Call when an undo
   /// window has closed without an undo.
-  Future<void> purge(Removed removed) =>
-      _dropUnusedMedia([for (final (_, c) in removed.cards) c]);
+  Future<void> purge(Removed removed) async {
+    await _dropUnusedMedia([for (final (_, c) in removed.cards) c]);
+    final inUse = _articleMediaInUse();
+    for (final n
+        in removed.material?.$2.article?.imageNames ?? const <String>{}) {
+      if (!inUse.contains(n)) await store.deleteMedia(n);
+    }
+  }
 
   Future<void> _dropUnusedMedia(List<Flashcard> removed) async {
     for (final name
@@ -1092,7 +1155,10 @@ class AppState extends ChangeNotifier {
     if (m == null) throw WooException('That deck no longer exists.');
     final mine = cardsFor(id);
     final media = <String, Uint8List>{};
-    for (final n in {for (final c in mine) ?c.imageName}) {
+    for (final n in {
+      for (final c in mine) ?c.imageName,
+      ...?m.article?.imageNames,
+    }) {
       final b = await store.readMedia(n);
       if (b != null) media[n] = b;
     }
@@ -1156,6 +1222,27 @@ class AppState extends ChangeNotifier {
 
     final seenGroups = <String>{};
     final stored = <String, String>{};
+    final art = d.article;
+    if (art != null) {
+      final blocks = <ArticleBlock>[];
+      for (final b in art.blocks) {
+        final bytes = b.type == BlockType.image && b.name != null
+            ? d.media[b.name]
+            : null;
+        if (b.type != BlockType.image) {
+          blocks.add(b);
+        } else if (bytes == null) {
+          blocks.add(b.withImageName(null));
+        } else {
+          final name = stored[b.name!] ??= await store.saveMediaBytes(
+            bytes,
+            '.${b.name!.split('.').last.toLowerCase()}',
+          );
+          blocks.add(b.withImageName(name));
+        }
+      }
+      m.article = art.copyWith(blocks: blocks);
+    }
     for (final c in d.cards) {
       switch (c.type) {
         case CardType.basic:
@@ -1218,7 +1305,11 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteMaterial(String id) async {
     final removed = cards.where((c) => c.materialId == id).toList();
+    final gone = materialById(id)?.article?.imageNames ?? const <String>{};
     materials.removeWhere((m) => m.id == id);
+    for (final n in gone.difference(_articleMediaInUse())) {
+      await store.deleteMedia(n);
+    }
     cards.removeWhere((c) => c.materialId == id);
     podcasts.removeWhere((p) => p.materialId == id);
     await _dropUnusedMedia(removed);
